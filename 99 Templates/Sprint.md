@@ -38,7 +38,12 @@ end:
 - **Carried over:**
 - **Estimate vs actual (days):**
 
-## 6. Retro
+## 6. Team retro (Sprints 1 and 2 at least)
+| Agent | Got wrong | Did well | Instruction to adjust |
+|---|---|---|---|
+|  |  |  |  |
+
+## 7. Retro
 - 👍 
 - 👎 
 - 🔧 

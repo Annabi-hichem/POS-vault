@@ -31,6 +31,19 @@
 ### 6. Planning
 - [[Roadmap]] · [[Sprint Plan]] · [[Open Questions]] · [[Questions for the accountant]]
 
+## Agent team
+Claude subagents in the code repo (`D:\Dev\POS\.claude\agents\`). The main Claude session is the lead; the product owner decides everything. Details in `CLAUDE.md`.
+
+| Agent | Role | Writes to |
+|---|---|---|
+| architect | ADRs, architecture, data model | `04 Architecture`, `09 Brainstorm` |
+| product-analyst | Specs, MVP scope, backlog, vision, interviews synthesis | `01 Vision`, `02 Product`, `08 Meetings` (synthesis) |
+| ux-designer | Mockups (impeccable skill) | `05 Design` |
+| compliance-researcher | Tunisian fiscal/legal research, accountant questions | `03 Domain`, Questions for the accountant |
+| reviewer | Strict second opinion, read-only | — |
+| test-engineer | Tests first (from Sprint 0) | repo `tests/` |
+| devops | CI, build, release (from Sprint 0) | repo `build/`, `.github/` |
+
 ## Workflow
 | When | Where |
 |---|---|
