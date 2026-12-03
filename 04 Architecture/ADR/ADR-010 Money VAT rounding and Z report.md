@@ -27,7 +27,7 @@ What's missing is the **calculation rules**. Tunisian texts on VAT rounding and 
 ### 3. Line amounts
 - Unit item: `amount = unit price × quantity`.
 - Weighed item: `amount = round(price per kg × grams ÷ 1000)`.
-  - Example: 2.990 DT/kg × 333 g = 995.667 millimes, so **996** millimes.
+  - Example: 2.990 DT/kg × 333 g = 995.670 millimes, so **996** millimes.
 - Scale label with an **embedded price**: the label's price is the line amount, because that's what the customer sees. Weight for stock = `round(price × 1000 ÷ price per kg)`.
 - Line discount: subtracted from the line amount, in millimes.
 
