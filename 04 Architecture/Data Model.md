@@ -18,16 +18,17 @@ updated: 2026-12-03
 | VAT rates | `int` basis points (19 % = 1900) | ADR-010 §1 |
 | Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly` | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
 | Enums | Stored as text (`Sale`, `Refund`, `Cash`…) | Readable in a DB viewer; reordering an enum can't silently change history |
-| **Refund sign** | Refund tickets store **negative** amounts (lines, VAT lines, payments, total), with `Kind = Refund` | `SUM` over all tickets gives the net, so a forgotten filter can't double-count; the perpetual refunds total (ADR-011 §3) is the absolute value. *Proposed; see the D1 report.* |
+| **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`. **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
+| Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers | D1 review m8; a bug can't store a refund with a positive total |
 | Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002 l.20 |
-| Users on records | Every fiscal record carries the **user who did it**; where a Manager override applies, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
+| Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
 ## Append-only or mutable
 | Append-only (SQLite triggers reject `UPDATE` and `DELETE`, ADR-009 §3) | Mutable (catalogue, users, settings; changes are audited, ADR-012) |
 |---|---|
 | SessionOpened, ZReport, ZReportVatLine, ZReportPaymentLine, Ticket, TicketLine, TicketVatLine, Payment, CashMovement, StockMovement, GoodsReceipt, GoodsReceiptLine, AuditLog | Store, Till, User, PinLockout, Product, Barcode, VatRate (insert-only by convention), StoreSettings, TillSettings |
 
-New in the append-only list compared with ADR-009 §3: the VAT and payment lines of tickets and Z reports (parts of an append-only parent) and goods receipts (their lines produce stock movements; a wrong receipt is corrected by an adjustment, not an edit). Same rule, more tables; no exception added.
+New in the append-only list compared with ADR-009 §3: the VAT and payment lines of tickets and Z reports (parts of an append-only parent) and goods receipts (their lines produce stock movements; a wrong receipt is corrected by an adjustment, not an edit). Same rule, more tables; no exception added. Recorded by a dated note on ADR-009 §3.
 
 ## Diagram
 ```mermaid
@@ -37,7 +38,7 @@ erDiagram
   TILL ||--|| TILL_SETTINGS : configured_by
   TILL ||--o{ SESSION_OPENED : opens
   SESSION_OPENED ||--o| Z_REPORT : closed_by
-  Z_REPORT ||--|{ Z_REPORT_VAT_LINE : per_rate
+  Z_REPORT ||--o{ Z_REPORT_VAT_LINE : per_rate
   Z_REPORT ||--o{ Z_REPORT_PAYMENT_LINE : per_method
   SESSION_OPENED ||--o{ TICKET : contains
   SESSION_OPENED ||--o{ CASH_MOVEMENT : contains
@@ -78,15 +79,15 @@ erDiagram
     guid OriginalLineId FK "refunds only, UK"
     string ProductName "snapshot"
     int VatRateBp "snapshot"
-    long Quantity "units or grams"
-    long NetAmount "after discount and share"
+    long Quantity "units or grams, negative on a refund"
+    long NetAmount "after discount and share, negative on a refund"
   }
   AUDIT_LOG {
     guid Id PK
     guid TillId FK
     long Seq "gap-free per till"
     string Action
-    guid ActorUserId FK
+    guid ActorUserId FK "nullable"
     guid ApprovedById FK "nullable"
     string Details "JSON"
   }
@@ -106,7 +107,7 @@ erDiagram
 **Till** (mutable)
 | Field | Type | Notes |
 |---|---|---|
-| Id | guid | also in `till.json`; startup refuses a DB whose till Id differs |
+| Id | guid | also in `till.json`; startup refuses a DB whose till Id differs. **Exception:** restoring a backup onto a new PC at first-run setup writes `till.json` from the backup's `Till` and `Store` rows, so there is nothing to compare (open point, designed with restore in Sprint 8, ADR-012 §8) |
 | StoreId | guid | |
 | Code | text | `T01`; set at setup, then not editable |
 | Name | text | |
@@ -128,7 +129,7 @@ erDiagram
 | IsActive | bool | |
 | CreatedAtUtc | datetime | |
 
-**PinLockout** (till-owned, mutable, not fiscal; ADR-012 §5): UserId (key), FailedCount, LockedUntilUtc. Kept apart from `User` because `User` becomes server-owned in the multi-store phase (ADR-005) and the lockout state stays the till's.
+**PinLockout** (till-owned, mutable, not fiscal; ADR-012 §5): UserId (key), FailedCount, LockedUntilUtc. Kept apart from `User` because a lockout is per-till state and is never synced, while `User` rows will sync in the multi-store phase (ADR-005). The write that sets `LockedUntilUtc` also sets `FailedCount` to 0, so the count starts again when the lock ends.
 
 ### Register session and Z
 **SessionOpened** (append-only)
@@ -136,13 +137,12 @@ erDiagram
 |---|---|---|
 | Id | guid | |
 | TillId | guid | |
-| BusinessDate | date | **no unique index on (TillId, BusinessDate)**, so a new session can open after a Z on the same day if the product owner decides so (D1 report) |
+| BusinessDate | date | **no unique index on (TillId, BusinessDate)**: a new session may open after a Z on the same day (product owner, 2026-12-03, ADR-011 §1) |
 | OpenedAtUtc | datetime | |
-| OpenedById | guid | user |
-| ApprovedById | guid? | if `OpenSession` needed an override |
+| OpenedById | guid | user. No `ApprovedById`: `OpenSession` is yes for every role, so no override can apply |
 | OpeningFloat | long | millimes |
 
-"At most one open session per till" (a `SessionOpened` with no `ZReport`) is checked by the domain inside the write transaction that inserts the new session.
+"At most one open session per till" (a `SessionOpened` with no `ZReport`) is checked by the domain inside the write transaction that inserts the new session. The same lookup ("a `SessionOpened` with no Z for this till") gives the session a ticket belongs to, read inside the finalisation transaction. What happens to a session left open from a past business day is open, decided at Sprint 6.
 
 **ZReport** (append-only; written in one transaction with its lines)
 | Field | Type | Notes |
@@ -152,7 +152,7 @@ erDiagram
 | SessionId | guid | unique: one Z per session |
 | Seq | long | per-till Z sequence (BR-010), unique with TillId |
 | ClosedAtUtc | datetime | |
-| ClosedById, ApprovedById | guid, guid? | |
+| ClosedById | guid | No `ApprovedById`: `ZReport` is yes for every role. Added only if the Sprint 6 decision on a cashier closing the Z makes it override |
 | FirstTicketSeq, LastTicketSeq | long? | null for a Z with no ticket (allowed, ADR-011 §1) |
 | SaleCount, RefundCount | int | |
 | GrossSales, Discounts, Refunds, NetSales | long | TTC; Refunds stored as a positive amount on the Z |
@@ -168,7 +168,7 @@ Other Z content (voids, discounts and overrides per user, stamp, exempt line) is
 |---|---|---|
 | Id, TillId, SessionId | guid | |
 | Kind | text | `In` or `Out` |
-| Amount | long | positive in, negative out |
+| Amount | long | positive in, negative out. CHECK `(Kind = 'In' AND Amount > 0) OR (Kind = 'Out' AND Amount < 0)` |
 | Reason | text | free text |
 | UserId, ApprovedById | guid, guid? | `CashInOut` is override for a Cashier |
 | AtUtc | datetime | |
@@ -185,12 +185,14 @@ Other Z content (voids, discounts and overrides per user, stamp, exempt line) is
 | Kind | text | `Sale` or `Refund` |
 | OriginalTicketId | guid? | refunds only |
 | CashierId | guid | user logged in at payment (USER-016) |
-| ApprovedById | guid? | Manager who approved a ticket discount (sale) or the refund |
+| ApprovedById | guid? | Manager who approved a ticket discount (sale) or the refund; copied from the stored `Authorization` (ADR-012 §2) |
 | CreatedAtUtc | datetime | commit time |
 | GrossTotal | long | sum of line gross amounts |
 | DiscountTotal | long | line discounts + ticket discount |
-| TicketDiscount | long | the ticket-level discount before spreading (BR-009) |
-| Total | long | TTC to pay (negative for a refund) |
+| TicketDiscount | long | the ticket-level discount before spreading (BR-009); on a refund, the sum of its lines' negated shares |
+| Total | long | TTC to pay; `GrossTotal − DiscountTotal`. Negative for a refund |
+
+CHECK on Ticket: `(Kind = 'Sale' AND OriginalTicketId IS NULL AND Total >= 0) OR (Kind = 'Refund' AND OriginalTicketId IS NOT NULL AND Total <= 0)`. Zero is allowed on both sides (a fully discounted sale, a refund of a zero line). The line signs can't be a CHECK (they depend on the parent's `Kind`); a domain test per kind covers them.
 
 **TicketLine** (append-only)
 | Field | Type | Notes |
@@ -203,15 +205,17 @@ Other Z content (voids, discounts and overrides per user, stamp, exempt line) is
 | ProductName | text | snapshot (ADR-005) |
 | ScannedCode | text? | barcode or full scale label as read |
 | SoldBy | text | `Unit` or `Weight` |
-| UnitPrice | long | snapshot: per unit, or per kg |
-| Quantity | long | units, or grams |
+| UnitPrice | long | snapshot: per unit, or per kg. Positive, also on a refund line |
+| Quantity | long | units, or grams. **Negative on a refund line** (the original's, negated) |
 | WeightSource | text? | `Scale`, `Label`, `Manual` (weighed lines only) |
 | VatRateBp | int | snapshot |
 | GrossAmount | long | ADR-010 §3 (label price for embedded-price labels) |
 | LineDiscount | long | |
 | TicketDiscountShare | long | BR-009 share; **needed by refunds** |
-| NetAmount | long | Gross − LineDiscount − Share; a refund line = −(original NetAmount) |
-| ApprovedById | guid? | Manager who approved a line discount or manual weight; each approval also has its audit entry (with the action) |
+| NetAmount | long | Gross − LineDiscount − Share |
+| ApprovedById | guid? | Manager who approved a line discount or manual weight, copied from the stored `Authorization`; each approval also has its audit entry, written when it happened |
+
+On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShare` and `NetAmount` are the original line's values negated (ADR-011 §4); the identity `NetAmount = Gross − LineDiscount − Share` still holds.
 
 **TicketVatLine** (append-only): Id, TicketId, RateBp, Ttc, Vat, Ht. The per-rate VAT computed once at finalisation (BR-007) and printed. Stored rather than recomputed so a later fix to the VAT function can never change a printed ticket's figures.
 
@@ -223,7 +227,7 @@ Other Z content (voids, discounts and overrides per user, stamp, exempt line) is
 | Amount | long | signed |
 | Tendered, Change | long? | cash only, for the receipt |
 
-### Catalogue (mutable, audited under `ProductPriceEdit`)
+### Catalogue (mutable, audited under `ProductEdit`)
 **Product**
 | Field | Type | Notes |
 |---|---|---|
@@ -254,14 +258,14 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 |---|---|---|
 | Id, TillId, ProductId | guid | |
 | Kind | text | `Sale`, `Refund`, `Receipt`, `Adjustment` (ADR-005 l.16; transfer comes with multi-store) |
-| Quantity | long | signed: sale −, refund +, receipt +, adjustment ± |
+| Quantity | long | signed: sale −, refund +, receipt +, adjustment ±. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR (Kind = 'Adjustment' AND Quantity <> 0)` |
 | TicketLineId | guid? | sale and refund |
 | GoodsReceiptLineId | guid? | receipt |
 | Reason | text? | adjustment: opening stock, count, damage |
-| UserId, ApprovedById | guid, guid? | |
+| UserId | guid | No `ApprovedById`: adjustments and receipts are Manager only, and sale and refund movements follow their ticket |
 | AtUtc | datetime | |
 
-Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (≈ 500 lines a day, ≈ 180 000 movements a year) an indexed sum is fast in SQLite. ADR-005's "cached" is added only when a measurement on a real catalogue shows the need; a cache would be a mutable table that has to stay consistent.
+Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (≈ 500 lines a day, ≈ 180 000 movements a year) an indexed sum is fast in SQLite. ADR-005's "cached" is added only when a measurement on a real catalogue shows the need; a cache would be a mutable table that has to stay consistent. Recorded by a dated note on ADR-005.
 
 **GoodsReceipt** (append-only): Id, TillId, UserId, ReceivedAtUtc, Reference (delivery note number, optional).
 **GoodsReceiptLine** (append-only): Id, GoodsReceiptId, ProductId, Quantity, UnitCost (optional, millimes). Each line has exactly one `Receipt` stock movement, written in the same transaction.
@@ -275,15 +279,14 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 | Seq | long | gap-free per till, assigned in the write transaction; ordering and a visible gap if a row disappears |
 | AtUtc | datetime | |
 | SessionId | guid? | if one is open |
-| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`, `ManualWeightAllowanceOn`/`Off`) |
-| ActorUserId | guid? | the acting user; for `LockedOut`, the user locked out; null only for system events with nobody logged in (e.g. a restore authorised by the recovery code) |
+| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`) |
+| ActorUserId | guid? | the acting user; null only when nobody is logged in (a lockout at the login screen, a restore authorised by the recovery code). For `LockedOut`, the actor is the logged-in user and the locked user is the target |
 | ApprovedById | guid? | Manager who approved an override |
-| TargetType, TargetId | text?, guid? | `Ticket`, `TicketLine`, `Product`, `User`, `Setting`… |
+| TargetType, TargetId | text?, guid? | `Ticket`, `TicketLine`, `Product`, `User`, `Setting`…. Checkout entries target the **cart Id** (= the future Ticket Id), written when the action happens; if the cart is never paid, no ticket has that Id (ADR-012 §6) |
 | Details | text | JSON; values in millimes and grams, old and new values for edits; never used to compute totals |
 
 ### No table for
 - **Backups:** the backup folder is the source of truth (file names carry the time); "last backup older than 24 h" reads the folder. Backup runs go to the log file; restores go to the audit log.
-- **Manual-weight allowance** (only if USER-027 is adopted): derived from the latest `ManualWeightAllowanceOn`/`Off` audit entry in the current session (ADR-012 §3).
 - **Roles and permissions:** two fixed roles and the matrix live in code (ADR-012 §1, §2).
 - **Open cart:** in memory only (ADR-011 §1; the `CartDraft` table was rejected).
 - **Sync state / outbox:** no sync in the MVP.
@@ -301,7 +304,9 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 | Supplier, PurchaseOrder | Out of the MVP; goods receipt keeps an optional reference only |
 
 ## Open points
-1. Refund sign convention (negative amounts): product owner to confirm before Sprint 1 tests.
-2. Z content beyond ADR-010 §9 (voids, discounts per user, exempt line, stamp): Cash Register spec, Sprint 6.
-3. `ScaleLabelFormat` is per store here (labels come from the shop's scales, ADR-008 §2), but ADR-008 §5 lists "label format" in the till's device settings. Lead to settle by a dated note on ADR-008.
-4. VAT-registered flag on StoreSettings: after the accountant (Q19).
+1. Z content beyond ADR-010 §9 (voids, discounts per user, exempt line, stamp): Cash Register spec, Sprint 6.
+2. VAT-registered flag on StoreSettings: after the accountant (Q19).
+3. Session left open from a past business day, and the end of the business day past midnight: Sprint 6 (ADR-011 §1).
+4. Restore onto a new PC (till Id taken from the backup): Sprint 8, with the restore flow (ADR-012 §8).
+
+*Settled 2026-12-03:* refund sign (ADR-011 §4); `ScaleLabelFormat` is per store (dated note on ADR-008 §5).

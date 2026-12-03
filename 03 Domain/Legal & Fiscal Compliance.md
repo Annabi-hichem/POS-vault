@@ -75,6 +75,7 @@ updated: 2026-12-03
 - Paid sales are never modified or deleted; corrections go through refunds (BR-001). Z report totals are immutable (BR-002).
 - Full audit log of sensitive actions (refund, price override, drawer opening, training mode).
 - **Seam for a fiscal module:** every finalised ticket and Z report goes through one interface (e.g. `IFiscalRecorder`). Its default implementation does nothing more than our own append-only store. A NACEF implementation can be added later without touching the sales flow. (Proposal, to be decided with the architecture.)
+  - *Note 2026-12-03:* replaced by [[ADR-007 Solution structure]] (dated note): `TicketFinalisation` is the only writer of ticket rows, and Z close is the second fiscal seam. No no-op interface is added before the NACEF *cahier des charges* is read.
 - Tax rules configurable per country and dated, which keeps other markets open (France would need NF525).
 
 ## Sources

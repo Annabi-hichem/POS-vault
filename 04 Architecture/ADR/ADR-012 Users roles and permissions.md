@@ -95,7 +95,7 @@ Two review findings land here:
   - **and the approver on the fiscal row** when the row is written: `ApprovedById` on the ticket or ticket line, taken by `TicketFinalisation` from the stored `Authorization` (§7).
 - **Manual weight: Sprint 1 implements the accepted rule** ([[ADR-008 Hardware abstraction]] §3): `ManualWeight` is `Override` for a Cashier, `Yes` for a Manager (product owner, 2026-12-03).
   - The session allowance (option (b) of the D1 review, USER-027) is **not chosen**.
-  - **Open, decide by the Sprint 4 kickoff:** keep (a), take option (c) of the D1 review, or add a "no checkout scale" till setting. Each would change `RolePermissions` or one branch of `Authorize`, not the cart or finalisation.
+  - **Open, decide by the Sprint 4 kickoff:** keep (a), take option (c) (Cashiers always type a weight without a Manager, each weight audited), or add a "no checkout scale" till setting. Each would change `RolePermissions` or one branch of `Authorize`, not the cart or finalisation.
 
 ### 4. PIN hashing and login
 - **Login = choose your name, then type your PIN** (USER-010). PINs need not be unique, so setting a PIN never reveals someone else's.

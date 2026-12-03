@@ -57,6 +57,7 @@ flowchart TD
 - ⚠️ **Exception to "one target framework for all projects" (CLAUDE.md):** WPF requires `net10.0-windows` for `Pos.Till`. All other projects stay `net10.0`. CI runs on a **Windows** runner, because the solution includes a WPF project.
 - ⚠️ Use cases live in `Pos.Domain` rather than in a separate Application project. If the domain grows large or the sync server needs different use cases, split it then; that's the real fix, not "maybe later".
 - ⚠️ Simulators ship inside `Pos.Hardware`. That's deliberate: they also power a **demo / training mode** on the till.
+- *Note 2026-12-03 (D1 review):* `TicketFinalisation` is the only writer of ticket rows; Z close is the second fiscal seam. Replaces the no-op `IFiscalRecorder` idea (Team review #13).
 
 ## Status
 accepted (decided by the product owner, 2026-12-03)

@@ -6,8 +6,8 @@ sprint: 1 (domain and storage), 5 or later (screen)
 # Flow: refund
 
 > A refund is **its own ticket**, written once by the same `TicketFinalisation` service as a sale, with a number from the same series ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §2, §4).
-> v1 refunds **whole lines only, each line at most once**. Amounts come from the original line's snapshot, net of its ticket-discount share. VAT is computed on the refund ticket itself with BR-007.
-> The permission check is one call to `PermissionService`; the matrix is in [[Users & Roles]] (`Refund`: Cashier = override, Manager = yes).
+> v1 refunds **whole lines only, each line at most once**. Each refund line **mirrors its original line, negated** (quantity and every amount). VAT is computed on the refund ticket itself with BR-007.
+> The refund needs an `Authorization` for `Refund` from `PermissionService`; the matrix is in [[Users & Roles]] (`Refund`: Cashier = override, Manager = yes; audited "record", so an entry is written only for an override, USER-025).
 
 ## Diagram
 ```mermaid
@@ -16,68 +16,85 @@ sequenceDiagram
   actor C as Cashier
   actor M as Manager
   participant UI as Refund screen (Pos.Ui)
+  participant Ru as Refund use case (Domain)
+  participant Ref as RefundBuilder (Domain, pure)
   participant Perm as PermissionService (Domain)
-  participant Ref as RefundBuilder (Domain, in memory)
   participant Fin as TicketFinalisation (Domain)
   participant DB as Store (Pos.Data, SQLite)
+  participant Audit as IAuditLog (Pos.Data)
   participant Prn as IReceiptPrinter (Hardware)
 
-  Note over C,UI: Precondition: cashier logged in, session open for this till (as for a sale)
-  C->>UI: Refund, then scan or type the original ticket number
-  UI->>DB: find sale ticket by Number (this till's series)
+  Note over C,UI: Precondition: cashier logged in
+  UI->>Ru: start a refund
+  Ru->>DB: open session for this till? (a SessionOpened with no Z)
+  alt no open session
+    Ru-->>UI: "Ouvrez la caisse pour rembourser" (open a session first, as for a sale)
+  end
+  C->>UI: scan or type the original ticket number
+  UI->>Ru: Find(number)
+  Ru->>DB: find ticket by Number
   alt not found, or it is itself a refund
-    DB-->>UI: none / refund ticket
-    UI-->>C: "Ticket introuvable" / "Un remboursement ne se rembourse pas"
-  else found
-    DB-->>UI: original ticket, its lines, and the lines already refunded (TicketLine.OriginalLineId)
-    UI-->>C: lines, already-refunded lines shown and not selectable
+    Ru-->>UI: "Ticket introuvable" / "Un remboursement ne se rembourse pas"
+  else sale found
+    DB-->>Ru: original ticket, its lines, and the lines already refunded (TicketLine.OriginalLineId)
+    Ru->>Ref: new builder for this original (refund ticket Id = GUID v7, created now)
+    Ru-->>UI: lines, already-refunded lines shown and not selectable
   end
 
   C->>UI: select whole lines
-  UI->>Perm: Check(cashier, Refund)
-  alt allowed (logged-in user is a Manager)
-    Perm-->>UI: allowed, no prompt
+  UI->>Ru: Select(lines)
+  Ru->>Ref: select (each line belongs to OriginalTicketId and has no refund yet)
+  Ref-->>UI: preview (total to refund, VAT per rate)
+
+  UI->>Perm: Authorize(cashier, Refund)
+  alt logged-in user is a Manager
+    Perm-->>UI: Authorization (no prompt, no approver)
   else needs approval
-    Perm-->>UI: needs approval
+    Perm-->>UI: NeedsApproval
     UI-->>M: "Autorisation du responsable": action, total to refund
     M->>UI: name + PIN
-    UI->>Perm: Approve(Refund, manager, PIN)
+    UI->>Perm: Approve(cashier, Refund, manager, PIN)
     alt correct PIN, manager active and not locked out
-      Perm-->>UI: Approval (one use)
+      Perm-->>UI: Authorization (actor cashier, approver manager)
     else wrong PIN or locked out
-      Perm-->>UI: denied (counts toward that manager's lockout)
+      Perm-->>UI: WrongPin / LockedOut (counts toward that manager's lockout)
       UI-->>C: nothing changes, no number used
     end
   end
 
-  UI->>Ref: Build(original, selected lines, Approval?)
-  Ref->>Ref: each refund line = -(original net amount), snapshot copied (name, unit price, qty, VAT bp), OriginalLineId
-  Ref->>Ref: VAT per rate on the refund ticket (BR-007, BR-008), refund payment = -(total), cash by default
-  Ref-->>UI: refund preview (total, VAT per rate)
+  UI->>Ru: Approve(Authorization)
+  Ru->>Ref: validate (action is Refund, Id not consumed)
+  opt the Authorization has an approver (override)
+    Ru->>Audit: Refund entry now (target = refund ticket Id, actor cashier, approver manager, original number, total)
+  end
+  Ru->>Ref: Build(Authorization)
+  Ref->>Ref: each refund line mirrors its original, negated: Quantity, GrossAmount, LineDiscount, TicketDiscountShare, NetAmount
+  Ref->>Ref: UnitPrice, VAT bp and name copied unchanged, OriginalLineId set
+  Ref->>Ref: VAT per rate on the refund ticket (BR-007, BR-008), refund payment = the negative total, cash by default
   C->>UI: confirm, hand back the money
-  UI->>Fin: Finalise(refund, payments, user logged in now)
+  UI->>Ru: Pay(payments, user logged in now)
+  Ru->>Fin: Finalise(refund, payments, user)
 
+  Fin->>Fin: validate (lines belong to OriginalTicketId, an Authorization for Refund is present, payments match the total)
   Fin->>DB: BEGIN IMMEDIATE
+  Fin->>DB: read this till's open session, if none: ROLLBACK, refuse
   Fin->>DB: re-check: none of the selected original lines has a refund line yet
   Fin->>DB: Seq = MAX(Seq) + 1 for this till, Number (same series as sales)
-  Fin->>DB: insert Ticket (kind Refund, OriginalTicketId, session, cashier, approver?)
-  Fin->>DB: insert TicketLines (OriginalLineId unique, negative amounts)
+  Fin->>DB: insert Ticket (Id = refund ticket Id, kind Refund, OriginalTicketId, session, cashier, approver from the Authorization, negative totals)
+  Fin->>DB: insert TicketLines (OriginalLineId unique, negative quantity and amounts)
   Fin->>DB: insert TicketVatLines (negative), Payments (negative)
-  Fin->>DB: insert StockMovements (kind Refund, positive quantity: goods back on the shelf)
-  opt approved by a Manager override
-    Fin->>DB: insert AuditLog Refund entry (actor = cashier, approver = manager, refund and original numbers)
-  end
+  Fin->>DB: insert StockMovements (kind Refund, quantity = minus the line quantity, so positive: goods back on the shelf)
   alt commit succeeds
     Fin->>DB: COMMIT
-    Fin-->>UI: FinalisedTicket + ReceiptDocument (refund variant)
-  else line already refunded (unique index) or any error
+    Fin-->>Ru: FinalisedTicket + ReceiptDocument (refund variant)
+  else no open session, line already refunded (unique index), or any error
     Fin->>DB: ROLLBACK (nothing written, no number used)
-    Fin-->>UI: error, e.g. "Ligne déjà remboursée"
+    Fin-->>Ru: error, e.g. "Ligne déjà remboursée"
   end
 
-  UI->>Prn: Print(refund receipt)
+  Ru->>Prn: Print(refund receipt)
   alt print fails
-    Prn-->>UI: failure, refund stays recorded, Réimprimer offered (as for a sale)
+    Prn-->>Ru: failure, refund stays recorded, Réimprimer offered (as for a sale)
   end
 ```
 
@@ -86,26 +103,30 @@ sequenceDiagram
 |---|---|
 | BR-001 a paid ticket never changes | The original is only read; the refund is a new ticket |
 | BR-004 / ADR-011 §2 one gap-free series per till, shared by sales and refunds | Number assigned inside the transaction |
-| BR-007, BR-008 VAT per rate on the ticket total, symmetric rounding | VAT computed on the refund ticket, not copied (ADR-011 §4) |
-| BR-009 discount share stored per line | Refund amount = the line's net amount after its share of the ticket discount |
+| BR-007, BR-008 VAT per rate on the ticket total, symmetric rounding | VAT computed on the refund ticket, not copied (ADR-011 §4); symmetric rounding makes VAT on negated amounts the exact negation |
+| BR-009 discount share stored per line | Refund amount = the line's net amount after its share of the ticket discount, negated |
 | ADR-005 snapshot | Name, price and VAT bp come from the original line, never from today's catalogue |
-| ADR-011 §1 | The refund counts in the session where it is made, not the original's |
-| ADR-011 §4 | Whole lines only, each at most once; a refund never mixes with a sale (an exchange = refund + new sale) |
-| ADR-012 | `Refund` permission, one-use approval, approver on the ticket and in the audit log |
+| ADR-011 §1 | Needs an open session; the refund counts in the session where it is made, not the original's |
+| ADR-011 §4 | Whole lines only, each at most once; lines mirror the original, negated; refunds positive on the Z and in the totals; a refund never mixes with a sale (an exchange = refund + new sale) |
+| ADR-012 §2, §6 | `Authorization` for `Refund`; an override is audited at approval, targeting the refund ticket Id; approver on the ticket |
 
 ## Design points fixed here (draft)
+- **Sign (product owner, 2026-12-03):** a refund line copies its original line with `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShare` and `NetAmount` negated; `UnitPrice` and `VatRateBp` unchanged. The refund ticket's totals, VAT lines and payments are negative, `Kind = Refund`. The Z report and the two perpetual totals (ADR-011 §3) show refunds as positive numbers. A `SUM` over a session's tickets is then the net.
+- **The refund ticket Id is created when the builder starts**, so an override can be audited at approval with its real target. If the cashier cancels after the approval, the entry stays and points to a refund ticket that was never written: an approval was given, which is the truth.
+- **"Belongs to the original" is checked twice:** the builder only offers the original's lines, and `TicketFinalisation` refuses a refund line whose original line is not on `OriginalTicketId`. The database can't express this as a CHECK (it spans two rows), so a domain test covers it.
 - **"At most once" is guarded twice:** the domain hides refunded lines, and a unique index on `TicketLine.OriginalLineId` makes a second refund of the same line fail inside the transaction, even with two screens open.
-- **Refund amounts are negative** (lines, VAT lines, payments, ticket total), with `Kind = Refund`. A sum over all tickets is then the net; the perpetual refunds total (ADR-011 §3) is the absolute value. Convention proposed in the [[Data Model]].
+- **The open session is read inside the write transaction**, as for a sale ([[Sale finalisation]]).
 - **Stock:** refunded goods go back into stock (movement kind `Refund`, as listed in ADR-005 l.16). Damaged goods are then written off by a stock adjustment.
 - **VAT difference:** a partial refund can differ from the VAT charged by up to 1 millime per rate (ADR-011 §4, assumption A7, accountant Q18).
 
 ## Failure cases
-- **Original not found:** typo, ticket from another till (MVP: one till per shop), or a ticket lost by restoring an older backup.
+- **No open session:** refused before the search; the cashier opens one first.
+- **Original not found:** typo, or a ticket lost by restoring an older backup. (Another till's ticket can't occur: one till per shop in the MVP.)
 - **Original is a refund:** refused.
 - **All lines already refunded:** nothing selectable; message.
 - **Approval refused or cancelled:** nothing written, no number used (USER-023).
 - **Concurrent refund of the same line:** unique index → rollback, message.
-- **Power cut before COMMIT:** nothing written; redo the refund. **After COMMIT:** the refund exists; reprint it (the screen won't let the same lines be refunded again).
+- **Power cut before COMMIT:** nothing fiscal written (an override's audit entry may exist); redo the refund. **After COMMIT:** the refund exists; reprint it (the screen won't let the same lines be refunded again).
 - **Printer failure:** refund stays recorded; reprint.
 
 ## Open points

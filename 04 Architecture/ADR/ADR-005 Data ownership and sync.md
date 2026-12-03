@@ -15,6 +15,8 @@ Tills sell offline ([[ADR-001 Offline-first till]]) and a business may have seve
 | **Device settings**: printer, scanner, scales, label format | **The till** (they describe its own hardware) | stays on the till | Edited in the back-office screens inside the till. *(row added 2026-12-03 by [[ADR-008 Hardware abstraction]])* |
 | **Stock** | Nobody owns a "quantity" | both | Stock is a list of **movements** (sale, refund, receipt, adjustment, transfer), each append-only and owned by its creator. Current stock = sum of movements (cached). |
 
+*Note 2026-12-03 (D1 review), on the Stock row:* stock is computed as a `SUM` of movements on read. A cache is added only when a measurement shows the need ([[Data Model]], Stock).
+
 ### Rules that follow
 - Every record has a **GUID v7** (`Guid.CreateVersion7()`) generated where it is created (BR-005) → no server round-trip, no ID collisions, and time-ordered keys keep SQLite indexes fast as tables grow.
 - Sync is **idempotent**: sending the same record twice is harmless (dedupe by ID).

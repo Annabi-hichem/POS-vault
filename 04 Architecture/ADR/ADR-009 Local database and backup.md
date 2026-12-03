@@ -28,6 +28,7 @@ Interview 01 reports **frequent power cuts**, so the PC can switch off in the mi
 - The migration that creates each fiscal table also creates **SQLite triggers that reject `UPDATE` and `DELETE`** on: tickets, ticket lines, payments, sessions, cash movements, Z reports, stock movements and the audit log.
 - The triggers are the real guard: they hold whatever code path runs, including a bug or a hand-written query. The domain model also exposes no way to change a closed record.
 - *Note 2026-12-03 (Team review #1):* as written, the triggers would also block changing an open ticket and closing a session. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1 (proposed) fixes the lifecycle so that no fiscal row ever needs an update. The triggers stay as they are.
+- *Note 2026-12-03 (D1 review):* the trigger list also covers **TicketVatLine, ZReportVatLine, ZReportPaymentLine, GoodsReceipt and GoodsReceiptLine** (parts of an append-only parent, or the source of stock movements). The same migrations add **CHECK constraints** that tie each kind to its sign (Ticket, CashMovement, StockMovement). Full list in the [[Data Model]].
 
 ### 4. Backups
 | When | How | Kept |

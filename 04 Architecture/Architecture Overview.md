@@ -10,7 +10,7 @@ updated: 2026-12-03
 
 ## MVP assumptions
 - **One shop, one till, no server.** The back-office screens (products, prices, users, stock, Z history, backups, settings) run **inside the till** ([[ADR-002 Single and multi-store]] l.22, [[ADR-005 Data ownership and sync]] l.22).
-- **One till per shop.** Each till has its own database ([[ADR-009 Local database and backup]] §1). A second till in the same shop would have its own catalogue and could not find the first till's tickets for a refund. Two tills in one shop need the server (local or remote), which is the sync phase. *(Decision requested from the product owner; see the D1 report.)*
+- **One till per shop.** Each till has its own database ([[ADR-009 Local database and backup]] §1). A second till in the same shop would have its own catalogue and could not find the first till's tickets for a refund. Two tills in one shop need the server (local or remote), which is the sync phase. **Decided by the product owner on 2026-12-03 as a named compromise**, recorded in [[MVP Scope]]; its real fix is the sync phase.
 - **Works fully offline.** Nothing in the MVP needs the Internet.
 
 ## Constraints already decided
@@ -35,10 +35,10 @@ Who and what the till deals with. Dashed = later, not in the MVP.
 ```mermaid
 flowchart TB
   cashier["Cashier<br/>[Person]<br/>sells, weighs, takes payment, refunds with approval"]
-  manager["Manager / owner<br/>[Person]<br/>catalogue, prices, users, stock, register, Z reports, backups,<br/>approves overrides; often also the cashier"]
+  manager["Manager / owner<br/>[Person]<br/>catalogue, prices, users, stock, register, Z reports, backups,<br/>approves overrides"]
   accountant["Accountant<br/>[Person, outside the shop]"]
 
-  till["Millime till<br/>[Software system, Windows PC]<br/>checkout, refunds, register and Z, stock, back office;<br/>local SQLite database"]
+  till["Millime till<br/>[Software system, Windows PC]<br/>checkout, refunds, register and Z, stock, back office,<br/>local SQLite database"]
 
   printer["Receipt printer<br/>[Device, ESC/POS]<br/>receipts, X and Z reports"]
   drawer["Cash drawer<br/>[Device, opened by the printer]<br/>decided after interviews 02-03"]
@@ -115,19 +115,21 @@ flowchart TB
 ```
 
 ## Responsibilities that matter for correctness
-- **One writer of ticket rows.** `TicketFinalisation` (Pos.Domain) is the only code that writes tickets, lines, VAT lines, payments and sale/refund stock movements, in one transaction ([[Sale finalisation]], [[Refund]]). It is also the single seam where a fiscal module (NACEF, phase 2) would plug in (Team review #13, reviewer's version). *To be added to ADR-007 by a dated note; see the D1 report.*
-- **One place for permissions.** `PermissionService` (Pos.Domain) checks every protected action; use cases refuse a protected action without its approval ([[ADR-012 Users roles and permissions]]).
+- **One writer of ticket rows.** `TicketFinalisation` (Pos.Domain) is the only code that writes tickets, lines, VAT lines, payments and sale/refund stock movements, in one transaction ([[Sale finalisation]], [[Refund]]). **Z close is the second fiscal seam.** A fiscal module (NACEF, phase 2) would plug in at these two places (Team review #13; dated note on [[ADR-007 Solution structure]]).
+- **One place for permissions.** `PermissionService` (Pos.Domain) issues an `Authorization` for every protected action; use cases refuse a protected action without one ([[ADR-012 Users roles and permissions]] §2).
+- **Audit when it happens.** Checkout actions (voids, discounts, manual weights, overrides) are audited at once, targeting the cart Id; `TicketFinalisation` writes no audit entries ([[ADR-012 Users roles and permissions]] §6).
 - **The database guards itself.** Triggers reject `UPDATE` and `DELETE` on every append-only table ([[ADR-009 Local database and backup]] §3; table list in [[Data Model]]).
 - **Devices never block a paid sale.** Commit first, then print; a print failure offers a reprint ([[ADR-008 Hardware abstraction]] §3).
 
 ## Startup sequence
 1. **Single instance:** a second copy of the app on the same PC exits (two writers would race for ticket numbers).
 2. **Read `till.json`** from `%LocalAppData%\PosData\`. Missing → first-run setup (store, till codes, first manager). *(Bootstrap file proposed in Team review #8, Sprint 1 scope.)*
+   - **Open point, designed with restore in Sprint 8:** after a disk failure, a new PC has no `till.json`. First-run setup should also offer « Restaurer une sauvegarde », taking the TillId and the store and till codes from the backup ([[ADR-012 Users roles and permissions]] §8).
 3. **Data path guard:** refuse to start if the data path is inside the app folder (ADR-011 §5).
 4. **Open the database**, `PRAGMA quick_check`. Failure → no selling; offer a restore (ADR-009 §2). How the restore authenticates is an open question settled with the restore flow in Sprint 8 ([[ADR-012 Users roles and permissions]] §8).
 5. **Pending migrations:** backup first, then migrate; a failed migration restores the copy (ADR-009 §4).
 6. **Startup backup** if the last backup is older than 24 h, then copy it to the second location (ADR-011 §5).
-7. **Login** (user + PIN), then the checkout. Selling needs an open session for this till and business day (ADR-011 §1).
+7. **Login** (user + PIN), then the checkout. Selling needs an open session for this till: a `SessionOpened` with no Z (ADR-011 §1). What to do with a session left open from a past business day is open, decided at Sprint 6.
 
 ## Key quality attributes
 | Attribute | MVP target | How |

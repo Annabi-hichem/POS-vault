@@ -31,4 +31,8 @@
   - domains `.tn` and `.com`;
   - POS or fintech products with the same name in Tunisia or North Africa.
   - If a check fails, the backup name is **Khazna**. A logo strengthens the trademark of a common word.
+- [ ] **Manual weight** when the checkout scale isn't read: keep the Manager override, option (c) (cashiers always, audited), or a "no checkout scale" till setting → **by the Sprint 4 kickoff**, after the return visit to shop 01 ([[Users & Roles]] open question 2)
+- [ ] **Session left open from a past business day**, and whether a **cashier may close the Z** (blind count) → **by Sprint 6** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]], [[Users & Roles]])
+- [ ] **Audit-log viewer** in the MVP, or counts per user on the Z instead → **by Sprint 6**
+- [ ] **Recovery code and restore onto a new PC** (disk failure: `till.json` lost) → **Sprint 8** ([[ADR-012 Users roles and permissions]] §8)
 - [ ] Who contacts the accountant, and when? A1/A3 (Q14, Q15) are needed before Sprint 1, Q1 before the pilot (Team review R3)

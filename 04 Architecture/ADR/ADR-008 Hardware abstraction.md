@@ -42,6 +42,7 @@ A keyboard scanner types into whatever has focus in the WebView. The checkout pa
 
 ### 5. Configuration and simulators
 - Device settings (type, brand, port or IP address, label format) **belong to the till**, because they describe its own hardware. They are edited in the back-office screens inside the till. *(Adds a "device settings: owned by the till" row to [[ADR-005 Data ownership and sync]] once accepted.)*
+  - *Note 2026-12-03 (D1 review):* the **scale label format is per store**, as §2 says, not per till: the labels come from the shop's scales, and every till of the store reads the same labels. It lives in the store settings ([[Data Model]], StoreSettings). The other device settings here stay per till.
 - **Every interface has a simulator** that can be chosen in the settings:
   - the printer simulator writes the receipt as text;
   - the scale simulators return scripted weights;
