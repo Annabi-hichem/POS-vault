@@ -32,6 +32,13 @@ updated: 2026-12-03
 - [ ] Arabic UI (ADR-004)
 - [ ] NACEF fiscal module, cafés and restaurants (phase 2)
 
+## Proposed changes from interviews (waiting for the product owner's OK)
+| Change | Why (evidence) | Size |
+|---|---|---|
+| Make **goods receipt (purchase entry)** an explicit screen: product, quantity, optional cost price | Interview 01: top pain is "nowhere to enter my purchases" | Small: already implied by stock movements |
+| Add **low-stock alerts**: minimum quantity per product, plus a "to reorder" list | Interview 01: "no stock alerts" | Small |
+| Move the **customer credit book (*carnet*)** into the MVP | Interview 01: sells on credit | Medium. **Wait for 2 more interviews** before deciding |
+
 ## MVP acceptance scenario
 1. Open the register (cash float)
 2. Sell items (scan, weigh, tap), apply a discount

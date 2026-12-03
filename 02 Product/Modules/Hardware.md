@@ -36,6 +36,7 @@ Design rules:
 *(Wi-Fi label scale requirement given by the product owner, 2026-12-03.)*
 
 ## Open questions
+- **Interview 01's printer "looks like a Zebra"**: Zebra-style desktop printers are usually **label printers** (ZPL/TSPL languages), not ESC/POS receipt printers. Get the model plate. If it's a label printer, either the shop also needs a receipt printer, or we add a label language. Possibly useful anyway for printing barcode labels for loose goods.
 - **Which label scale brand/model for v1?** Look at the scales in the shops you interview: brand, model, Wi-Fi or cable, does someone retype prices on it today?
 - Which brands/models are common in Tunisian shops? (decides which protocols to support first)
 - Scale: which protocol? → test with a real scale early
