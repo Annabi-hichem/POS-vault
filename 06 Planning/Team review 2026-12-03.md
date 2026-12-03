@@ -112,4 +112,82 @@ Severity: **C** critical · **M** major · **m** minor. Owner = the agent whose 
 - ADR-010 §3: intermediate value "995.667" corrected to "995.670" (2 990 × 333 = 995 670; the result 996 was already right).
 
 ## Reviewer verdict
-*(to be added after the reviewer's pass)*
+### Corrections to the team's findings
+- **Wrong or overstated:**
+  - **#59** no conflict: the guide forbids presenting the product only "avant la fin".
+  - **#8** is a Sprint 1 need, not Sprint 0: Sprint 0 has no database.
+  - **#34** overstated: tests are already named after BRs. Write a v0.1 spec only for sprints with screens or devices (2 onward); **no Traceability note**.
+  - **#50** is major, not critical: the receipt is blocked by the unknown printer, not by the template.
+  - **#26** overstates the evidence: interview 01 l.28 is about VAT on invoices for professionals, not about registration.
+  - **#2** must not cite "CDET art. 135 bis" until it's read; the gap-free series stands on its own merit.
+  - **#19** is already decided in ADR-010 l.46.
+- **Duplicates:**
+  - #15 = #1;
+  - #49 overlaps #14 and #54;
+  - #31 restates #27 and #30;
+  - #45 overlaps #46;
+  - #64 overlaps #60.
+- **Over-engineering, cut back:**
+  - **#1:** keep "fiscal rows written once at payment" and "session = opening record + its Z". **Drop the CartDraft table and the outbox** (no sync in the MVP). Voids go to the audit log when they happen.
+  - **#4:** **compute VAT on the refund ticket itself (BR-007)**, not stored shares: one rule for every ticket, and a credit note carries its own VAT. The lead's "auditor expects exact reversal" had no source. **The lead accepts this.**
+  - **#9:** Sprint 1 coding conventions, not decisions.
+  - **#10:** a one-line fix (folder name), not critical today.
+  - **#11/#12:** dated correction notes now; the installer ADR and update host before the first install on another PC.
+  - **#13:** a no-op `IFiscalRecorder` guesses a shape before the NACEF *cahier* is read. Instead: **one finalisation service as the only writer of fiscal rows** (one line in ADR-007).
+  - **#14:** training mode isn't in the MVP; move it to the backlog.
+  - **#35:** one "stock adjustment" movement covers opening stock and counts.
+  - **#36, #37:** n = 0; decide after interviews 02–03.
+  - **#43:** only 5 mandatory fields: tills and employees, hardware plates and label photo, Internet access, catalogue size and export, VAT regime.
+  - **#60:** no GitHub Pro now; reword CLAUDE.md as a named compromise.
+- **Strong, keep as written:** #3, #5, #7, #17, #18 (examples checked), #21, #40, #41, #65.
+
+### Missed by the team
+| # | Finding | Evidence | Fix |
+|---|---|---|---|
+| R1 | **Restore can't authenticate anyone**: the manager PIN lives in the corrupt database | ADR-009 l.24/38, MVP l.23 | Recovery code kept outside the DB (in `till.json`, or printed at install); restore logged to a file |
+| R2 | **Backups depend on closing a Z**, and shop 01 closes the day by hand | ADR-009 l.34–35, I01 l.27 | Also back up at startup when the last backup is more than 24 h old |
+| R3 | Nobody owns contacting the accountant, and there's no date, yet A1/A3 drive the Sprint 0 VAT tests | Journal l.16, Sprint Plan l.20 | Product owner calls now (see top actions) |
+| R4 | Label-scale PLU push is in the MVP with n = 0 | Hardware l.36, ADR-008 l.61 | Pending decision (c) |
+| R5 | Vision #3 ("Z with VAT per rate") weakens if most shops are on the flat-rate scheme | Vision l.25, #26 | Revisit after the accountant answers |
+| R6 | About 35 rows say "Decision = yes": the review itself risks stalling the start | this note | Most decisions wait for their sprint (below) |
+
+### Verdict per area
+| Area | Verdict | Why |
+|---|---|---|
+| A Architecture and data | **fix first** (before Sprint 1) | Errors in accepted text: BR-010, ADR-010 l.53, ADR-009 l.18/27/33. None touches Sprint 0. |
+| B Compliance | **fix first** (before the pilot) | Accountant not contacted; A1–A6 and Q1 open |
+| C Product and interviews | **fix first** (before Sprint 2) | n = 1; evidence embellished downstream (#40) |
+| D UX | **fix first** (before Sprints 2 and 5) | Printer unknown; no specs yet |
+| E DevOps | **ready** | #63, #64, #66–#69 are Sprint 0 work |
+| **Overall** | **Ready for Sprint 0**, once decisions 1–2 are given | |
+
+### Top 5 actions
+1. **Before Sprint 0:** approve the method and give your hours per week. Add #17, #63, #64, #66–#69 to Sprint 0.
+2. **Now, in parallel:** call the accountant or the tax information centre with Q1, Q14, Q15 (+ refund VAT), the VAT regime / flat-rate scheme, Q5 and a rewritten Q6. A1/A3 before Sprint 1; Q1 before the pilot.
+3. **Before Sprint 1:** one proposed decision note covering decisions 7–10 below, plus the #7 trigger test.
+4. **Before Sprint 2:** a return visit to shop 01 (#41), then interviews 02–03 with at least 2 supérettes (#42), using the 5 mandatory fields.
+5. **This week (about an hour):** evidence hygiene: #40, #42, #38.
+
+**These can wait:**
+- **Before the pilot:** #11, #12, #13, #27, #29, #30, #62, #65, #70, the restore guard in #2, R1, R2.
+- **At each sprint's kickoff:** #9, #23, #51–#53, #55, #56.
+- **Backlog or drop:** CartDraft, Traceability note, NACEF portal registration, GitHub Pro.
+
+## Decisions for the product owner
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Working method (Sprint Plan, templates, gates) | Approve, with specs only for sprints that have screens or devices, and no Traceability note |
+| 2 | Hours per week, demo date | Give the hours now; set the demo date at the end of Sprint 1 from the measured pace |
+| 3 | Overnight wait + second opinion before accepting fiscal, scope or business ADRs | Yes: this review found errors in ADRs accepted the same day |
+| 4 | "Revisit if" line in ADR-006 | Yes: if Q1 says retail needs a homologated register, or interviews 02–04 show the shops won't pay market prices |
+| 5 | Label-scale PLU push | After the first pilot (n = 0, protocol risk) |
+| 6 | Delete `Untitled.canvas` and `00 Inbox/Untitled.base` | Delete (both empty) |
+| 7 | Ticket lifecycle (#1, #6) | Fiscal rows written once at payment; cart in memory; session = opening record + Z; one session per till per business day; voids to the audit log |
+| 8 | Numbering and totals (#2, #3) | `{Store}-{Till}-{Seq:D8}`, one gap-free series per till; two perpetual totals (gross sales, refunds) |
+| 9 | Refunds (#4, #5) | VAT computed on the refund ticket (BR-007); whole lines only, each at most once |
+| 10 | Data folder and backups (#10, R2) | Data root outside the install folder; also back up at startup when the last backup is more than 24 h old |
+| 11 | Training mode (#14) | Out of the MVP, to the backlog |
+| 12 | Stock, catalogue, drawer (#35–#37) | One adjustment movement in Sprint 7; decide import and drawer after interviews 02–03 |
+| 13 | VAT-registration setting (#26) | Wait for the accountant; keep the VAT engine either way |
+| 14 | GitHub Pro (#60), code signing (#65) | No Pro now (reword CLAUDE.md as a named compromise); adopt #65 as written |
+| 15 | Installer ADR (#11, #12) | Write it before the first install on another PC; add the dated correction notes to ADR-009 and CLAUDE.md now |
