@@ -10,3 +10,6 @@ Naming: `ADR-001 Short title`. Ideas still being explored go in `09 Brainstorm` 
 | 003 | [[ADR-003 Till platform - Windows desktop with Blazor Hybrid]] | accepted | 2026-12-03 |
 | 004 | [[ADR-004 Languages French and English]] | accepted | 2026-12-03 |
 | 005 | [[ADR-005 Data ownership and sync]] | accepted | 2026-12-03 |
+| 006 | [[ADR-006 First business type - grocery and superette]] | accepted | 2026-12-03 |
+| 007 | [[ADR-007 Solution structure]] | proposed | 2026-12-03 |
+| 008 | [[ADR-008 Hardware abstraction]] | proposed | 2026-12-03 |

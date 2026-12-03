@@ -13,7 +13,7 @@ The POS is **not tied to one trade**: the business type is a configuration choic
 | Bakery / butcher / food-to-go | Electronic scale, weighed items, fast checkout |
 | Services (salon, repair) | Services without stock, appointments |
 
-> ❓ Which ones are supported in the **first** version?
+> ✅ **v1 focus: grocery / supérette**: food retail by unit (barcode) and by weight (scale), no on-site consumption. Butchers and greengrocers are covered by the same features. See [[ADR-006 First business type - grocery and superette]]. Cafés and restaurants are a phase 2 market, because they need NACEF homologation.
 
 ## Personas
 ### Owner / manager

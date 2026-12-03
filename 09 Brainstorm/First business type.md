@@ -1,6 +1,6 @@
 ---
 type: brainstorm
-status: open
+status: decided
 date: 2026-12-03
 ---
 # First business type (v1 focus)
@@ -20,7 +20,7 @@ Scored 1 (poor) to 3 (good):
 ## Options
 | Business type | Hardware | MVP size | Regulation | Shops | Pay | Reach | Notes |
 |---|---|---|---|---|---|---|---|
-| **Grocery / supérette** (packaged + loose goods) | 3 | 3 | 3 | 3 | ? | ? | Barcodes for packaged goods, scale for loose produce. No tables, simple stock. Outside NACEF (no seating). B2C tickets, so e-invoicing is mostly out of scope. Subsidised and VAT-exempt basic foods need configurable rates. |
+| **Grocery / supérette** (packaged + loose goods) | 3 | 3 | 3 | 3 | ? | **3** (owner can reach both) | Barcodes for packaged goods, scale for loose produce. No tables, simple stock. Outside NACEF (no seating). B2C tickets, so e-invoicing is mostly out of scope. Subsidised and VAT-exempt basic foods need configurable rates. |
 | Bakery / pastry **without seating** | 2 | 3 | 2 | 3 | ? | ? | Scale for pastries sold by weight; few barcodes. **Falls under NACEF as soon as it has a seating area**, so the scope boundary is fragile. |
 | Butcher / greengrocer (by weight) | 2 | 3 | 3 | 3 | ? | ? | Scale-centred, few barcodes. Often already served by label-printing scales, so the added value is weaker. Covered for free by the grocery features (weighed items). |
 | Clothing / shoes | 1 | 2 | 3 | 2 | ? | ? | No scale. Variants (size, colour) add scope. |
@@ -47,5 +47,5 @@ NACEF creates **forced demand**:
 Thousands of small cafés will need a homologated system. It's a real opportunity once v1 is stable and a company exists to apply for accreditation. Our architecture should keep the door open: a seam for the fiscal module, append-only tickets, immutable Z reports.
 
 ## Outcome
-- [ ] Decided → write ADR: [[ADR-006 First business type]] (after the developer's OK, and ideally after 3–5 interviews)
+- [x] Decided 2026-12-03 → [[ADR-006 First business type - grocery and superette]] (the product owner can reach both supérettes and groceries; interviews still to do, to check willingness to pay)
 - [ ] Parked / rejected: why:

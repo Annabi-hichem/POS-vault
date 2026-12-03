@@ -16,7 +16,7 @@ lang: fr
 3. Quelle est la dernière chose qui vous a vraiment agacé avec votre façon de faire actuelle ? Que s'est-il passé ?
 4. Les coupures d'électricité ou d'Internet : à quelle fréquence ? Que faites-vous à la caisse quand ça arrive ?
 5. Quel matériel avez-vous : imprimante de tickets, lecteur de codes-barres, balance, tiroir-caisse, écran tactile ? Marque et branchement (USB, série, réseau) si vous le savez.
-6. Vendez-vous des produits au poids ? Comment le prix est-il calculé et imprimé aujourd'hui (étiquette de la balance, saisie à la main) ?
+6. Vendez-vous des produits au poids ? Comment le prix est-il calculé et imprimé aujourd'hui (étiquette de la balance, saisie à la main) ? La balance est-elle reliée en Wi-Fi ou par câble ? Quand un prix change, qui le modifie sur la balance, et comment ? (noter la marque et le modèle, prendre une photo de l'étiquette)
 7. Comment suivez-vous votre stock ? La dernière fois qu'un produit a manqué ou qu'il y a eu un écart, comment l'avez-vous découvert ?
 8. Comment se passe la clôture de la journée : comptage de la caisse, rapport Z, remise à l'expert-comptable ? Combien de temps cela prend-il ?
 9. Comment gérez-vous la TVA et les factures pour les clients professionnels ? Qui s'en occupe ? Avez-vous entendu parler de la facture électronique ou des caisses homologuées (NACEF) ?

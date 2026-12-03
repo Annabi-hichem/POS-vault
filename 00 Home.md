@@ -3,7 +3,7 @@
 > Working name: **POS** (rename once the product has a name)
 
 ## Status
-- **Phase:** 💡 Idea / Discovery
+- **Phase:** 📐 Design (phase 1). Discovery closed 2026-12-03: v1 = grocery / supérette ([[ADR-006 First business type - grocery and superette]]), [[MVP Scope]] accepted.
 - **Started:** 2026-12-03
 - **Decided:** Tunisia · dynamic business type · offline-first · single + multi-store · printer/scanner/scale · FR + EN · no pilot shop
 - **Accepted architecture:** Windows till with WPF + BlazorWebView (ADR-003) · data ownership & sync (ADR-005)

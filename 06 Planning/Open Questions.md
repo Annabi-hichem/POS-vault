@@ -2,8 +2,8 @@
 
 ## 🎯 Discovery exit criteria
 > Phase 0 (Discovery) is not finished until these are answered — see [[Roadmap]].
-- [ ] **Which business type(s) in the first version?** (the design stays dynamic, but v1 needs a focus) → draft scoring in [[First business type]]: leaning **grocery / supérette** (proposed); interviews with [[Interview guide]]
-- [ ] **Tunisian cash register approval rules** — must POS software be approved/certified, for which sectors, and through which process? → first research 2026-12-03 in [[Legal & Fiscal Compliance]]: **NACEF homologation is mandatory for on-site consumption** (cafés, restaurants, tea rooms, phased 2025–2028); retail without seating not named in the texts. Open points → [[Questions for the accountant]]
+- [x] **Which business type(s) in the first version?** → **grocery / supérette**, accepted 2026-12-03: [[ADR-006 First business type - grocery and superette]]. Still to do: interviews with [[Interview guide]] to check willingness to pay.
+- [x] **Tunisian cash register approval rules**: researched 2026-12-03 in [[Legal & Fiscal Compliance]]. **NACEF homologation is mandatory for on-site consumption** (cafés, restaurants, tea rooms, phased 2025–2028). Retail without seating is not named in the texts. The accountant's confirmation was **moved to phase 2** by the product owner (2026-12-03) and is a phase 2 exit criterion, due before any pilot ([[Roadmap]]). Open points → [[Questions for the accountant]]
 
 ## ✅ Answered (2026-12-03)
 | Question | Answer | Recorded in |

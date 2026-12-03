@@ -10,6 +10,10 @@ status: draft
 - **Dynamic business type** (features turned on by configuration) → [[Target Users]]
 - **Tunisia**: TND with 3 decimals, configurable VAT → [[Legal & Fiscal Compliance]]
 
+## Proposed (2026-12-03, waiting for validation)
+- **Solution structure:** Domain, Data, Hardware, Ui, Till → [[ADR-007 Solution structure]]
+- **Hardware abstraction:** device interfaces, simulators, failure rules → [[ADR-008 Hardware abstraction]]
+
 ## Main components (draft — to validate)
 - **POS client** — checkout app on the till (touch screen, hardware access, local DB, works offline)
 - **Back office** — products, users, reports, store settings
