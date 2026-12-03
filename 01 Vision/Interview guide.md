@@ -11,8 +11,9 @@ lang: fr
 > Résultats : alimentent [[First business type]] et [[Target Users]].
 
 ## Questions (ouvertes)
-1. Racontez-moi une journée type à la caisse : combien de clients, combien de personnes à la caisse, les heures de pointe ?
-2. Comment enregistrez-vous vos ventes aujourd'hui : cahier, caisse enregistreuse, logiciel ? Lequel, depuis quand, et combien l'avez-vous payé (achat et abonnement) ?
+1. Racontez-moi une journée type à la caisse : combien de clients, combien de personnes à la caisse, les heures de pointe ? 
+   rep :   20 a 50 client 
+2. Comment enregistrez-vous vos ventes aujourd'hui : cahier, caisse enregistreuse, logiciel ? Lequel, depuis quand, et combien l'avez-vous payé (achat et abonnement) ? logiciel caisse enregistreurse 
 3. Quelle est la dernière chose qui vous a vraiment agacé avec votre façon de faire actuelle ? Que s'est-il passé ?
 4. Les coupures d'électricité ou d'Internet : à quelle fréquence ? Que faites-vous à la caisse quand ça arrive ?
 5. Quel matériel avez-vous : imprimante de tickets, lecteur de codes-barres, balance, tiroir-caisse, écran tactile ? Marque et branchement (USB, série, réseau) si vous le savez.
