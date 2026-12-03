@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
 ---
 # ADR-007 Solution structure
@@ -59,4 +59,4 @@ flowchart TD
 - ⚠️ Simulators ship inside `Pos.Hardware`. That's deliberate: they also power a **demo / training mode** on the till.
 
 ## Status
-proposed, waiting for the product owner's validation
+accepted (decided by the product owner, 2026-12-03)

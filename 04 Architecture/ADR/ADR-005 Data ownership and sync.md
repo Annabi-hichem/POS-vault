@@ -12,6 +12,7 @@ Tills sell offline ([[ADR-001 Offline-first till]]) and a business may have seve
 |---|---|---|---|
 | **Tickets** — sales, lines, payments, refunds, shifts, cash movements, Z reports, audit log | **The till that created them** | till → server | **Append-only**: never updated or deleted once closed; corrections are new records (refund). Server stores them as-is. |
 | **Catalogue & prices** — products, barcodes, prices, VAT rates, users/roles, store settings | **The server** (back office) | server → till | Till holds a read-only copy, pulls only changes since its last version. |
+| **Device settings**: printer, scanner, scales, label format | **The till** (they describe its own hardware) | stays on the till | Edited in the back-office screens inside the till. *(row added 2026-12-03 by [[ADR-008 Hardware abstraction]])* |
 | **Stock** | Nobody owns a "quantity" | both | Stock is a list of **movements** (sale, refund, receipt, adjustment, transfer), each append-only and owned by its creator. Current stock = sum of movements (cached). |
 
 ### Rules that follow

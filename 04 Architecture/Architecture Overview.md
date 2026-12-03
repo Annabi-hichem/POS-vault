@@ -10,7 +10,7 @@ status: draft
 - **Dynamic business type** (features turned on by configuration) → [[Target Users]]
 - **Tunisia**: TND with 3 decimals, configurable VAT → [[Legal & Fiscal Compliance]]
 
-## Proposed (2026-12-03, waiting for validation)
+## Accepted (2026-12-03)
 - **Solution structure:** Domain, Data, Hardware, Ui, Till → [[ADR-007 Solution structure]]
 - **Hardware abstraction:** device interfaces, simulators, failure rules → [[ADR-008 Hardware abstraction]]
 

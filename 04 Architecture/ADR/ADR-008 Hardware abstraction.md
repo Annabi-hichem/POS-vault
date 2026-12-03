@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
 ---
 # ADR-008 Hardware abstraction
@@ -29,7 +29,7 @@ Protocols differ per brand, and CI must never need a device (CLAUDE.md). A devic
 ### 2. Scale labels are parsed in the domain
 - `ScaleLabelFormat` is configurable per store: prefix (e.g. `2x`), digits for the product code, digits for the value, value type (**weight in grams** or **price in millimes**), and the EAN-13 check digit.
 - Parsing is pure code in `Pos.Domain`, tested with real label samples collected during interviews.
-- **Weights are integer grams** (`Weight` value type), never floating point, just as money is integer millimes. **Proposed BR-006**, to be added to [[Business Rules]] after validation.
+- **Weights are integer grams** (`Weight` value type), never floating point, just as money is integer millimes. This is **BR-006** in [[Business Rules]].
 
 ### 3. Failure rules (the important part)
 - **The sale is committed before anything is printed.** If printing fails, the till shows the problem and offers **reprint**. A device failure never rolls back or blocks a paid sale.
@@ -62,4 +62,4 @@ A keyboard scanner types into whatever has focus in the WebView. The checkout pa
 - ⚠️ USB printers through the Windows spooler need the printer's driver installed (or the generic text driver). The installer guide must cover it.
 
 ## Status
-proposed, waiting for the product owner's validation
+accepted (decided by the product owner, 2026-12-03)

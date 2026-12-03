@@ -18,6 +18,8 @@ updated: 2026-12-03
 - [ ] **Refund** of a paid ticket by a new reversing ticket (BR-001); no edits or deletes
 - [ ] **Register session:** opening float, cash in/out, closing count, **Z report** (BR-002)
 - [ ] **Stock** as movements (ADR-005): sales decrease it, receipts of goods increase it; negative stock is allowed with a warning
+- [ ] **Goods receipt (purchase entry) screen:** product, quantity, optional cost price; creates stock movements *(added 2026-12-03, interview 01)*
+- [ ] **Low-stock alerts:** minimum quantity per product, plus a "to reorder" list *(added 2026-12-03, interview 01)*
 - [ ] **Users:** cashier and manager roles, PIN login
 - [ ] **Back office inside the till** for a single offline shop (ADR-002): products, prices, users, the Z report history
 - [ ] **Works fully offline**, with a local SQLite database and a backup
@@ -32,12 +34,12 @@ updated: 2026-12-03
 - [ ] Arabic UI (ADR-004)
 - [ ] NACEF fiscal module, cafés and restaurants (phase 2)
 
-## Proposed changes from interviews (waiting for the product owner's OK)
-| Change | Why (evidence) | Size |
+## Changes from interviews
+| Change | Why (evidence) | Status |
 |---|---|---|
-| Make **goods receipt (purchase entry)** an explicit screen: product, quantity, optional cost price | Interview 01: top pain is "nowhere to enter my purchases" | Small: already implied by stock movements |
-| Add **low-stock alerts**: minimum quantity per product, plus a "to reorder" list | Interview 01: "no stock alerts" | Small |
-| Move the **customer credit book (*carnet*)** into the MVP | Interview 01: sells on credit | Medium. **Wait for 2 more interviews** before deciding |
+| Goods receipt (purchase entry) screen | Interview 01: top pain is "nowhere to enter my purchases" | ✅ accepted 2026-12-03, in scope above |
+| Low-stock alerts | Interview 01: "no stock alerts" | ✅ accepted 2026-12-03, in scope above |
+| Move the **customer credit book (*carnet*)** into the MVP | Interview 01: sells on credit | proposed. **Wait for 2 more interviews** before deciding |
 
 ## MVP acceptance scenario
 1. Open the register (cash float)
