@@ -16,6 +16,7 @@ Interview 01 reports **frequent power cuts**, so the PC can switch off in the mi
 
 ### 1. One SQLite file per till, outside the app folder
 - Path: `%LocalAppData%\Pos\data\pos.db`, which can be changed in the till settings. Updates replace the app folder, so data never lives there.
+  - *Note 2026-12-03 (Team review #10):* **this path is wrong.** Velopack's uninstaller deletes `%LocalAppData%\{packId}`. With a pack id of `Pos`, the data would sit inside the app's own folder, so an uninstall would delete it. Fixed in [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §5 (proposed): `%LocalAppData%\PosData\`.
 - **Compromise:** `%LocalAppData%` is tied to the Windows user. That fits a till PC with one account, and installation needs no admin rights (Velopack installs per user). A shop that uses several Windows accounts on the till would need a shared folder; the setting covers it.
 
 ### 2. Connection settings chosen for power cuts
@@ -26,6 +27,7 @@ Interview 01 reports **frequent power cuts**, so the PC can switch off in the mi
 ### 3. Append-only enforced by the database
 - The migration that creates each fiscal table also creates **SQLite triggers that reject `UPDATE` and `DELETE`** on: tickets, ticket lines, payments, sessions, cash movements, Z reports, stock movements and the audit log.
 - The triggers are the real guard: they hold whatever code path runs, including a bug or a hand-written query. The domain model also exposes no way to change a closed record.
+- *Note 2026-12-03 (Team review #1):* as written, the triggers would also block changing an open ticket and closing a session. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1 (proposed) fixes the lifecycle so that no fiscal row ever needs an update. The triggers stay as they are.
 
 ### 4. Backups
 | When | How | Kept |
@@ -34,6 +36,8 @@ Interview 01 reports **frequent power cuts**, so the PC can switch off in the mi
 | **At every Z close** (end of day) | Same API, to `…\Pos\backups\` | Last 30 days |
 | **Second location** (USB stick, another drive, network folder), set in the settings | The Z close backup is also copied there | Last 30 days |
 
+- *Note 2026-12-03 (Team review #11):* **"starts the previous version" is false.** Velopack has no built-in rollback, and an offline till can't download the old package. What a failed migration does beyond restoring the database copy is decided in the installer ADR, due before the first install on another PC (Team review decision 15).
+- *Note 2026-12-03 (Team review R2):* backups at Z close alone leave a shop that never closes a Z without any backup. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §5 (proposed) adds a startup backup when the last one is more than 24 h old.
 - A backup on the same disk doesn't survive a disk failure. If **no second location** is configured, the till shows a permanent warning to the manager.
 - **Restore** is a manager action in the back-office screens. It checks the backup (`PRAGMA integrity_check`), sets the current file aside first (never deleted), then restores.
 - With a server (multi-store), synced tickets are a third copy. That comes later and doesn't replace local backups.

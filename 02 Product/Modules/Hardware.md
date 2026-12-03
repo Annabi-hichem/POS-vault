@@ -34,6 +34,7 @@ Design rules:
 - A label scale works on its own when the network is down: it keeps its last product list. The till shows when a scale's last sync failed.
 
 *(Wi-Fi label scale requirement given by the product owner, 2026-12-03.)*
+*(2026-12-03, Team review decision 5: pushing PLUs to the label scale comes **after the first pilot**. Reading scale labels at the till stays in the MVP.)*
 
 ## Open questions
 - **Interview 01's printer "looks like a Zebra"**: Zebra-style desktop printers are usually **label printers** (ZPL/TSPL languages), not ESC/POS receipt printers. Get the model plate. If it's a label printer, either the shop also needs a receipt printer, or we add a label language. Possibly useful anyway for printing barcode labels for loose goods.

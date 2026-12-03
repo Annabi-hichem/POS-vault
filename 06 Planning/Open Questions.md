@@ -23,5 +23,7 @@
 ## ❓ Still open
 - [ ] Validate licensing option (A / B / C)
 - [ ] Payment: card terminal integration, or cash only at first?
-- [ ] Other hardware: cash drawer, customer display, touch screen?
-- [ ] Solo or team? Target date for a first demo?
+- [ ] Other hardware: cash drawer, customer display, touch screen? → cash drawer and catalogue import decided **after interviews 02–03** (Team review decision 12)
+- [x] Solo or team? → solo, at home, **2–4 h a day, not fixed** (2026-12-03); planned at the low end in the [[Sprint Plan]]; demo date set at the end of Sprint 1 (decision 2)
+- [ ] VAT-registration setting ("assujetti à la TVA: oui/non"): **wait for the accountant** (Q19); the VAT engine is built either way (decision 13)
+- [ ] Who contacts the accountant, and when? A1/A3 (Q14, Q15) are needed before Sprint 1, Q1 before the pilot (Team review R3)

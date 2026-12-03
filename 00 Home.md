@@ -9,7 +9,8 @@
 - **Pilot shop:** none chosen yet. The product owner can reach groceries and supérettes for interviews and a future pilot (Roadmap phase 3).
 - **Accepted architecture:** Windows till with WPF + BlazorWebView (ADR-003) · data ownership & sync (ADR-005)
 - **Proposed:** one-time license + maintenance
-- **Next step:** validate the working method ([[Sprint Plan]], proposed), then the mockups, then Sprint 0 (walking skeleton)
+- **Capacity:** solo, 2–4 h a day, not fixed ([[Sprint Plan]]).
+- **Next step:** Sprint 0 (walking skeleton). Accept [[ADR-011 Ticket lifecycle numbering refunds and data folder]] after the overnight re-read (before Sprint 1). Call the accountant (Q1, Q14, Q15, Q18, Q19). Decisions of the [[Team review 2026-12-03]] accepted.
 
 ## Map
 ### 1. Vision — *why*

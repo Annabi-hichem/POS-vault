@@ -15,3 +15,4 @@ Naming: `ADR-001 Short title`. Ideas still being explored go in `09 Brainstorm` 
 | 008 | [[ADR-008 Hardware abstraction]] | accepted | 2026-12-03 |
 | 009 | [[ADR-009 Local database and backup]] | accepted | 2026-12-03 |
 | 010 | [[ADR-010 Money VAT rounding and Z report]] | accepted | 2026-12-03 |
+| 011 | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] | proposed | 2026-12-03 |

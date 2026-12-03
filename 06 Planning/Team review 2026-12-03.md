@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: decided
 date: 2026-12-03
 ---
 # Team review 2026-12-03
@@ -191,3 +191,22 @@ Severity: **C** critical · **M** major · **m** minor. Owner = the agent whose 
 | 13 | VAT-registration setting (#26) | Wait for the accountant; keep the VAT engine either way |
 | 14 | GitHub Pro (#60), code signing (#65) | No Pro now (reword CLAUDE.md as a named compromise); adopt #65 as written |
 | 15 | Installer ADR (#11, #12) | Write it before the first install on another PC; add the dated correction notes to ADR-009 and CLAUDE.md now |
+
+### Product owner's answer (2026-12-03)
+**All 15 recommendations accepted.** Capacity (decision 2): **2–4 h a day, not fixed**, planned at the low end.
+
+Applied the same day:
+| # | Where |
+|---|---|
+| 1 | [[Sprint Plan]] accepted; spec rule added; Sprint 0 scope + #17, #63, #64, #66–#69; Sprint 1 + #7, #8 |
+| 2 | Sprint Plan: demo date set at the end of Sprint 1 |
+| 3 | `CLAUDE.md` (Decisions) and Sprint Plan rules |
+| 4 | [[ADR-006 First business type - grocery and superette]]: "Revisit if" section |
+| 5 | [[MVP Scope]], [[Feature Backlog]], [[ADR-008 Hardware abstraction]] (dated note), [[Hardware]] |
+| 6 | `Untitled.canvas` and `00 Inbox/Untitled.base` deleted (both held only defaults) |
+| 7–10 | Written as [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (**proposed**: accept after the overnight re-read, per decision 3); dated notes on ADR-009 §1/§3/§4 and ADR-010 §7/§9; BR-004 and BR-010 marked under revision; accountant Q18 (refund VAT, A7) |
+| 11 | Feature Backlog; MVP out of scope |
+| 12 | MVP Scope (stock adjustment in; drawer and import after interviews 02–03); Sprint 7; Feature Backlog; Open Questions |
+| 13 | Open Questions; accountant Q19 (VAT registration) |
+| 14 | `CLAUDE.md` (named compromise on `main`; signing "once the certificate exists"); GitHub Pro in the Feature Backlog with a trigger |
+| 15 | Dated notes on ADR-009 §4 and `CLAUDE.md` (Velopack has no built-in rollback) |

@@ -59,6 +59,7 @@ A keyboard scanner types into whatever has focus in the WebView. The checkout pa
 - ✅ Demo and training mode come for free from the simulators.
 - ⚠️ We own each protocol adapter. Every brand added is code and tests, so v1 supports **one** checkout-scale protocol and **one** label-scale brand, both chosen from what the interviewed shops use.
 - ⚠️ **Risk:** some label-scale brands only document their network protocol for registered partners. Check documentation is available **before** choosing the brand.
+  - *Note 2026-12-03 (Team review decision 5):* the label-scale PLU push moves to **after the first pilot**. No interviewed shop has shown one yet (n = 0), and the protocol risk above is unresolved. `IScaleCatalogSync` stays in the design; the brand adapter waits. Scanning scale labels (§2) stays in the MVP.
 - ⚠️ USB printers through the Windows spooler need the printer's driver installed (or the generic text driver). The installer guide must cover it.
 
 ## Status

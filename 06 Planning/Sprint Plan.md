@@ -1,34 +1,43 @@
 ---
-status: proposed
+status: accepted
 updated: 2026-12-03
 ---
 # Sprint Plan
 
-> **Proposed 2026-12-03, waiting for the product owner's validation.**
+> **Method accepted by the product owner on 2026-12-03** ([[Team review 2026-12-03]], decision 1).
 > Sprint = **2 weeks**. Plan at most **70 % of the available hours**.
-> Capacity: **? hours/week** (to give). Target demo date: **?** (to give).
+> Capacity: **2–4 hours a day, not fixed** (home project, product owner, 2026-12-03). **Planning basis: the low end**, 2 h × 5 days = 10 h/week, so **20 h per sprint, of which at most 14 h are planned** (70 %). Hours beyond that pull work forward; they're never planned in advance.
+> Estimates and actuals in **hours**, not days, because a day can mean 2 h or 4 h *(proposed 2026-12-03)*.
+> Target demo date: set at the **end of Sprint 1**, from the measured pace (decision 2).
 > Update this note at every sprint event (start, gate 1, gate 2, end), not only the journal.
 
 ## Rules
 - Each sprint has a note in `06 Planning/Sprints/` (template **Sprint**): goal, scope IDs, kickoff brief, **gate 1** (decisions before code), **gate 2** (screen checklist + CI green + review before merge), bilan and retro.
 - **No feature before Sprint 0 is done.** No screen is coded before its mockup is **validated** ([[UI-UX Principles]], screen inventory).
 - Order = **risk first**: fiscal core, then devices (printer, scanner, scales), then the screens that use them.
+- A **v0.1 module spec** (template **Module Spec**, numbered requirements) is written only for sprints that have screens or devices (Sprint 2 onward), before that sprint starts. No separate traceability note: requirement and BR IDs go in the sprint note and the test names.
+- **Fiscal, scope or business ADRs** are accepted only after an overnight wait and a second opinion (reviewer), never the day they're written (decision 3).
 
 ## Sprints
-| # | Goal (one sentence) | Scope (IDs) | Estimate (days) | Actual | ± days | Status | Bilan |
+| # | Goal (one sentence) | Scope (IDs) | Estimate (h) | Actual (h) | ± h | Status | Bilan |
 |---|---|---|---|---|---|---|---|
-| 0 | **Walking skeleton:** repo structure, CI green on a Windows runner, fiscal value types tested, an empty till window that starts | ADR-007; BR-003, BR-006, BR-007, BR-008 tests | ? |  |  | planned |  |
-| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009 | ? |  |  | draft |  |
+| 0 | **Walking skeleton:** repo structure, CI green on a Windows runner, fiscal value types tested, an empty till window that starts | ADR-007; BR-003, BR-006, BR-007, BR-008 tests; Team review #17 (integer `DivRound`), #63 (PR-title check), #64 (NuGet Audit), #66–#69 (line endings, hook setup, `.gitignore`, build pins) | ? |  |  | planned |  |
+| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009, **ADR-011 (must be accepted first)**; Team review #7 (triggers survive all migrations), #8 (`till.json`, logging) | ? |  |  | draft |  |
 | 2 | Print a receipt on a real ESC/POS printer and on the simulator; reprint on failure | ADR-008 (printer) | ? |  |  | draft |  |
 | 3 | Scan products: keyboard wedge and serial; product and barcode management screen | ADR-008 (scanner); mockups: Product management | ? |  |  | draft |  |
 | 4 | Weigh: checkout scale (stable weight) and scale-label barcode parsing | ADR-008 (scales), BR-006 | ? |  |  | draft |  |
 | 5 | Checkout and payment screens end to end (scan, weigh, pay, print) | Mockups: Checkout, Payment | ? |  |  | draft |  |
 | 6 | Register session: open, cash in/out, X, close with Z report | BR-002, BR-010; mockup: Close | ? |  |  | draft |  |
-| 7 | Stock: goods receipt, low-stock alerts, negative stock warning | ADR-005; mockups: Goods receipt, Stock alerts | ? |  |  | draft |  |
-| 8 | Users and PIN login, roles, audit log; backup settings and restore | ADR-009; mockup: Login | ? |  |  | draft |  |
-| — | **Label-scale PLU push**: placement depends on the review decision (MVP, or after the first pilot) | ADR-008 (label scale) | ? |  |  | open |  |
+| 7 | Stock: goods receipt, stock adjustment (opening stock, counts), low-stock alerts, negative stock warning | ADR-005; mockups: Goods receipt, Stock alerts | ? |  |  | draft |  |
+| 8 | Users and PIN login, roles, audit log; backup settings and restore | ADR-009, ADR-011 §5; mockup: Login | ? |  |  | draft |  |
+
+**Label-scale PLU push:** after the first pilot ([[Feature Backlog]], decision 5).
+
+**Dependencies:** Sprints 2 and 4 need the return visit to shop 01 (printer and scale plates, a scale label). Sprint 1 needs the accountant's answer on A1/A3 (Q14, Q15), or the VAT tests stay on the assumption.
 
 After sprint 8: **MVP acceptance scenario** ([[MVP Scope]]) on real hardware, then the pilot (Roadmap phase 3, after the accountant's answer).
 
 ## Suivi (dated log)
 - 2026-12-03: plan drafted after the vault review. Waiting for capacity, demo date and method validation.
+- 2026-12-03: Team review decisions 1–15 accepted. Method accepted; Sprint 0 and 1 scope extended; PLU push moved after the pilot.
+- 2026-12-03: capacity given: 2–4 h a day, not fixed. Planned at the low end (14 h of work per sprint).

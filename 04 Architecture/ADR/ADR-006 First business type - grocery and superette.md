@@ -38,5 +38,10 @@ We choose **option 1: grocery and supérette**, meaning food retail sold **by un
 - ⚠️ Small épiceries may not pay much. Interviews ([[Interview guide]]) must check willingness to pay, and may move the target towards supérettes.
 - ⚠️ Cafés and restaurants (NACEF) stay a **phase 2 market**. The architecture keeps a seam for a fiscal module, and tickets stay append-only (ADR-005).
 
+## Revisit if
+*(added 2026-12-03, Team review decision 4)*
+- The accountant (Q1) says retail without seating needs a homologated register; or
+- interviews 02–04 show that the target shops won't pay market prices.
+
 ## Status
 accepted (decided by the product owner, 2026-12-03)

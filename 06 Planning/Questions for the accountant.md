@@ -8,7 +8,7 @@ lang: fr
 > Les points ⚠️ (non vérifiés) de [[Legal & Fiscal Compliance]], à poser à un expert-comptable tunisien ou au Centre d'information fiscale à distance (81 100 400, numéro donné par l'avis du Ministère des Finances aux éditeurs de logiciels de caisse sur jibaya.tn, lu le 2026-12-03).
 > Noter chaque réponse, avec sa source (texte, note commune, article), directement sous la question.
 
-**Contexte à donner :** je développe un logiciel de caisse (point de vente) pour les commerces en Tunisie. Il fonctionne hors ligne, avec une imprimante de tickets, un lecteur de codes-barres et une balance électronique. La cible de la première version reste à fixer, probablement l'alimentation de détail (supérette, épicerie, vente au poids), **sans espace de consommation sur place**.
+**Contexte à donner :** je développe un logiciel de caisse (point de vente) pour les commerces en Tunisie. Il fonctionne hors ligne, avec une imprimante de tickets, un lecteur de codes-barres et une balance électronique. La première version vise l'alimentation de détail (épicerie, supérette, vente au poids), **sans espace de consommation sur place**.
 
 ## A. Caisse enregistreuse fiscale (NACEF)
 1. Un commerce de détail **sans espace de consommation sur place** (supérette, épicerie, boucherie, primeur, boulangerie sans salon) est-il soumis, aujourd'hui ou dans un calendrier annoncé, à l'obligation de caisse enregistreuse homologuée (art. 48 LF 2016, décret 2019-1126, arrêté du 14/10/2025) ?
@@ -49,6 +49,8 @@ lang: fr
     - numéros du premier et du dernier ticket;
     - grand total cumulé.
     Faut-il autre chose ?
+18. **TVA sur un retour partiel :** un retour est un nouveau ticket, dont la TVA est calculée par taux sur son propre total. Si on rend une ligne à la fois, la TVA rendue peut différer d'au plus 1 millime par taux de la TVA facturée (exemple : deux lignes de 1,000 DT à 19 % → 0,319 DT facturés ; rendues séparément → 0,160 + 0,160 = 0,320 DT). Est-ce accepté ? *(hypothèse A7, [[ADR-011 Ticket lifecycle numbering refunds and data folder]])*
+19. **Assujettissement à la TVA :** une épicerie ou une supérette est-elle en général assujettie à la TVA, ou au régime forfaitaire (art. 91 LF 2026, chiffre d'affaires ≤ 100 000 DT) ? Un commerçant non assujetti doit-il imprimer un ticket **sans** détail de TVA ?
 
 ## Réponses
 | N° | Réponse | Source | Date |
