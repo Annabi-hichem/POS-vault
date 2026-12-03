@@ -37,6 +37,19 @@ lang: fr
 12. **Durée de conservation** des tickets, des rapports Z et du journal de caisse, et forme acceptée (électronique seulement ?).
 13. Fichier clients et fidélité : faut-il une **déclaration à l'INPDP** ?
 
+## E. Calcul de la TVA et arrondis (pour [[ADR-010 Money VAT rounding and Z report]])
+14. En épicerie, les prix affichés en rayon sont-ils toujours **TTC** ? La TVA est-elle donc extraite du prix TTC ?
+15. Sur un ticket, la TVA peut-elle être calculée **par taux sur le total du ticket** (une seule fois par taux), ou faut-il la calculer **ligne par ligne** ? Quel arrondi est admis (au millime le plus proche) ?
+16. **Arrondi en espèces :** peut-on arrondir le montant payé en espèces (par exemple aux 10 millimes) ? Comment l'enregistrer ?
+17. **Rapport Z :** quelles informations l'expert-comptable attend-il ? Proposition :
+    - ventes TTC, remises, retours;
+    - HT / TVA / TTC par taux;
+    - montants par mode de paiement;
+    - écart de caisse;
+    - numéros du premier et du dernier ticket;
+    - grand total cumulé.
+    Faut-il autre chose ?
+
 ## Réponses
 | N° | Réponse | Source | Date |
 |---|---|---|---|

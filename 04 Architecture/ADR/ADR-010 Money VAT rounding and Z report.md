@@ -1,0 +1,95 @@
+---
+status: proposed
+date: 2026-12-03
+---
+# ADR-010 Money, VAT, rounding and Z report
+
+## Context
+CLAUDE.md says fiscal logic is written **test-first**: money, VAT, rounding, discounts, refunds, Z report. Rules that already exist:
+- **BR-003:** money as integer millimes;
+- **BR-006:** weights as integer grams;
+- **BR-001:** paid tickets never change; **BR-002:** Z totals are immutable;
+- **ADR-005:** a ticket line stores a snapshot of price and VAT rate.
+
+What's missing is the **calculation rules**. Tunisian texts on VAT rounding and on what a till receipt must show were **not found** ([[Legal & Fiscal Compliance]]), so some rules below are **assumptions**, marked 🅰️, each with a question for the accountant.
+
+## Decision
+
+### 1. Types
+- `Money`: `long` millimes. No `decimal` or `double` anywhere in fiscal code; conversion to dinars only for display (BR-003).
+- `Weight`: `long` grams (BR-006).
+- `VatRate`: integer **basis points** (19 % = `1900`). Rates are dated and configurable, never hard-coded.
+
+### 2. Prices are tax-inclusive 🅰️
+- The product price is the **consumer price including VAT (TTC)**, as shown on the shelf. VAT is **extracted** from it, never added on top.
+- 🅰️ Assumption A1: Tunisian retail shelf prices are TTC.
+
+### 3. Line amounts
+- Unit item: `amount = unit price × quantity`.
+- Weighed item: `amount = round(price per kg × grams ÷ 1000)`.
+  - Example: 2.990 DT/kg × 333 g = 995.667 millimes, so **996** millimes.
+- Scale label with an **embedded price**: the label's price is the line amount, because that's what the customer sees. Weight for stock = `round(price × 1000 ÷ price per kg)`.
+- Line discount: subtracted from the line amount, in millimes.
+
+### 4. Rounding 🅰️
+- **One rounding mode everywhere: to the millime, half away from zero** (`MidpointRounding.AwayFromZero`, applied to integer division). Refunds round symmetrically.
+- 🅰️ A2: commercial rounding to the millime is accepted.
+
+### 5. VAT computed per rate on the ticket total 🅰️
+For each VAT rate on a ticket:
+- `TTC_r` = sum of the line amounts at that rate, after discounts;
+- `VAT_r = round(TTC_r × rate ÷ (10000 + rate))`;
+- `HT_r = TTC_r − VAT_r`.
+
+Example: TTC 12.350 DT at 19 % gives VAT 1.972 DT and HT 10.378 DT.
+
+**Why per rate, not per line:** one rounding per rate rather than one per line, so the ticket's VAT can't drift by several millimes on a long ticket, and the Z report sums the same figures the tickets show.
+- 🅰️ A3: VAT per rate on the ticket total is accepted (rather than per line).
+
+### 6. Ticket discount
+A discount on the whole ticket is **spread over the lines in proportion to their amounts**. Leftover millimes go to the lines with the largest remainders, so the parts always add up exactly. VAT stays correct per rate even with a ticket discount.
+
+### 7. Refunds
+A refund is a **new ticket** (BR-001) that reverses the selected lines of the original using the original's **snapshot** (price, VAT rate, discount share). VAT is reversed per rate exactly as it was charged.
+
+### 8. Cash rounding and ticket stamp: built in, off by default 🅰️
+- **Cash rounding step** (e.g. 10 millimes) is a store setting, **off by default**. When on, the ticket total stays exact; the rounding difference is recorded as its own payment line ("arrondi").
+- **Ticket stamp duty**: a configurable fixed amount per ticket, **off by default**. LF 2026 shows a "droit sur les tickets de vente" exists, but its amount and scope are unknown.
+- 🅰️ A4 / A5: both off until the accountant answers.
+
+### 9. Z report and X report
+- An **X report** reads the current totals without closing anything.
+- A **Z report** closes the session (BR-002), gets a **sequence number per till**, and is immutable. It contains:
+  - store, till, Z number, open and close times, cashier(s);
+  - first and last ticket numbers, number of tickets, number of refunds;
+  - gross sales, discounts, refunds, net sales (all TTC);
+  - **per VAT rate:** HT, VAT, TTC;
+  - **per payment method:** amounts; cash rounding total if on;
+  - cash: opening float, cash in/out, **expected vs counted, difference**;
+  - **perpetual grand total**: cumulative net sales since the till was installed, which never goes back. This makes a missing or removed Z visible.
+- 🅰️ A6: this content is enough for the accountant.
+
+### 10. Business rules to add on acceptance
+| ID | Rule |
+|---|---|
+| BR-007 | Prices are TTC; VAT is extracted per rate on the ticket total, with `VAT_r = round(TTC_r × rate ÷ (10000 + rate))` |
+| BR-008 | All fiscal rounding is to the millime, half away from zero |
+| BR-009 | A ticket discount is spread over the lines proportionally (largest remainder), so the parts sum exactly |
+| BR-010 | A Z report has a per-till sequence number and a perpetual grand total that never decreases |
+
+Each BR gets at least one named test in `Pos.Domain.Tests`, written before the code.
+
+## Options considered
+- **`decimal` for money:** simpler to write, but it lets amounts with more than 3 decimals exist, and every rounding becomes implicit. Rejected by BR-003.
+- **VAT per line:** common in invoicing software, but it adds one rounding per line. Kept as a fallback if the accountant requires it (A3); the change would stay inside one domain service.
+- **Prices excluding VAT (HT) as the source:** suits B2B, but grocery shelves show TTC, and the customer must pay exactly the shelf price. Rejected for the retail v1.
+
+## Consequences
+- ✅ Every amount is an exact integer; ticket, Z report and VAT totals always reconcile.
+- ✅ Each rule is a small pure function in `Pos.Domain`, tested first.
+- ✅ The uncertain rules (A1–A6) are settings or isolated functions, so an answer from the accountant changes one place.
+- ⚠️ **A3 is the risky assumption.** If Tunisian practice requires VAT per line, the VAT service changes and the tests with it. It doesn't affect the data model, because lines still store their snapshot.
+- ⚠️ The accountant questions grow by four (A1, A2/A3, A4, A6): see [[Questions for the accountant]], questions 14–17.
+
+## Status
+proposed, waiting for the product owner's validation

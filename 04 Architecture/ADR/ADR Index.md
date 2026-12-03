@@ -13,3 +13,5 @@ Naming: `ADR-001 Short title`. Ideas still being explored go in `09 Brainstorm` 
 | 006 | [[ADR-006 First business type - grocery and superette]] | accepted | 2026-12-03 |
 | 007 | [[ADR-007 Solution structure]] | accepted | 2026-12-03 |
 | 008 | [[ADR-008 Hardware abstraction]] | accepted | 2026-12-03 |
+| 009 | [[ADR-009 Local database and backup]] | proposed | 2026-12-03 |
+| 010 | [[ADR-010 Money VAT rounding and Z report]] | proposed | 2026-12-03 |
