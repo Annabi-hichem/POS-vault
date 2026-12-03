@@ -24,14 +24,14 @@ updated: 2026-12-03
 |---|---|---|---|---|---|---|---|
 | 0 | **Walking skeleton:** repo structure, CI green on a Windows runner, fiscal value types tested, an empty till window that starts | ADR-007; BR-003, BR-006, BR-007, BR-008 tests; Team review #17 (integer `DivRound`), #63 (PR-title check), #64 (NuGet Audit), #66–#69 (line endings, hook setup, `.gitignore`, build pins); tasks in [[Sprint 0]] | 14.25 |  |  | in progress (2026-12-03) |  |
 | D1 | **Design before Sprint 1:** Users & Roles note with a permission matrix (role × action) + ADR-012 "Users, roles and permissions" (proposed) · Architecture Overview v1 (context and container diagrams; server and sync shown as later) · sequence diagrams for **sale finalisation** and **refund** · Data Model updated to ADR-009/010/011 | Team review #16, #51; R1 (recovery code) in ADR-012 | 6.5 |  |  | planned |  |
-| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009, **ADR-011 and ADR-012 accepted and D1 done first**; Team review #7 (triggers survive all migrations), #8 (`till.json`, logging) | ? |  |  | draft |  |
+| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009, **ADR-011 and ADR-012 accepted first**; from ADR-012: `PermissionService` + `Authorization`, the checkout matrix rows, audit entries written when they happen, the Manager PIN check (PBKDF2, USER-029); Team review #7 (triggers survive all migrations), #8 (`till.json`, logging) | ? |  |  | draft |  |
 | 2 | Print a receipt on a real ESC/POS printer and on the simulator; reprint on failure | ADR-008 (printer) | ? |  |  | draft |  |
 | 3 | Scan products: keyboard wedge and serial; product and barcode management screen | ADR-008 (scanner); mockups: Product management | ? |  |  | draft |  |
 | 4 | Weigh: checkout scale (stable weight) and scale-label barcode parsing | ADR-008 (scales), BR-006 | ? |  |  | draft |  |
 | 5 | Checkout and payment screens end to end (scan, weigh, pay, print) | Mockups: Checkout, Payment | ? |  |  | draft |  |
 | 6 | Register session: open, cash in/out, X, close with Z report | BR-002, BR-010; mockup: Close | ? |  |  | draft |  |
 | 7 | Stock: goods receipt, stock adjustment (opening stock, counts), low-stock alerts, negative stock warning | ADR-005; mockups: Goods receipt, Stock alerts | ? |  |  | draft |  |
-| 8 | Users and PIN login, roles, audit log; backup settings and restore | ADR-009, ADR-011 §5; mockup: Login | ? |  |  | draft |  |
+| 8 | Users and PIN login screens, PIN rules and lockout, user management; backup settings and restore (recovery code, restore on a new PC) | ADR-009, ADR-011 §5; mockup: Login | ? |  |  | draft |  |
 
 **Label-scale PLU push:** after the first pilot ([[Feature Backlog]], decision 5).
 
@@ -43,4 +43,11 @@ After sprint 8: **MVP acceptance scenario** ([[MVP Scope]]) on real hardware, th
 - 2026-12-03: plan drafted after the vault review. Waiting for capacity, demo date and method validation.
 - 2026-12-03: Team review decisions 1–15 accepted. Method accepted; Sprint 0 and 1 scope extended; PLU push moved after the pilot.
 - 2026-12-03: capacity given: 2–4 h a day, not fixed. Planned at the low end (14 h of work per sprint).
+- 2026-12-03: D1 reviewed (reviewer: no critical findings, every note "fix first"). Product owner decided:
+  - at most one **open** session per till; a new session may open after a Z on the same day;
+  - refund lines store quantity and every amount **negated** (`Kind = Refund`); the Z and the perpetual totals show refunds as positive numbers;
+  - cashiers remove lines, lower quantities and abandon tickets **without a PIN**, each audited when it happens;
+  - **one till per shop** in the MVP (named compromise in [[MVP Scope]]).
+  - Manual weight: Sprint 1 uses the accepted ADR-008 rule (Manager override); final choice by the Sprint 4 kickoff, after the return visit.
+  - The reviewer's fixes go back to the architect and the product-analyst. ADR-011 and ADR-012 are accepted after the overnight re-read, before Sprint 1.
 - 2026-12-03: pre-Sprint 0 check (review session). Added design block D1 (6.5 h) between Sprint 0 and Sprint 1; adopted the flow-diagram rule; estimates in hours accepted. Session/Z diagram goes with Sprint 6, restore with Sprint 8 (its design isn't decided yet).

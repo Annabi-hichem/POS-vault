@@ -22,12 +22,17 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 ### 1. Ticket lifecycle (decision 7)
 - **The open cart lives in memory.** Nothing fiscal is written before payment.
 - **At payment, one transaction writes everything once:** the ticket, its lines, the payments and the stock movements. If the transaction fails, nothing is written and no number is used.
-- **Voids are audited when they happen.** A line removed before payment, or a cart abandoned, goes to the audit log.
+- **Audited checkout actions are written when they happen** (voids, discounts, manual weights, override approvals). Each entry targets the **cart Id**, which becomes the Ticket Id at payment. A cart that is abandoned or lost still leaves its entries. Details in [[ADR-012 Users roles and permissions]] §6.
 - **A session is two records, never updated:**
   - a `SessionOpened` record: till, cashier, time, opening float;
   - its Z record.
   - A session is open while it has no Z.
-- **One session per till per business day.** Cashier changes are logins inside the session. A Z with no tickets is allowed. A refund counts in the session where it is made.
+- **At most one open session per till** (product owner, 2026-12-03, after the D1 review).
+  - **Normally one session per business day.** A new session may open after a Z on the same day, e.g. after a Z closed by mistake at 14:00.
+  - **The guard:** inserting a `SessionOpened` checks, inside its write transaction, that the till has no `SessionOpened` without a Z.
+  - Cashier changes are logins inside the session. A Z with no tickets is allowed. A refund counts in the session where it is made.
+  - **Open, decide at Sprint 6** (session and Z flow): a session left open from a past business day (must its Z be closed before selling?), and where the business day ends for a shop open past midnight.
+- **An open cart blocks logout and Z close.** « Changer d'utilisateur » keeps the cart (USER-016). Closing the app with an open cart counts as a power cut: the cart is lost (compromise below).
 - **Why:** no fiscal row ever needs an `UPDATE`, so ADR-009's triggers stay on every fiscal table without exceptions.
 
 ### 2. Ticket numbering (decision 8)
@@ -46,6 +51,13 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 ### 4. Refunds (decision 9)
 - **A refund is its own ticket** (BR-001). A ticket never mixes sales and refunds; an exchange is a refund plus a new sale.
 - **v1 refunds whole lines only, each line at most once.** The amount is the line's snapshot amount, net of its share of the ticket discount. Partial quantities go to the backlog.
+  - The original must be a sale ticket of this till, and every selected line must belong to it.
+- **Sign (product owner, 2026-12-03, after the D1 review): a refund line mirrors the original line, negated.**
+  - `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) are the original's values with the sign flipped.
+  - `UnitPrice` and `VatRateBp` are copied unchanged. They are rates, not amounts, so gross = unit price × quantity still holds.
+  - The refund ticket's totals, VAT lines and payments are negative, and `Kind = Refund`. Its stock movement is positive (goods back on the shelf).
+  - **The Z report and the two perpetual totals (§3) hold refunds as positive numbers.**
+  - **Why:** a `SUM` over a session's tickets is the net, so a query that forgets to filter on `Kind` can't count a refund as a sale. BR-008 rounds half away from zero, which is symmetric, so VAT computed on the negated amounts is exactly the negation of VAT on the positive ones.
 - **VAT is computed on the refund ticket with BR-007**, like any other ticket. VAT is not copied from the original.
   - A partial refund can differ from the VAT originally charged by **at most 1 millime per rate** (the example above).
   - 🅰️ **A7:** the accountant accepts this. Asked in [[Questions for the accountant]] Q18.
@@ -68,7 +80,7 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 - ✅ The Z report and both totals detect a missing ticket or Z.
 - ✅ Uninstalling or updating never touches the data.
 - ✅ A shop that never closes a Z still gets a daily backup.
-- ⚠️ **Compromise:** a power cut **before payment** loses the open cart, and the cashier rescans it. No sale is lost, because nothing was paid. **Real fix:** backlog item "Resume an open cart after a power cut". Trigger: interviews or the pilot show it hurts.
+- ⚠️ **Compromise:** a power cut **before payment**, or closing the app with an open cart, loses the cart, and the cashier rescans it. No sale is lost, because nothing was paid. Closing the app writes no `AbandonTicket` entry; the entries already written for that cart (voids, discounts) stay. **Real fix:** backlog item "Resume an open cart after a power cut" (lead to add; it covers the app close too). Trigger: interviews or the pilot show it hurts.
 - ⚠️ **Known gap:** restoring an older backup can reissue ticket numbers already printed. **Real fix:** the restore guard of Team review #2 (the manager enters the last printed numbers), due before the pilot.
 - ⚠️ A7 is an assumption until the accountant answers.
 
@@ -76,8 +88,8 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 - **[[Business Rules]]:**
   - BR-004 gets the number format;
   - BR-010 gets the two totals;
-  - add BR-011 (whole-line refunds, VAT per BR-007).
+  - add BR-011 (whole-line refunds, VAT per BR-007, refund lines negated as in §4, refunds positive on the Z and in the totals).
 - **[[ADR-009 Local database and backup]] §1 and §4, [[ADR-010 Money VAT rounding and Z report]] §7 and §9:** they already carry dated notes pointing here; mark those notes as resolved.
 
 ## Status
-proposed (direction accepted by the product owner on 2026-12-03, Team review decisions 7–10; text to be accepted after the overnight re-read, decision 3)
+proposed (direction accepted by the product owner on 2026-12-03, Team review decisions 7–10; text to be accepted after the overnight re-read, decision 3) (§1 and §4 reworded 2026-12-03 after the D1 review)

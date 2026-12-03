@@ -23,6 +23,10 @@ updated: 2026-12-03
 - [ ] **Users:** cashier and manager roles, PIN login
 - [ ] **Back office inside the till** for a single offline shop (ADR-002): products, prices, users, the Z report history
 - [ ] **Works fully offline**, with a local SQLite database and a backup
+- **Compromise: one till per shop** *(decided 2026-12-03)*. Each till has its own database, there's no server in the MVP, and the back office runs inside the till. So two tills in one shop would have two catalogues and couldn't refund each other's tickets.
+  - The pilot shop must have one till.
+  - **Real fix:** the server and sync phase (ADR-002, ADR-005).
+  - **Trigger:** interviews 02–03 show target shops with 2 or more tills. They ask the number of tills (a mandatory field).
 
 ## Out of scope (later)
 - [ ] Multi-store sync and the central back office (designed in, built after v1)

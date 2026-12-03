@@ -10,9 +10,9 @@ The MVP has two roles, Cashier and Manager, with PIN login ([[MVP Scope]] l.23).
 - manual weight "needs the manager role and is written to the audit log" ([[ADR-008 Hardware abstraction]] §3);
 - restore "is a manager action" ([[ADR-009 Local database and backup]] §4);
 - voids "audited when they happen" ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1);
-- a "full audit log of sensitive actions" ([[Legal & Fiscal Compliance]] l.76).
+- a "full audit log of sensitive actions". This is **our own design rule**, listed in [[Legal & Fiscal Compliance]] l.76 as an ungraded design consequence, not a legal requirement.
 
-The **behaviour** (roles, the role × action matrix, override rules, lockout numbers, recovery-code requirements) is decided in the [[Users & Roles]] spec v0.1 (USER-001 to USER-054). This ADR decides the **mechanism**: where users live, how a permission is checked, how PINs are stored, how an override is recorded, and the audit-log format.
+The **behaviour** (roles, the role × action matrix, override rules, lockout numbers, recovery-code requirements) is decided in the [[Users & Roles]] spec (USER-001 to USER-054). This ADR decides the **mechanism**: where users live, how a permission is checked, how PINs are stored, how an override is recorded, and the audit-log format.
 
 Two review findings land here:
 - **Team review #51:** frequent manager prompts are friction when the owner is the cashier.
@@ -23,7 +23,7 @@ Two review findings land here:
 ### Where permissions are enforced
 1. **In the screens only** (hide buttons, show the prompt): a UI bug or a second screen bypasses the rule. Rejected (USER-007).
 2. **Ad-hoc checks in each use case:** works, but the rules end up scattered, and nothing proves every protected path checks. Rejected.
-3. **One `PermissionService` in Pos.Domain, plus an `Approval` value that only it can create, required by the protected use cases.** *(chosen)* The compiler makes a protected call without an approval impossible; one table of rules is tested row by row.
+3. **One `PermissionService` in Pos.Domain, which issues an `Authorization` value that the protected use cases require.** *(chosen)* A protected call without an `Authorization` doesn't compile, and code outside Pos.Domain can't create one. One table of rules is tested row by row.
 
 ### Where the role × action matrix lives
 1. **In the database** (Role and RolePermission tables, editable per shop): flexible, but it needs an editing screen, migrations of the defaults, and tests per configuration. No shop has asked for it (n = 0).
@@ -36,8 +36,8 @@ Two review findings land here:
 
 ### Lockout state
 1. **In memory:** restarting the app clears it, so it doesn't stop guessing. Rejected.
-2. **Columns on `User`:** works today, but `User` becomes server-owned in the multi-store phase ([[ADR-005 Data ownership and sync]] l.14), and a till couldn't write a server-owned row.
-3. **A small till-owned table `PinLockout`** (one row per user). *(chosen)* Survives a restart, and stays the till's data when users come from a server.
+2. **Columns on `User`:** `User` rows will sync in the multi-store phase ([[ADR-005 Data ownership and sync]] l.14), but a lockout is about guessing at **this** till and must never sync.
+3. **A small till-owned table `PinLockout`** (one row per user). *(chosen)* Lockout is per-till state, never synced, so it gets its own table. It also survives a restart.
 
 ## Decision
 
@@ -47,50 +47,55 @@ Two review findings land here:
 - **Owner of the data:** the till in the single-shop MVP; the server in the multi-store phase ([[ADR-005 Data ownership and sync]] l.14 and l.22).
 - **First run** creates the first Manager before anything else (USER-002). At least one active Manager always exists (USER-006).
 
-### 2. Permissions: named actions, one service
+### 2. Permissions: named actions, one service, one `Authorization`
 - **`PermissionAction`** is an enum in Pos.Domain. It has the 22 actions of the spec:
   - checkout: `Sale`, `RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `Refund`, `ManualWeight`, `Reprint`;
   - register: `OpenSession`, `CashInOut`, `XReport`, `ZReport`, `OpenDrawer`;
   - stock: `StockView`, `GoodsReceipt`, `StockAdjustment`;
-  - back office: `ProductPriceEdit`, `ZReportHistory`, `AuditLogView`, `UserManagement`, `BackupRestore`, `Settings`.
+  - back office: `ProductEdit`, `ZReportHistory`, `AuditLogView`, `UserManagement`, `BackupRestore`, `Settings`.
 - **The matrix** is one static table in Pos.Domain, `RolePermissions`. It maps a role and an action to `Yes`, `Override` or `No`, copied from [[Users & Roles]].
   - **An action missing from the table is `No` for a Cashier** (Manager only), as the spec says.
   - Each row has a test named after its USER requirement.
 - **Two scopes stated here so the names don't mislead:**
-  - **`RemoveLine`** covers removing a line **and lowering a line's quantity** before payment. Lowering a quantity is a void in effect, so it's audited the same way. Raising a quantity is part of `Sale`.
-  - **`ProductPriceEdit`** covers **everything in the catalogue**:
+  - **`RemoveLine`** covers removing a line **and lowering a line's quantity** before payment. Lowering a quantity is a void in effect, so it's audited the same way. Raising a quantity is part of `Sale`. `RemoveLine` and `AbandonTicket` are `Yes` for a Cashier: **no PIN**, audited when they happen (product owner, 2026-12-03).
+  - **`ProductEdit`** (renamed from `ProductPriceEdit`, product owner, 2026-12-03) covers **everything in the catalogue**:
     - creating, editing and deactivating a product;
     - its barcodes, price, VAT code and unit/weight mode;
     - its minimum stock and quick-key position.
-    - The name is narrower than the scope. See the decision request in the D1 report to rename it `ProductEdit` before any code exists.
-- **`PermissionService`** (Pos.Domain) is the only place that reads the matrix:
+- **`PermissionService`** (Pos.Domain) is the only place that reads the matrix and the only issuer of an `Authorization`:
   ```csharp
-  PermissionCheck Check(UserRef actor, PermissionAction action);                    // Allowed | NeedsApproval | NotOffered
-  ApprovalResult  Approve(PermissionAction action, Guid approverId, string pin);    // Approval | WrongPin | LockedOut | NotAllowed
-  bool            Reauthenticate(Guid userId, string pin);                          // USER-028, same PIN check and lockout
+  AuthorizeResult Authorize(UserRef actor, PermissionAction action);
+      // Authorized(Authorization) | NeedsApproval | NotOffered
+  AuthorizeResult Approve(UserRef actor, PermissionAction action, Guid approverId, string pin);
+      // Authorized(Authorization) | WrongPin | LockedOut | NotAllowed
+  bool Reauthenticate(Guid userId, string pin);   // USER-028, same PIN check and lockout
   ```
-- **`Approval`** is a value that **only `PermissionService` can create** (internal constructor). It holds:
-  - the action;
-  - the approver;
-  - the time.
+- **`Authorization`** is a non-nullable value with an `internal` constructor, so code outside Pos.Domain can't create one. It holds:
+  - `Id` (GUID v7);
+  - `Action`;
+  - `ActorId`: the user who does the action;
+  - `ApproverId?`: the Manager who approved an override, null when the actor's role allows the action;
+  - `AtUtc`.
 
-  Protected domain operations require one, for example `Cart.ApplyLineDiscount(line, amount, Approval?)` and `TicketFinalisation`.
-  - The operation refuses an approval for another action, or one already used: **one approval, one action** (USER-022).
-  - When the actor's role already allows the action, nothing is needed and nothing is prompted (USER-020, Team review #51).
-- **The acting user is an explicit input** to every use case (`UserRef actor`). There is no ambient "current user" in Pos.Domain. The logged-in user lives in the host or UI layer, which passes it in.
+  `PermissionService` issues it in both cases: **allowed** (no prompt, USER-020, Team review #51) and **approved** (override prompt).
+- **Every use case for a matrix action other than `Sale` requires an `Authorization`** for that action, e.g. `Cart.ApplyLineDiscount(lineId, amount, Authorization)`, `Cart.RemoveLine(lineId, newQuantity, Authorization)`, `RefundBuilder.Build(selectedLines, Authorization)`, `RecordCashMovement(..., Authorization)`.
+  - It refuses an `Authorization` for another action.
+  - **The cart stores each `Authorization` with the change it allowed, and refuses an `Id` it has already consumed: one authorization, one change** (USER-022).
+  - Requiring one even when the role allows the action without a prompt (voids today) keeps the matrix the only place that decides: changing a cell later changes no use case.
+  - `Sale` is `Yes` for every role and needs none; the paying user is passed as a `UserRef`.
+- **`TicketFinalisation` checks, never re-derives.** It verifies that every protected change in the cart carries an `Authorization` for the matching action, and takes the approvers from them. It never asks `PermissionService` again about those changes, and never judges them by the user logged in at payment (a Manager who switched out after approving doesn't invalidate the approval).
+- **Within Pos.Domain**, `internal` doesn't stop other domain code from constructing an `Authorization`; `PermissionService` is the only constructor call by convention, checked in code review. The guard that matters is against the screens (USER-007), and that one is the compiler's.
+- **The acting user is an explicit input** to every use case (in the `Authorization`, or as `UserRef` for `Sale`). There is no ambient "current user" in Pos.Domain. The logged-in user lives in the host or UI layer, which passes it in.
 
 ### 3. Manager override at checkout
-- When `Check` returns `NeedsApproval`, the screen shows the override prompt. A Manager picks their name (skipped if there is only one) and types their PIN (USER-021). `Approve` returns the `Approval`.
+- When `Authorize` returns `NeedsApproval`, the screen shows the override prompt. A Manager picks their name (skipped if there is only one) and types their PIN (USER-021). `Approve` returns the `Authorization`, with the Cashier as actor and the Manager as approver.
 - **A wrong PIN in the prompt counts toward that Manager's lockout** (USER-024).
 - **Recording an override:**
-  - the **record** gets `ApprovedById` (ticket, ticket line, session, cash movement, stock movement; see §7);
-  - **and one audit entry** is written with the actor and the approver (USER-025), in the same transaction as the record.
-- **Cart-level approvals travel with the cart:** line or ticket discounts, and manual weight. They are written by `TicketFinalisation` in the payment transaction ([[Sale finalisation]]).
-- **Manual weight**, compatible with both options of spec decision 1 (USER-027):
-  - **(a) Current rule** ([[ADR-008 Hardware abstraction]] §3): `ManualWeight` is `Override` for a Cashier.
-  - **(b) Session allowance:** a Manager turns on « saisie manuelle du poids » until the Z. Turning it on and off writes an audit entry (`ManualWeightAllowanceOn` / `Off`, with the session). `Check(cashier, ManualWeight)` returns `Allowed` while the latest of those entries in the **current session** is `On`. The allowance ends by itself at the Z, because the next session has no entry yet. Each typed weight is still audited with the cashier.
-  - (b) adds **no table and no change to the cart or to finalisation**, only one branch in `Check`.
-  - **If (b) is decided, ADR-008 §3 needs a dated note:** "manager role" becomes "manager role, or a manager's allowance for the session".
+  - **one audit entry when it happens**, with the actor and the approver (USER-025), targeting the cart Id (§6);
+  - **and the approver on the fiscal row** when the row is written: `ApprovedById` on the ticket or ticket line, taken by `TicketFinalisation` from the stored `Authorization` (§7).
+- **Manual weight: Sprint 1 implements the accepted rule** ([[ADR-008 Hardware abstraction]] §3): `ManualWeight` is `Override` for a Cashier, `Yes` for a Manager (product owner, 2026-12-03).
+  - The session allowance (option (b) of the D1 review, USER-027) is **not chosen**.
+  - **Open, decide by the Sprint 4 kickoff:** keep (a), take option (c) of the D1 review, or add a "no checkout scale" till setting. Each would change `RolePermissions` or one branch of `Authorize`, not the cart or finalisation.
 
 ### 4. PIN hashing and login
 - **Login = choose your name, then type your PIN** (USER-010). PINs need not be unique, so setting a PIN never reveals someone else's.
@@ -106,16 +111,20 @@ Two review findings land here:
   - It **does not** resist offline guessing. A 4–6 digit PIN has at most 10⁶ values (USER-011), and no iteration count changes that order of magnitude. OWASP's figures for passwords (210 000 for PBKDF2-HMAC-SHA512, [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)) assume a far larger search space.
   - Against guessing at the till, the guard is the **lockout** (§5). Against someone holding the file, see compromise C2.
 - `MustChangePin` is set when a Manager creates or resets a PIN, and cleared when the user sets their own (USER-013).
+- **Logout is refused while a cart is open.** « Changer d'utilisateur » keeps the cart (USER-016, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1).
 
 ### 5. Lockout
-- **`PinLockout` table** (till-owned, mutable, not fiscal), one row per user:
+- **`PinLockout` table** (till-owned, mutable, not fiscal, never synced), one row per user:
   - `FailedCount`;
   - `LockedUntilUtc`.
 - **Every PIN check goes through `PermissionService`:** login, override prompt, re-authentication, changing your own PIN.
   - A wrong PIN increments the count.
-  - The **5th wrong PIN in a row** locks that user for **5 minutes** (USER-015).
+  - The **5th wrong PIN in a row** locks that user for **5 minutes** (USER-015). The same write sets the count back to 0, so **when the lock ends the count starts again at 0**.
   - A correct PIN resets the count.
-- **Each lockout writes an audit entry** (`LockedOut`). Other users are not affected.
+- **Each lockout writes an audit entry** (`LockedOut`):
+  - actor = the user logged in at the time (null at the login screen, where nobody is);
+  - target = the locked user (`TargetType = User`).
+  - Other users are not affected.
 - Time comes from `TimeProvider`, so tests control it.
 
 ### 6. Audit log
@@ -124,39 +133,43 @@ Two review findings land here:
   - `Id`, `TillId`;
   - `Seq`: gap-free per till, assigned in the write transaction; used for ordering and to reveal a missing row;
   - `AtUtc`, `SessionId?`, `Action`;
-  - `ActorUserId`, `ApprovedById?`;
+  - `ActorUserId?`, `ApprovedById?`;
   - `TargetType?`, `TargetId?`;
   - `Details`: JSON. Amounts in millimes and quantities in grams or units. Edits record the old and new values. Details are never read to compute totals.
   - Field list in the [[Data Model]].
+- **`ActorUserId` is null** only when nobody is logged in: a lockout at the login screen, or a restore authorised by the recovery code.
 - **`Action`** is a `PermissionAction` name or a system event:
   - `Login`, `Logout`, `UserSwitched`, `LockedOut`;
-  - `RecoveryCodeUsed`, `BackupRestored`;
-  - `ManualWeightAllowanceOn` / `Off`.
+  - `RecoveryCodeUsed`, `BackupRestored`.
 - **What is written** follows USER-050:
   - every matrix action marked "audited: yes";
   - every approved override;
   - login, logout and user switch, each lockout, each recovery-code use;
   - user and settings changes.
   - Actions marked "record" (e.g. `Sale`, `OpenSession`) get no separate entry unless an override was used. The record already holds the user.
-- **When it is written:**
-  - **with the records it explains**, in the same transaction (discounts and manual weights with the ticket, an approved refund with the refund ticket, a stock adjustment with its movement);
-  - **on its own** for actions that leave no other record (`RemoveLine`, `AbandonTicket`, `Reprint`, `XReport`, `OpenDrawer`, `Login`…).
-  - In both cases: **no entry, no action** (USER-052). The entry is committed before the in-memory effect is applied; if the write fails, the action is refused.
+- **When it is written: when the action happens, never later.**
+  - **Checkout actions on the cart** (`RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `ManualWeight`, and any override approval at checkout): written at once, in their own short transaction, with **`TargetType = Ticket`, `TargetId` = the cart Id** (= the future Ticket Id). If the cart is never paid, the entries still stand and point to a ticket that doesn't exist, which is the truth.
+  - **A refund approved by override:** written at approval, targeting the refund ticket Id, which the `RefundBuilder` creates up front ([[Refund]]).
+  - **Actions that write their own record outside the cart** (a cash movement by override, a stock adjustment, a product, user or settings change): in the same transaction as the record.
+  - **Actions with no record** (`Reprint`, `XReport`, `OpenDrawer`, `Login`…): on their own.
+  - **`TicketFinalisation` writes no audit entries.** The ticket rows carry `ApprovedById`; the entries were written earlier.
+  - In every case: **no entry, no action** (USER-052). The use case validates the change, commits the entry, then applies the change in memory. If the write fails, the change is refused and the cart is as before.
+- **Who writes it:** use-case classes in Pos.Domain (e.g. the checkout use case, which holds the cart) call the `IAuditLog` port. The `Cart` itself stays pure: no port, no IO ([[Sale finalisation]]).
 - **Retention:** never purged. Fiscal retention is believed to be 10 years (Team review #29).
 
 ### 7. The user on every fiscal record
-- Every fiscal record stores **the user who did it**, and **the approving Manager where an override applies**:
+- Every fiscal record stores **the user who did it**, and **the approving Manager where an override can apply**:
 
   | Record | User | Approver |
   |---|---|---|
   | Ticket | `CashierId`: the user logged in **at payment** (USER-016) | `ApprovedById` (ticket discount or refund) |
   | TicketLine | from its ticket | `ApprovedById` (line discount or manual weight) |
-  | SessionOpened | `OpenedById` | `ApprovedById` |
-  | ZReport | `ClosedById` | `ApprovedById` |
-  | CashMovement | `UserId` | `ApprovedById` |
-  | StockMovement | `UserId` | `ApprovedById` |
+  | SessionOpened | `OpenedById` | none: `OpenSession` is `Yes` for every role |
+  | ZReport | `ClosedById` | none: `ZReport` is `Yes` for every role. Added only if the Sprint 6 decision on a cashier closing the Z makes it `Override` |
+  | CashMovement | `UserId` | `ApprovedById` (`CashInOut` is `Override` for a Cashier) |
+  | StockMovement | `UserId` | none: adjustments and receipts are Manager only; sale and refund movements follow their ticket |
   | GoodsReceipt | `UserId` | none |
-  | AuditLog | `ActorUserId` | `ApprovedById` |
+  | AuditLog | `ActorUserId?` | `ApprovedById?` |
 
 - **Child rows** (VAT lines, payments, Z lines) inherit the user from their parent.
 - A line with two overrides by two different Managers (a discount and a manual weight) keeps one `ApprovedById`. Both approvals are in the audit log, which is the full record.
@@ -169,30 +182,36 @@ Two review findings land here:
 - Nothing in §1–§7 may prevent that. It doesn't: PINs stay in the DB, and the restore path won't depend on them.
 
 **Recommendation:** a recovery code checked against a hash in `till.json`.
-- **The code:** 20 characters from a 32-symbol alphabet without look-alikes (no 0/O, 1/I), shown as 5 groups of 4. That's about 100 bits.
-  - It must be that strong because the hash sits in a plain file anyone with the Windows account can read. A short code could be guessed offline.
+- **The code:** about **12 characters** from a 32-symbol alphabet without look-alikes (no 0/O, 1/I), shown as 3 groups of 4. That's about 60 bits.
+  - A longer code buys nothing: anyone who can read `till.json` can also replace the hash with one of their own (C3). The code only has to resist guessing at the screen and casual offline guessing, and 60 bits behind PBKDF2 does both.
 - **Storage:** hashed like a PIN (§4), in `till.json`, next to the TillId (Team review #8).
   - The plain code is shown once, printed if a printer exists, and typed back before setup ends (USER-040).
 - **It does only two things** (USER-045):
   - authorise a restore when the DB fails its check (USER-041);
-  - reset a Manager PIN (USER-042).
+  - reset a Manager PIN (USER-042). This is the case no backup can cover: the **only Manager forgets their PIN**, and the DB is healthy.
 - **After each use,** a new code replaces it and is printed (USER-043).
-- **Wrong tries:** the 5-try delay of USER-046 is kept in memory. With about 100 bits, guessing at the screen is hopeless, so a restart clearing the delay costs nothing.
+- **Wrong tries:** the 5-try delay of USER-046 is kept in memory. At about 60 bits, guessing at the screen is hopeless, so a restart clearing the delay costs nothing.
 - **Records:** each use goes to the rolling log file, which works without the DB. After a restore, the restore routine also writes `RecoveryCodeUsed` and `BackupRestored` entries into the restored database (USER-047).
+
+**Open point, designed with restore in Sprint 8: restore onto a new PC** (disk failure, stolen PC). `till.json` is gone with the old disk, and so is the recovery-code hash.
+- First-run setup should offer « Restaurer une sauvegarde » next to a fresh setup.
+- The TillId and the store and till codes come **from the backup** (its `Store` and `Till` rows), and a new `till.json` is written from them. The startup check that refuses a DB whose TillId differs from `till.json` ([[Data Model]], Till) doesn't apply here, because `till.json` is created from the DB.
+- To decide: how that restore authenticates (likely a Manager PIN from the backup, which passed its integrity check), and that a new recovery code is issued at the end.
+- The restore guard against reissued ticket numbers ([[ADR-011 Ticket lifecycle numbering refunds and data folder]], known gap) applies here too.
 
 **Alternatives for the same decision:**
 - **Authenticate against a Manager PIN read from the newest backup that passes its check:** no new secret, but it doesn't cover a forgotten PIN (USER-042), and a PIN changed after that backup won't work.
-- **Allow a restore without authentication when the DB is unreadable:** rejected. Restoring an older backup hides recent sales and can reissue printed numbers (ADR-011, known gap).
+- **Allow a restore without authentication when the DB is unreadable:** rejected, but the reason is narrower than it looks. Nothing is lost: ADR-009 §4 (l.42) sets the current file aside before restoring, so a restore hides nothing. The real costs are that anyone at the till could switch the live database to an older one, which reissues printed ticket numbers (ADR-011, known gap), and that a code is needed anyway for the forgotten-PIN case, so requiring it for a restore adds nothing to build.
 - **A vendor-issued unlock code signed with the license key:** strong, but the licensing design doesn't exist yet, and a shop in trouble at night can't reach the vendor.
 
 ## Consequences
-- ✅ One table of rules, tested row by row. A protected use case can't be called without an `Approval`, so a screen bug can't skip a check.
+- ✅ One table of rules, tested row by row. A protected use case can't be called without an `Authorization`, and only Pos.Domain can create one, so a screen bug can't skip a check.
 - ✅ A Manager at the till is never prompted (#51). Case (a) of the spec, the owner alone, costs nothing.
-- ✅ Who did what, and who approved it, is on the fiscal record and in an append-only, gap-checked audit log.
-- ✅ The spec's manual-weight options (a) and (b) both fit without a schema change.
+- ✅ Who did what, and who approved it, is on the fiscal record and in an append-only, gap-checked audit log written when the action happens.
 - ✅ The restore path is not locked out by its own design: the recovery secret has to live outside the DB (§8).
 - ⚠️ The matrix is code. Changing a cell is a release, not a setting (C1).
-- ⚠️ Every protected domain operation takes an extra `Approval?` parameter. That's the price of the compile-time guard.
+- ⚠️ Every protected operation takes an `Authorization`, even when the role allows it without a prompt. That costs one `Authorize` call per action; it's the price of the compile-time guard.
+- ⚠️ Audit entries for a cart that is never paid point to a ticket Id that doesn't exist. Reports that join audit entries to tickets must use a left join.
 
 ## Compromises (each with its real fix)
 | # | Compromise | Why accepted now | Real fix → Feature Backlog (lead to add) | Trigger |
@@ -200,13 +219,14 @@ Two review findings land here:
 | C1 | **Fixed role matrix in code:** no per-shop permissions, no third role, no discount limit | n = 0 for any shop needing it; spec open questions 1 and 3 recommend no | **"Per-shop permission settings"**: a RolePermission table seeded from today's matrix, and a Manager screen to edit it | A pilot or interview shop needs a different cell, a third role, or a cashier discount limit |
 | C2 | **PIN hashes can be guessed offline** by anyone holding the DB file or a backup on a USB stick (10⁶ values at most) | Short PINs are what a till needs; the hash still hides them from casual reading | Extend the existing backlog item **"Encryption at rest"** ([[ADR-009 Local database and backup]]) to **backup copies** as well as the live DB | Unchanged (customer data), **or** backups are carried out of the shop on USB sticks (pilot setup) |
 | C3 | **`till.json` and the DB can be edited by anyone with the Windows account** (e.g. replacing the recovery-code hash) | Same boundary as ADR-009's "no tamper evidence"; the till protects against misuse through its screens, not against file access | Extend the existing backlog item **"Tamper evidence"** to cover `till.json` (signed or chained with the fiscal records) | Unchanged (accountant confirms an inalterability requirement, or the NACEF phase) |
-| C4 | **An `Approval` is bound to an action, not to its exact parameters** (amount, line) | Prompt and call follow each other in one screen of our own code | **"Bind approvals to their parameters"**: the approval carries a digest of the action's arguments, checked by the use case | A second client calls the domain (central back office web app), or a review finds a screen reusing an approval |
+| C4 | **An `Authorization` is bound to an action, not to its exact parameters** (amount, line) or to its cart; the cart only refuses an Id it has already consumed | Prompt and call follow each other in one screen of our own code | **"Bind authorizations to their parameters"**: the `Authorization` carries a digest of the action's arguments and the cart Id, checked by the use case | A second client calls the domain (central back office web app), or a review finds a screen reusing an `Authorization` |
 | C5 | **Users are till-owned in the MVP.** In the multi-store phase they become server-owned (ADR-005), so a PIN change at the till would write a server-owned row | No server in the MVP | **"PIN changes in multi-store"**: the till sends PIN changes and resets to the server as till-originated records | The sync phase starts |
 
 ## Conflicts and notes on other notes
-- **[[ADR-008 Hardware abstraction]] §3** (accepted): it says "manager role" for manual weight. That stays true under option (a). It needs a dated note only if the product owner picks (b) (USER-027).
-- **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1** (proposed): "one session per till per business day" would stop sales after a Z closed too early (spec open question 5). This ADR doesn't depend on the answer; the [[Data Model]] allows several sessions a day. The decision is raised in the D1 report.
-- **[[Legal & Fiscal Compliance]] l.77** still proposes a no-op `IFiscalRecorder`. The reviewer replaced it with "one finalisation service as the only writer of fiscal rows" (Team review #13). That's the compliance-researcher's note to update.
+- **[[ADR-008 Hardware abstraction]] §3** (accepted): "manager role" for manual weight is what Sprint 1 implements (§3). No note needed unless the Sprint 4 choice moves away from (a).
+- **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1** (proposed): reworded on 2026-12-03 to "at most one open session per till". No conflict left.
+- **[[Legal & Fiscal Compliance]] l.77** still proposes a no-op `IFiscalRecorder`. [[ADR-007 Solution structure]] now carries a dated note replacing it: `TicketFinalisation` is the only writer of ticket rows, and Z close is the second fiscal seam (Team review #13). Updating l.77 is the compliance-researcher's job.
+- **[[Users & Roles]]:** the product-analyst aligns the spec with this ADR (the `ProductEdit` rename, audit when the action happens, manual weight (a) for Sprint 1).
 
 ## Status
-proposed (2026-12-03). Accept after the overnight re-read and a review (Team review decision 3). §8 stays open until Sprint 8.
+proposed (2026-12-03; revised the same day after the D1 review). Accept after the overnight re-read and a review (Team review decision 3). §8 stays open until Sprint 8.
