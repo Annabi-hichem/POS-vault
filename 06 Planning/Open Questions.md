@@ -2,8 +2,8 @@
 
 ## 🎯 Discovery exit criteria
 > Phase 0 (Discovery) is not finished until these are answered — see [[Roadmap]].
-- [ ] **Which business type(s) in the first version?** (the design stays dynamic, but v1 needs a focus)
-- [ ] **Tunisian cash register approval rules** — must POS software be approved/certified, for which sectors, and through which process? (ask a Tunisian accountant / tax office) → [[Legal & Fiscal Compliance]]
+- [ ] **Which business type(s) in the first version?** (the design stays dynamic, but v1 needs a focus) → draft scoring in [[First business type]]: leaning **grocery / supérette** (proposed); interviews with [[Interview guide]]
+- [ ] **Tunisian cash register approval rules** — must POS software be approved/certified, for which sectors, and through which process? → first research 2026-12-03 in [[Legal & Fiscal Compliance]]: **NACEF homologation is mandatory for on-site consumption** (cafés, restaurants, tea rooms, phased 2025–2028); retail without seating not named in the texts. Open points → [[Questions for the accountant]]
 
 ## ✅ Answered (2026-12-03)
 | Question | Answer | Recorded in |
