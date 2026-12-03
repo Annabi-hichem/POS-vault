@@ -21,13 +21,13 @@ Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These ar
 | # | Task | PR (branch) | Owner | Est. (h) | Actual (h) |
 |---|---|---|---|---|---|
 | 1 | Commit `CLAUDE.md`, `.claude/agents/`; `.gitignore` gaps: `*.db*`, `.claude/settings.local.json`, `.claude/worktrees/`, anchor `Backup*/` (#68). First real test of the hook and the PR flow. | `chore/agent-team` | lead | 0.5 |  |
-| 2 | **Build config:** `global.json` (SDK 10.0.1xx, `latestPatch`); `Directory.Build.props` (nullable, warnings as errors, analyzers `latest-recommended`, `net10.0`, MinVer with tag prefix `v`, NuGet Audit as an error, #64); `Directory.Packages.props`; `.editorconfig` (`end_of_line = crlf`); `.gitattributes` `eol=crlf` + `*.sh eol=lf`, then renormalize once (#66); hook marked executable in git and `build/setup.ps1` that sets `core.hooksPath` and checks the SDK (#67, #69) | `chore/build-config` | devops | 2 |  |
+| 2 | **Build config:** `global.json` (SDK 10.0.4xx, `latestPatch`; tests on Microsoft.Testing.Platform); `Directory.Build.props` (nullable, warnings as errors, analyzers `latest-recommended`, `net10.0`, MinVer with tag prefix `v`, NuGet Audit as an error, #64); `Directory.Packages.props`; `.editorconfig` (`end_of_line = crlf`); `.gitattributes` `eol=crlf` + `*.sh eol=lf`, then renormalize once (#66); hook marked executable in git and `build/setup.ps1` that sets `core.hooksPath` and checks the SDK (#67, #69) | `chore/build-config` | devops | 2 |  |
 | 3 | **Solution:** `POS.slnx`; `src/Pos.Domain`, `src/Pos.Ui`, `src/Pos.Till` (`net10.0-windows`), `tests/Pos.Domain.Tests` (xUnit); project references follow ADR-007's dependency rule | same PR as 2 | lead | 1 |  |
 | 4 | **CI** (`.github/workflows/ci.yml`, `windows-latest`): restore, build, `dotnet format --verify-no-changes`, tests with coverage; cancel superseded runs (#61); `fetch-depth: 0` for MinVer (#69); PR-title check for Conventional Commits (#63); `dependabot.yml` weekly, grouped | `ci/pipeline` | devops | 2.5 |  |
 | 5 | **Failing tests first**, named after their rules: `Money` in millimes (BR-003), `Weight` in grams (BR-006), integer `DivRound` half away from zero, with negatives and no overflow (BR-008, #17), VAT extracted per rate (BR-007, ADR-010 examples, assumptions A1/A3 named in the tests) | `feat/fiscal-value-types` | test-engineer | 2.5 |  |
 | 6 | **Domain code** until the tests are green: `Money`, `Weight`, `VatRate` (basis points), `DivRound`, VAT extraction. No `decimal` or `double` in fiscal code. | same PR as 5 | lead | 2.5 |  |
 | 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title **"Millime"** from FR + EN resource files (product name only where users see it; code names stay `Pos.*`); repo `README.md` with the product name and build steps; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
-| 8 | **Repo settings (you, on GitHub):** squash message = PR title + description (#63); Dependabot alerts on | — | product owner | 0.25 |  |
+| 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | — | product owner | 0.25 |  |
 | 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
 |  | **Total** |  |  | **14.25** |  |
 
@@ -40,6 +40,16 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 
 ## Log
 - 2026-12-03: task 1 pushed as `chore/agent-team` (commit 420429b). Tasks 2–4 started by devops.
+- 2026-12-03: PR #1 merged (ea73f37), as a **merge commit**, not a squash: the repo still allows all three methods. Not rewritten (pushed history stays); task 8 now restricts merging to squash. Branch deleted.
+- 2026-12-03: `/code-review` on the branch left the working tree on `chore/agent-team` while devops was writing; moved the uncommitted work to `chore/build-and-ci` recreated from `main` (trees identical, nothing lost). Lesson: no branch review while an agent writes in the repo.
+- 2026-12-03: tasks 2–4 pushed as `chore/build-and-ci` (a5ca8a2, 14 files, +325 lines). All checks pass locally. Changes from the plan:
+  - tests run on **Microsoft.Testing.Platform**, with coverage from coverlet.MTP, because xUnit v3 4.x no longer runs through VSTest on the .NET 10 SDK;
+  - the PR-title check is its own workflow on Ubuntu;
+  - `nuget.config` allows only nuget.org;
+  - CA1707 is off under `tests/`, so test names like `BR003_…` are allowed.
+- **For task 5:**
+  - remove `--ignore-exit-code 8` from the test project, so losing all tests fails CI again;
+  - run `dotnet format` before committing, because files written with LF fail the format check locally.
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |

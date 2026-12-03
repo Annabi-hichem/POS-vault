@@ -37,10 +37,10 @@ sequenceDiagram
   UI->>DB: open session for this till and business day?
   alt no open session
     UI->>Perm: Check(cashier, OpenSession)
-    alt allowed or manager approves
+    alt allowed (or a Manager approves)
       C->>UI: opening float
       UI->>DB: insert SessionOpened (till, business day, user, float, approver?)
-      UI->>Audit: OpenSession entry (actor, approver?)
+      Note over UI,Audit: the record holds the user, an audit entry only if an override was used
     else refused or cancelled
       UI-->>C: "Ouvrez la caisse pour vendre" (no selling)
     end
@@ -61,8 +61,8 @@ sequenceDiagram
       else unstable, timeout or offline
         Scale-->>UI: state
         UI->>Perm: Check(cashier, ManualWeight)
-        Perm-->>UI: allowed / needs approval / denied
-        Note over UI,Perm: approval = manager picks name + PIN; one Approval for one action
+        Perm-->>UI: allowed (Manager, or session allowance on if USER-027 is adopted) / needs approval / denied
+        Note over UI,Perm: approval = manager picks name + PIN, one Approval for one action
         UI->>Cart: AddWeighed(product, typed grams, Approval)
       end
     end
@@ -92,23 +92,23 @@ sequenceDiagram
   C->>UI: payment (cash tendered and/or card amount)
   UI->>Cart: totals: TTC per VAT rate (BR-007), discount shares (BR-009), change due
   C->>UI: confirm
-  UI->>Fin: Finalise(cart, payments, cashier)
+  UI->>Fin: Finalise(cart, payments, user logged in now)
 
   Fin->>Fin: validate (session open, cart not empty, payments cover total, every protected change carries its Approval)
   Fin->>DB: BEGIN IMMEDIATE
-  Fin->>DB: Seq = MAX(Seq) for this till + 1; Number = {Store}-{Till}-{Seq:D8} (BR-004)
+  Fin->>DB: Seq = MAX(Seq) for this till + 1, Number = Store-Till-Seq(8 digits) (BR-004)
   Fin->>DB: insert Ticket (Id = CartId, kind Sale, session, cashier, approver?)
   Fin->>DB: insert TicketLines (snapshots, line discount, discount share, net amount, approver?)
   Fin->>DB: insert TicketVatLines (per rate: TTC, VAT, HT)
   Fin->>DB: insert Payments (cash, card, cash rounding if on)
   Fin->>DB: insert StockMovements (kind Sale, one per line, negative quantity)
-  Fin->>DB: insert AuditLog entries for approvals used in this ticket
+  Fin->>DB: insert AuditLog entries for this ticket's discounts and manual weights (actor, approver?)
   alt commit succeeds
     Fin->>DB: COMMIT (synchronous=FULL: durable on return)
     Fin-->>UI: FinalisedTicket + ReceiptDocument
   else any error (constraint, disk, I/O)
     Fin->>DB: ROLLBACK (nothing written, no number used)
-    Fin-->>UI: error; cart stays in memory; cashier retries
+    Fin-->>UI: error, cart stays in memory, cashier retries
   end
 
   UI->>Prn: Print(ReceiptDocument)
@@ -117,7 +117,7 @@ sequenceDiagram
     UI-->>C: next customer (new empty cart)
   else out of paper, offline, timeout
     Prn-->>UI: failure state
-    UI-->>C: "Vente enregistrée. Impression impossible : <cause>" + Réimprimer
+    UI-->>C: "Vente enregistrée. Impression impossible : (cause)" + Réimprimer
     C->>UI: fix the printer, Réimprimer
     UI->>Audit: Reprint entry (ticket, actor)
     UI->>Prn: Print(same ReceiptDocument)
@@ -154,7 +154,10 @@ sequenceDiagram
 - **No mutable counter table.** The next number is `MAX(Seq) + 1` for the till, read inside the write transaction; a unique index on `(TillId, Seq)` is the guard. Nothing to `UPDATE`, so the triggers stay exception-free.
 - **The receipt is built from what was written** (the `FinalisedTicket`), never from the cart, so the paper always matches the database.
 - **Approvals travel with the cart.** A discount or manual weight approved before payment is written with the ticket (approver on the row + one audit entry), in the same transaction. A void has no ticket to attach to, so it's written at once.
-- **Use cases re-check.** `TicketFinalisation` refuses a cart in which a protected change has no `Approval`; the screen hiding a button is not the guard.
+- **Use cases re-check.** `TicketFinalisation` refuses a cart in which a protected change has no `Approval`; the screen hiding a button is not the guard (USER-007).
+- **Voids:** removing a line **and lowering a quantity** before payment are both `RemoveLine`, audited when they happen ([[Users & Roles]] matrix). Raising a quantity is part of `Sale`.
+- **The ticket's cashier is the user logged in at payment** (USER-016). Voids done earlier by another user stay audited with that user.
+- **No audit write, no void** (USER-052): if the audit entry for a void can't be written, the line stays in the cart and an error is shown.
 
 ## Failure cases
 - **Barcode not found / invalid scale label:** nothing added; message; the cashier searches by name.
@@ -166,8 +169,8 @@ sequenceDiagram
 
 ## Open points
 1. **Session on a past business day** (yesterday's session has no Z): must the Z be closed before today's session opens? Also where the business day ends for shops open past midnight. Decided with the session/Z flow, Sprint 6.
-2. **Lowering a quantity is a partial void.** Recommendation: treat it exactly as `RemoveLine` (permission + audit entry). Product-analyst to confirm in the SALE spec.
-3. **Reprint right after a failed print:** recommendation: allowed without a manager while the failure screen is open (no receipt left the printer); any later reprint needs the `Reprint` permission. Both are audited. Spec to confirm.
-4. **Is a reprint marked "DUPLICATA"?** Accountant Q5.
-5. **Cash drawer kick** after a cash payment: only if the drawer enters the MVP (after interviews 02–03).
-6. **"Last ticket" on the checkout screen** after a restart (number + total) so the cashier knows whether to reprint or rescan: UX to place it (ux-designer).
+2. **A new session after a Z on the same day** (a Z closed by mistake at 14:00): ADR-011 §1's "one session per till per business day" must not stop sales for the rest of the day. Recommendation in the D1 report: one per day is the normal case, not a limit. The [[Data Model]] allows it.
+3. **Is a reprint marked "DUPLICATA"?** Accountant Q5. (Reprint itself: allowed to a Cashier, audited, per the [[Users & Roles]] matrix.)
+4. **Cash drawer kick** after a cash payment: only if the drawer enters the MVP (after interviews 02–03).
+5. **"Last ticket" on the checkout screen** after a restart (number + total) so the cashier knows whether to reprint or rescan: UX to place it (ux-designer).
+6. **Manual weight:** the diagram shows the current rule (ADR-008 §3, manager role). If the product owner adopts USER-027 (a Manager's allowance until the Z), only `PermissionService.Check` changes, and ADR-008 §3 needs a dated note.

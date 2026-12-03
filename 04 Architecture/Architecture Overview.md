@@ -35,7 +35,7 @@ Who and what the till deals with. Dashed = later, not in the MVP.
 ```mermaid
 flowchart TB
   cashier["Cashier<br/>[Person]<br/>sells, weighs, takes payment, refunds with approval"]
-  manager["Manager / owner<br/>[Person]<br/>catalogue, prices, users, stock, register, Z reports, backups;<br/>approves overrides; often also the cashier"]
+  manager["Manager / owner<br/>[Person]<br/>catalogue, prices, users, stock, register, Z reports, backups,<br/>approves overrides; often also the cashier"]
   accountant["Accountant<br/>[Person, outside the shop]"]
 
   till["Millime till<br/>[Software system, Windows PC]<br/>checkout, refunds, register and Z, stock, back office;<br/>local SQLite database"]
@@ -81,7 +81,7 @@ flowchart TB
     subgraph datafolder["Data folder: %LocalAppData%\PosData\ (outside the app folder)"]
       cfg["till.json<br/>[bootstrap: TillId, store and till codes, data path]"]
       db[("data\pos.db<br/>[SQLite, WAL, synchronous=FULL]")]
-      bk["backups\<br/>[pre-migration: last 5; daily: 30 days]"]
+      bk["backups\<br/>[pre-migration: last 5, daily: 30 days]"]
       logs["logs\<br/>[rolling log files]"]
     end
   end
