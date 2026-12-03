@@ -5,7 +5,7 @@ lang: fr
 ---
 # Questions pour l'expert-comptable / le bureau de contrôle des impôts
 
-> Les points ⚠️ (non vérifiés) de [[Legal & Fiscal Compliance]], à poser à un expert-comptable tunisien ou au Centre d'information fiscale à distance (81 100 400).
+> Les points ⚠️ (non vérifiés) de [[Legal & Fiscal Compliance]], à poser à un expert-comptable tunisien ou au Centre d'information fiscale à distance (81 100 400, numéro donné par l'avis du Ministère des Finances aux éditeurs de logiciels de caisse sur jibaya.tn, lu le 2026-12-03).
 > Noter chaque réponse, avec sa source (texte, note commune, article), directement sous la question.
 
 **Contexte à donner :** je développe un logiciel de caisse (point de vente) pour les commerces en Tunisie. Il fonctionne hors ligne, avec une imprimante de tickets, un lecteur de codes-barres et une balance électronique. La cible de la première version reste à fixer, probablement l'alimentation de détail (supérette, épicerie, vente au poids), **sans espace de consommation sur place**.

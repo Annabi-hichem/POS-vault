@@ -5,10 +5,11 @@
 ## Status
 - **Phase:** 📐 Design (phase 1). Discovery closed 2026-12-03: v1 = grocery / supérette ([[ADR-006 First business type - grocery and superette]]), [[MVP Scope]] accepted.
 - **Started:** 2026-12-03
-- **Decided:** Tunisia · dynamic business type · offline-first · single + multi-store · printer/scanner/scale · FR + EN · no pilot shop
+- **Decided:** Tunisia · dynamic business type · offline-first · single + multi-store · printer/scanner/scale · FR + EN
+- **Pilot shop:** none chosen yet. The product owner can reach groceries and supérettes for interviews and a future pilot (Roadmap phase 3).
 - **Accepted architecture:** Windows till with WPF + BlazorWebView (ADR-003) · data ownership & sync (ADR-005)
 - **Proposed:** one-time license + maintenance
-- **Next step:** finish the remaining [[Open Questions]]
+- **Next step:** validate the working method ([[Sprint Plan]], proposed), then the mockups, then Sprint 0 (walking skeleton)
 
 ## Map
 ### 1. Vision — *why*
@@ -28,7 +29,7 @@
 - [[UI-UX Principles]]
 
 ### 6. Planning
-- [[Roadmap]] · [[Open Questions]]
+- [[Roadmap]] · [[Sprint Plan]] · [[Open Questions]] · [[Questions for the accountant]]
 
 ## Workflow
 | When | Where |

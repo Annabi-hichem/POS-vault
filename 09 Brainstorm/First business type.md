@@ -28,6 +28,12 @@ Scored 1 (poor) to 3 (good):
 | Café / restaurant | 1 | 1 | **1** | 3 | ? | ? | **NACEF homologation + supplier accreditation required** (on-site inspection, conformity tests, fiscal module). Also needs tables, kitchen tickets and modifiers. No scale or barcodes. |
 | Pharmacy / parapharmacy | 1 | 1 | 1 | 2 | ? | ? | Lots and expiry dates, third-party payment (CNAM), pharmacy rules; specialised vendors already in place. |
 
+## Competition / differentiation (added 2026-12-03)
+| Business type | Competition | Our edge |
+|---|---|---|
+| Grocery / supérette | **Already equipped:** interview 01 paid 2 000 DT for a POS. Many vendors (Sharpos, Gastevo, Servio…), see [[Competitors]] | Scale and scanner that work; real stock; offline including license; see [[Vision]] "Why switch?" |
+| Café / restaurant | Many vendors, plus NACEF-accredited suppliers | None until we're accredited (phase 2) |
+
 ## Leaning towards (proposal, not decided)
 **Grocery / supérette: food retail sold by unit and by weight.**
 

@@ -21,7 +21,7 @@ lang: fr
 8. Comment se passe la clôture de la journée : comptage de la caisse, rapport Z, remise à l'expert-comptable ? Combien de temps cela prend-il ?
 9. Comment gérez-vous la TVA et les factures pour les clients professionnels ? Qui s'en occupe ? Avez-vous entendu parler de la facture électronique ou des caisses homologuées (NACEF) ?
 10. Vendez-vous à crédit (carnet client) ? Avez-vous une carte de fidélité ?
-11. Si un outil réglait votre plus gros problème, combien seriez-vous prêt à payer ? Préférez-vous payer **une fois** (avec un petit contrat d'entretien) ou **chaque mois/année** ? Pourquoi ?
+11. Pour votre outil actuel : combien l'avez-vous payé, et qu'est-ce qui était compris (installation, matériel, mises à jour, assistance) ? Avez-vous payé autre chose depuis (dépannage, contrat, mise à jour) ? Qu'auriez-vous voulu avoir pour ce prix ? *(faits passés seulement : ne pas proposer de prix ni demander « combien paieriez-vous » ; modifié le 2026-12-03, car l'ancienne question orientait la réponse)*
 12. Qui d'autre devrais-je rencontrer ? (un confrère, votre fournisseur de caisse, votre expert-comptable)
 
 > À éviter : présenter le produit avant la fin, poser des questions fermées (« est-ce que ce serait utile ? »), corriger le commerçant.
@@ -36,10 +36,13 @@ date: AAAA-MM-JJ
 ---
 # Entretien : <type de commerce>, <ville>
 
-**Commerce :** type, surface, nombre de caisses, nombre d'employés
-**Personne :** rôle (propriétaire, gérant, caissier)
-**Outil actuel :** nom, prix d'achat, abonnement, depuis quand
-**Matériel :** imprimante / lecteur / balance / tiroir / écran (marques)
+> Les champs marqués **(obligatoire)** doivent être remplis avant de quitter le magasin.
+
+**Commerce (obligatoire) :** type, surface, **nombre de caisses**, nombre d'employés
+**Personne (obligatoire) :** **rôle** (propriétaire, gérant, caissier)
+**Outil actuel (obligatoire) :** **nom**, prix d'achat, abonnement, depuis quand, ce qui était compris
+**Matériel (obligatoire) :** imprimante / lecteur / balance / tiroir / écran : **marque et modèle** (photo de la plaque), branchement
+**Étiquette de balance :** photo
 **Vente au poids :** oui/non, comment
 **Coupures :** fréquence, ce qu'il fait
 
