@@ -1,0 +1,41 @@
+# 🧾 POS Project — Home
+
+> Working name: **POS** (rename once the product has a name)
+
+## Status
+- **Phase:** 💡 Idea / Discovery
+- **Started:** 2026-12-03
+- **Decided:** Tunisia · dynamic business type · offline-first · single + multi-store · printer/scanner/scale · FR + EN · no pilot shop
+- **Accepted architecture:** Windows till with WPF + BlazorWebView (ADR-003) · data ownership & sync (ADR-005)
+- **Proposed:** one-time license + maintenance
+- **Next step:** finish the remaining [[Open Questions]]
+
+## Map
+### 1. Vision — *why*
+- [[Vision]] · [[Target Users]] · [[Competitors]]
+
+### 2. Product — *what*
+- [[MVP Scope]] · [[Feature Backlog]]
+- **Modules:** [[Sales & Checkout]] · [[Products & Inventory]] · [[Payments]] · [[Cash Register & Shifts]] · [[Receipts & Printing]] · [[Customers & Loyalty]] · [[Reports]] · [[Users & Roles]] · [[Offline Mode]] · [[Hardware]]
+
+### 3. Domain — *rules of the trade*
+- [[Glossary]] · [[Business Rules]] · [[Legal & Fiscal Compliance]]
+
+### 4. Architecture — *how*
+- [[Architecture Overview]] · [[Tech Stack]] · [[Data Model]] · [[ADR Index]]
+
+### 5. Design
+- [[UI-UX Principles]]
+
+### 6. Planning
+- [[Roadmap]] · [[Open Questions]]
+
+## Workflow
+| When | Where |
+|---|---|
+| Raw idea, no time to sort it | `00 Inbox` (new notes land here) → triage weekly |
+| Exploring a topic, comparing options | `09 Brainstorm` (template **Brainstorm**) |
+| A decision is **taken** | New ADR in `04 Architecture/ADR` (template **ADR**) |
+| Daily work log | Daily note → `07 Journal` |
+| New feature idea | Template **Feature** → link it from its module |
+| Sprint | Template **Sprint** → `06 Planning/Sprints` |
