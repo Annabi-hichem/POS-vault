@@ -1,6 +1,7 @@
-# POS vault
+# Millime vault
 
-Knowledge base for the Point of Sale project. Start at [[00 Home]].
+Knowledge base for **Millime**, a point of sale for Tunisian shops. Start at [[00 Home]].
+The name comes from the millime, the Tunisian sub-unit of the dinar, the unit the fiscal core counts in ([[Vision]]). The vault folder and the code projects keep the technical name `POS`.
 
 ## Folder convention
 | Folder | Content |

@@ -1,6 +1,6 @@
 # 🧾 POS Project — Home
 
-> Working name: **POS** (rename once the product has a name)
+> Product name: **Millime** (chosen 2026-12-03, see [[Vision]]; trademark and domain checks still open). Code and vault keep the technical name `POS`.
 
 ## Status
 - **Phase:** 📐 Design (phase 1). Discovery closed 2026-12-03: v1 = grocery / supérette ([[ADR-006 First business type - grocery and superette]]), [[MVP Scope]] accepted.

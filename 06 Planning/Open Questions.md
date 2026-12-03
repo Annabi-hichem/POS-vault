@@ -26,4 +26,9 @@
 - [ ] Other hardware: cash drawer, customer display, touch screen? → cash drawer and catalogue import decided **after interviews 02–03** (Team review decision 12)
 - [x] Solo or team? → solo, at home, **2–4 h a day, not fixed** (2026-12-03); planned at the low end in the [[Sprint Plan]]; demo date set at the end of Sprint 1 (decision 2)
 - [ ] VAT-registration setting ("assujetti à la TVA: oui/non"): **wait for the accountant** (Q19); the VAT engine is built either way (decision 13)
+- [ ] **Name "Millime": checks before any public use** (installer given to a shop, website, marketing):
+  - INNORPI trademark search, class 9 (software);
+  - domains `.tn` and `.com`;
+  - POS or fintech products with the same name in Tunisia or North Africa.
+  - If a check fails, the backup name is **Khazna**. A logo strengthens the trademark of a common word.
 - [ ] Who contacts the accountant, and when? A1/A3 (Q14, Q15) are needed before Sprint 1, Q1 before the pilot (Team review R3)

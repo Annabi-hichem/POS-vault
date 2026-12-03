@@ -1,37 +1,147 @@
 ---
 status: draft
+updated: 2026-12-03
 ---
-# Architecture Overview
+# Architecture Overview (v1, MVP)
+
+> What the MVP till is made of and what it talks to. Product name **Millime**; code names stay `Pos.*`.
+> Scope: **one offline shop with one till** (see "MVP assumptions"). Server, sync and the central back office are shown dashed as **later**.
+> Decisions live in the ADRs ([[ADR Index]]); this note only puts them together. Flows: `04 Architecture/Flows/`.
+
+## MVP assumptions
+- **One shop, one till, no server.** The back-office screens (products, prices, users, stock, Z history, backups, settings) run **inside the till** ([[ADR-002 Single and multi-store]] l.22, [[ADR-005 Data ownership and sync]] l.22).
+- **One till per shop.** Each till has its own database ([[ADR-009 Local database and backup]] §1). A second till in the same shop would have its own catalogue and could not find the first till's tickets for a refund. Two tills in one shop need the server (local or remote), which is the sync phase. *(Decision requested from the product owner; see the D1 report.)*
+- **Works fully offline.** Nothing in the MVP needs the Internet.
 
 ## Constraints already decided
-- **Offline-first** till → [[ADR-001 Offline-first till]]
-- **Single and multi-store** in one product → [[ADR-002 Single and multi-store]]
-- **Hardware access** on the till: ticket printer, barcode reader, scale → [[Hardware]]
-- **Dynamic business type** (features turned on by configuration) → [[Target Users]]
-- **Tunisia**: TND with 3 decimals, configurable VAT → [[Legal & Fiscal Compliance]]
+| Constraint | Where |
+|---|---|
+| Offline-first till | [[ADR-001 Offline-first till]] |
+| Store and Till in every record, single shop = multi-store with one store | [[ADR-002 Single and multi-store]] |
+| Windows, WPF + BlazorWebView | [[ADR-003 Till platform - Windows desktop with Blazor Hybrid]] |
+| FR + EN from resource files, RTL-ready | [[ADR-004 Languages French and English]] |
+| One owner per kind of data; tickets append-only; GUID v7 keys | [[ADR-005 Data ownership and sync]] |
+| Grocery / supérette first | [[ADR-006 First business type - grocery and superette]] |
+| Five projects: Domain, Data, Hardware, Ui, Till | [[ADR-007 Solution structure]] |
+| Device interfaces, simulators, commit before print | [[ADR-008 Hardware abstraction]] |
+| SQLite (WAL, `synchronous=FULL`), append-only triggers, backups | [[ADR-009 Local database and backup]] |
+| Money in millimes, VAT per rate, rounding, Z report | [[ADR-010 Money VAT rounding and Z report]] |
+| Fiscal rows written once at payment; numbering; refunds; data folder | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (proposed) |
+| Users, roles, permissions, audit log | [[ADR-012 Users roles and permissions]] (proposed) |
 
-## Accepted (2026-12-03)
-- **Solution structure:** Domain, Data, Hardware, Ui, Till → [[ADR-007 Solution structure]]
-- **Hardware abstraction:** device interfaces, simulators, failure rules → [[ADR-008 Hardware abstraction]]
+## Context (C4 level 1)
+Who and what the till deals with. Dashed = later, not in the MVP.
 
-## Main components (draft — to validate)
-- **POS client** — checkout app on the till (touch screen, hardware access, local DB, works offline)
-- **Back office** — products, users, reports, store settings
-- **Server / API** — sync, central data, multi-store, licensing
-- **Local database** — on each till
+```mermaid
+flowchart TB
+  cashier["Cashier<br/>[Person]<br/>sells, weighs, takes payment, refunds with approval"]
+  manager["Manager / owner<br/>[Person]<br/>catalogue, prices, users, stock, register, Z reports, backups;<br/>approves overrides; often also the cashier"]
+  accountant["Accountant<br/>[Person, outside the shop]"]
+
+  till["Millime till<br/>[Software system, Windows PC]<br/>checkout, refunds, register and Z, stock, back office;<br/>local SQLite database"]
+
+  printer["Receipt printer<br/>[Device, ESC/POS]<br/>receipts, X and Z reports"]
+  drawer["Cash drawer<br/>[Device, opened by the printer]<br/>decided after interviews 02-03"]
+  scanner["Barcode scanner<br/>[Device, keyboard wedge or serial]"]
+  scale["Checkout scale<br/>[Device, serial]<br/>stable weight"]
+  labelscale["Label scale<br/>[Device]<br/>prints labels with weight or price"]
+  backup["Backup location<br/>[USB stick, second drive or network folder]"]
+
+  server["Millime server + central back office<br/>[later: multi-store, sync]"]
+
+  cashier -- "sells, refunds" --> till
+  manager -- "manages, approves, closes the day" --> till
+  till -- "prints" --> printer
+  printer -. "kick" .-> drawer
+  scanner -- "barcodes, scale labels" --> till
+  scale -- "weight" --> till
+  labelscale -- "printed labels, scanned at the till" --> scanner
+  till -. "PLU push, after the first pilot" .-> labelscale
+  till -- "copies of the daily backup" --> backup
+  till -- "printed Z reports (export format: open point)" --> accountant
+  till -. "tickets up, catalogue down (later)" .-> server
+
+  classDef later stroke-dasharray: 5 5
+  class server,drawer later
+```
+
+## Containers (C4 level 2)
+What runs on the till PC. The app folder is replaced by every update and removed on uninstall; the data folder never is ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §5).
+
+```mermaid
+flowchart TB
+  subgraph pc["Till PC (Windows, one Windows user)"]
+    subgraph app["App folder: Velopack install, per user (replaced on update, deleted on uninstall)"]
+      host["Pos.Till<br/>[WPF host, net10.0-windows]<br/>startup checks, composition root, single instance,<br/>reads till.json, runs migrations and backups, logging"]
+      ui["Pos.Ui<br/>[Razor class library in BlazorWebView]<br/>checkout and back-office screens, FR + EN resources,<br/>keyboard-wedge capture"]
+      domain["Pos.Domain<br/>[net10.0, references nothing]<br/>Money, Weight, VAT, discounts, cart,<br/>TicketFinalisation, PermissionService, ports"]
+      data["Pos.Data<br/>[EF Core + SQLite]<br/>DbContext, migrations, append-only triggers,<br/>implements the storage ports"]
+      hw["Pos.Hardware<br/>[drivers + simulators]<br/>ESC/POS printer, serial scale, serial scanner"]
+    end
+    subgraph datafolder["Data folder: %LocalAppData%\PosData\ (outside the app folder)"]
+      cfg["till.json<br/>[bootstrap: TillId, store and till codes, data path]"]
+      db[("data\pos.db<br/>[SQLite, WAL, synchronous=FULL]")]
+      bk["backups\<br/>[pre-migration: last 5; daily: 30 days]"]
+      logs["logs\<br/>[rolling log files]"]
+    end
+  end
+  second["Second backup location<br/>[USB, drive, network folder]"]
+  devices["Printer, scanner, checkout scale"]
+
+  subgraph later["Later: multi-store phase"]
+    sync["Pos.SyncApi<br/>[ASP.NET Core]"]
+    bo["Pos.BackOffice<br/>[Blazor web app, reuses Pos.Ui]"]
+    cdb[("Central DB")]
+  end
+
+  host -- "hosts" --> ui
+  host -- "composes" --> data
+  host -- "composes" --> hw
+  ui -- "calls use cases" --> domain
+  data -- "implements ports of" --> domain
+  hw -- "implements ports of" --> domain
+  host -- "reads at startup" --> cfg
+  data -- "reads and writes" --> db
+  host -- "online backup API" --> bk
+  bk -- "copy" --> second
+  host -- "writes" --> logs
+  hw -- "USB, serial, TCP 9100" --> devices
+  host -. "sync (later)" .-> sync
+  sync -.- cdb
+  bo -.- sync
+
+  classDef dashed stroke-dasharray: 5 5
+  class sync,bo,cdb dashed
+```
+
+## Responsibilities that matter for correctness
+- **One writer of ticket rows.** `TicketFinalisation` (Pos.Domain) is the only code that writes tickets, lines, VAT lines, payments and sale/refund stock movements, in one transaction ([[Sale finalisation]], [[Refund]]). It is also the single seam where a fiscal module (NACEF, phase 2) would plug in (Team review #13, reviewer's version). *To be added to ADR-007 by a dated note; see the D1 report.*
+- **One place for permissions.** `PermissionService` (Pos.Domain) checks every protected action; use cases refuse a protected action without its approval ([[ADR-012 Users roles and permissions]]).
+- **The database guards itself.** Triggers reject `UPDATE` and `DELETE` on every append-only table ([[ADR-009 Local database and backup]] §3; table list in [[Data Model]]).
+- **Devices never block a paid sale.** Commit first, then print; a print failure offers a reprint ([[ADR-008 Hardware abstraction]] §3).
+
+## Startup sequence
+1. **Single instance:** a second copy of the app on the same PC exits (two writers would race for ticket numbers).
+2. **Read `till.json`** from `%LocalAppData%\PosData\`. Missing → first-run setup (store, till codes, first manager). *(Bootstrap file proposed in Team review #8, Sprint 1 scope.)*
+3. **Data path guard:** refuse to start if the data path is inside the app folder (ADR-011 §5).
+4. **Open the database**, `PRAGMA quick_check`. Failure → no selling; offer a restore (ADR-009 §2). How the restore authenticates is an open question settled with the restore flow in Sprint 8 ([[ADR-012 Users roles and permissions]] §8).
+5. **Pending migrations:** backup first, then migrate; a failed migration restores the copy (ADR-009 §4).
+6. **Startup backup** if the last backup is older than 24 h, then copy it to the second location (ADR-011 §5).
+7. **Login** (user + PIN), then the checkout. Selling needs an open session for this till and business day (ADR-011 §1).
 
 ## Key quality attributes
-- Speed at checkout (< 1 s per action)
-- Reliability / offline
-- Data integrity (fiscal)
-- Easy install & updates
+| Attribute | MVP target | How |
+|---|---|---|
+| Correct fiscal data | No paid ticket lost, changed or numbered twice | One transaction per ticket, `synchronous=FULL`, triggers, gap-free series assigned inside the transaction |
+| Speed at checkout | < 1 s per action on a modest PC | In-memory cart; one write per ticket; device calls async with timeouts |
+| Survives power cuts | A committed sale survives; an unpaid cart is lost (named compromise, ADR-011) | WAL + FULL sync; startup check; daily backups |
+| Install and update | Updates and uninstall never touch data | Data folder outside the app folder; backup before migration |
+| Testable without devices | CI needs no hardware | Ports in Pos.Domain, simulators in Pos.Hardware |
 
-## Diagram
-```mermaid
-flowchart LR
-  Till[POS client] -- sync when online --> API[Server / API]
-  BO[Back office] --> API
-  Till --- HW[Printer / scanner / scale]
-  Till --- LDB[(Local DB)]
-  API --- CDB[(Central DB)]
-```
+## Not in the MVP (shown dashed or absent)
+- Server, sync, central back office, central DB: multi-store phase ([[ADR-005 Data ownership and sync]] open points).
+- Label-scale PLU push: after the first pilot (ADR-008 dated note).
+- Cash drawer: decided after interviews 02–03 (MVP Scope).
+- Training mode: backlog (Team review decision 11).
+- Licensing: not designed yet ([[Business Model - Licensing]]); due before the pilot (Team review #22).
+- Accountant export (file format): not in the MVP list; the accountant gets printed Z reports until he says what format he needs.

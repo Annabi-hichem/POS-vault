@@ -6,6 +6,19 @@ updated: 2026-12-03
 
 > **Draft written from the decisions and interview 01. Waiting for the product owner's validation.** Evidence is thin: one interview.
 
+## Name: Millime
+*Chosen by the product owner, 2026-12-03.*
+- **Why:**
+  - the millime is the Tunisian sub-unit of the dinar, and the fiscal core counts in millimes: "precise to the last millime" (BR-003);
+  - the word works in French, English and Arabic (مليم);
+  - it isn't tied to one business type, so it still fits after groceries (ADR-006).
+- **Code names stay technical** (`Pos.Domain`, `Pos.Till`…). The name appears only where users see it:
+  - the window title (FR/EN resource files);
+  - the installer;
+  - the ticket footer.
+- **Before any public use**, the checks in [[Open Questions]] must pass. It's a common word, so a logo will make the trademark stronger.
+- **Backup name:** Khazna.
+
 ## One-liner
 > _A till for **Tunisian groceries and supérettes** that **reliably handles barcodes, the scale and stock, even through power and Internet cuts**, unlike **the dated, hard-to-configure POS software they already paid for**._
 

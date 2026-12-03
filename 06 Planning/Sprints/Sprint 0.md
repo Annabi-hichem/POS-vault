@@ -1,7 +1,7 @@
 ---
 type: sprint
-status: planned
-start: 
+status: in-progress
+start: 2026-12-03
 end: 
 ---
 # Sprint 0: walking skeleton
@@ -26,12 +26,20 @@ Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These ar
 | 4 | **CI** (`.github/workflows/ci.yml`, `windows-latest`): restore, build, `dotnet format --verify-no-changes`, tests with coverage; cancel superseded runs (#61); `fetch-depth: 0` for MinVer (#69); PR-title check for Conventional Commits (#63); `dependabot.yml` weekly, grouped | `ci/pipeline` | devops | 2.5 |  |
 | 5 | **Failing tests first**, named after their rules: `Money` in millimes (BR-003), `Weight` in grams (BR-006), integer `DivRound` half away from zero, with negatives and no overflow (BR-008, #17), VAT extracted per rate (BR-007, ADR-010 examples, assumptions A1/A3 named in the tests) | `feat/fiscal-value-types` | test-engineer | 2.5 |  |
 | 6 | **Domain code** until the tests are green: `Money`, `Weight`, `VatRate` (basis points), `DivRound`, VAT extraction. No `decimal` or `double` in fiscal code. | same PR as 5 | lead | 2.5 |  |
-| 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title from FR + EN resource files; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
+| 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title **"Millime"** from FR + EN resource files (product name only where users see it; code names stay `Pos.*`); repo `README.md` with the product name and build steps; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
 | 8 | **Repo settings (you, on GitHub):** squash message = PR title + description (#63); Dependabot alerts on | — | product owner | 0.25 |  |
 | 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
 |  | **Total** |  |  | **14.25** |  |
 
 Each PR stays under 400 changed lines. The order follows the dependencies: CI needs a solution to build, and the tests need the test project.
+
+*Change at start (2026-12-03):*
+- Tasks 2–4 go in **one PR**, `chore/build-and-ci`: CI needs the solution, and that PR then proves CI itself, so no stacked PRs.
+- `Pos.Ui` is created in task 7, the first task that uses it (ADR-007: projects only when needed).
+- No `gh` CLI on this PC: the lead pushes, and the product owner opens each PR from the link GitHub prints.
+
+## Log
+- 2026-12-03: task 1 pushed as `chore/agent-team` (commit 420429b). Tasks 2–4 started by devops.
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
