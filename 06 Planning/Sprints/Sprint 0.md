@@ -1,0 +1,69 @@
+---
+type: sprint
+status: planned
+start: 
+end: 
+---
+# Sprint 0: walking skeleton
+
+## 1. Goal and scope
+- **Goal (one sentence):** an empty till window starts from a repo whose CI goes green on Windows, with the fiscal value types tested first.
+- **Scope:** ADR-007 (only the projects Sprint 0 needs); tests for BR-003, BR-006, BR-007 and BR-008; Team review items #17, #61, #63, #64, #66–#69.
+- **Not in Sprint 0:**
+  - `Pos.Data` (Sprint 1) and `Pos.Hardware` (Sprint 2): ADR-007 creates projects only when the MVP needs them;
+  - release-please, the installer and signing (before the first release or install elsewhere);
+  - BR-009 discounts (Sprint 1).
+- **Definition of Done** (CLAUDE.md): merged through a green PR · tests cover the new behaviour · FR + EN texts in resource files · docs updated (ADR, `docs/`, vault) · change-log entry from the commit message.
+
+## 2. Tasks
+Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These are first estimates, so expect them to be off; Sprint 0's actual hours calibrate Sprint 1.
+
+| # | Task | PR (branch) | Owner | Est. (h) | Actual (h) |
+|---|---|---|---|---|---|
+| 1 | Commit `CLAUDE.md`, `.claude/agents/`; `.gitignore` gaps: `*.db*`, `.claude/settings.local.json`, `.claude/worktrees/`, anchor `Backup*/` (#68). First real test of the hook and the PR flow. | `chore/agent-team` | lead | 0.5 |  |
+| 2 | **Build config:** `global.json` (SDK 10.0.1xx, `latestPatch`); `Directory.Build.props` (nullable, warnings as errors, analyzers `latest-recommended`, `net10.0`, MinVer with tag prefix `v`, NuGet Audit as an error, #64); `Directory.Packages.props`; `.editorconfig` (`end_of_line = crlf`); `.gitattributes` `eol=crlf` + `*.sh eol=lf`, then renormalize once (#66); hook marked executable in git and `build/setup.ps1` that sets `core.hooksPath` and checks the SDK (#67, #69) | `chore/build-config` | devops | 2 |  |
+| 3 | **Solution:** `POS.slnx`; `src/Pos.Domain`, `src/Pos.Ui`, `src/Pos.Till` (`net10.0-windows`), `tests/Pos.Domain.Tests` (xUnit); project references follow ADR-007's dependency rule | same PR as 2 | lead | 1 |  |
+| 4 | **CI** (`.github/workflows/ci.yml`, `windows-latest`): restore, build, `dotnet format --verify-no-changes`, tests with coverage; cancel superseded runs (#61); `fetch-depth: 0` for MinVer (#69); PR-title check for Conventional Commits (#63); `dependabot.yml` weekly, grouped | `ci/pipeline` | devops | 2.5 |  |
+| 5 | **Failing tests first**, named after their rules: `Money` in millimes (BR-003), `Weight` in grams (BR-006), integer `DivRound` half away from zero, with negatives and no overflow (BR-008, #17), VAT extracted per rate (BR-007, ADR-010 examples, assumptions A1/A3 named in the tests) | `feat/fiscal-value-types` | test-engineer | 2.5 |  |
+| 6 | **Domain code** until the tests are green: `Money`, `Weight`, `VatRate` (basis points), `DivRound`, VAT extraction. No `decimal` or `double` in fiscal code. | same PR as 5 | lead | 2.5 |  |
+| 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title from FR + EN resource files; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
+| 8 | **Repo settings (you, on GitHub):** squash message = PR title + description (#63); Dependabot alerts on | — | product owner | 0.25 |  |
+| 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
+|  | **Total** |  |  | **14.25** |  |
+
+Each PR stays under 400 changed lines. The order follows the dependencies: CI needs a solution to build, and the tests need the test project.
+
+## 3. Gate 1: before code
+| # | Question | Options | Recommendation | Answer (product owner, date) |
+|---|---|---|---|---|
+| 1 | Estimates in hours instead of days ([[Sprint Plan]], proposed) | hours / days | **Hours**: one of your days can be 2 h or 4 h | Hours (2026-12-03) |
+| 2 | Where ADRs live once code exists (CLAUDE.md says `docs/`, but all 11 are in the vault) | copy them to `docs/adr/` / keep them in the vault / new technical ADRs in `docs/adr/` | **Keep them in the vault; `docs/` gets only a README and build instructions.** Two copies would drift apart. Reword CLAUDE.md accordingly; revisit if a second contributor joins. | Keep in the vault; CLAUDE.md reworded (2026-12-03) |
+
+## 4. Gate 2: before merge
+- [ ] CI green
+- [ ] `/code-review` done, then the product owner's review
+- [ ] Checks run by hand:
+
+| # | Action | Expected result | OK? |
+|---|---|---|---|
+| 1 | `git push origin main` on purpose | the pre-push hook refuses it |  |
+| 2 | PR with a badly formatted file | CI red at the format step |  |
+| 3 | PR titled "update stuff" | the PR-title check fails |  |
+| 4 | Run the till | the window opens with the FR title; closing it leaves no process running |  |
+| 5 | Switch the UI language to EN | the title changes to English |  |
+| 6 | Local tag `v0.0.1` (never pushed), build, then delete the tag | the build reports version 0.0.1 (MinVer) |  |
+
+## 5. Bilan
+- **Done:**
+- **Carried over:**
+- **Estimate vs actual (h):**
+
+## 6. Team retro
+| Agent | Got wrong | Did well | Instruction to adjust |
+|---|---|---|---|
+|  |  |  |  |
+
+## 7. Retro
+- 👍 
+- 👎 
+- 🔧 

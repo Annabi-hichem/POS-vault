@@ -7,7 +7,7 @@ updated: 2026-12-03
 > **Method accepted by the product owner on 2026-12-03** ([[Team review 2026-12-03]], decision 1).
 > Sprint = **2 weeks**. Plan at most **70 % of the available hours**.
 > Capacity: **2–4 hours a day, not fixed** (home project, product owner, 2026-12-03). **Planning basis: the low end**, 2 h × 5 days = 10 h/week, so **20 h per sprint, of which at most 14 h are planned** (70 %). Hours beyond that pull work forward; they're never planned in advance.
-> Estimates and actuals in **hours**, not days, because a day can mean 2 h or 4 h *(proposed 2026-12-03)*.
+> Estimates and actuals in **hours**, not days, because a day can mean 2 h or 4 h *(accepted 2026-12-03)*.
 > Target demo date: set at the **end of Sprint 1**, from the measured pace (decision 2).
 > Update this note at every sprint event (start, gate 1, gate 2, end), not only the journal.
 
@@ -17,12 +17,14 @@ updated: 2026-12-03
 - Order = **risk first**: fiscal core, then devices (printer, scanner, scales), then the screens that use them.
 - A **v0.1 module spec** (template **Module Spec**, numbered requirements) is written only for sprints that have screens or devices (Sprint 2 onward), before that sprint starts. No separate traceability note: requirement and BR IDs go in the sprint note and the test names.
 - **Fiscal, scope or business ADRs** are accepted only after an overnight wait and a second opinion (reviewer), never the day they're written (decision 3).
+- **Every sprint that adds a flow** (sale, refund, Z close, restore…) adds or updates its **sequence diagram** (Mermaid) in `04 Architecture/Flows/` before the code, the same way a screen needs a validated mockup *(accepted 2026-12-03)*.
 
 ## Sprints
 | # | Goal (one sentence) | Scope (IDs) | Estimate (h) | Actual (h) | ± h | Status | Bilan |
 |---|---|---|---|---|---|---|---|
-| 0 | **Walking skeleton:** repo structure, CI green on a Windows runner, fiscal value types tested, an empty till window that starts | ADR-007; BR-003, BR-006, BR-007, BR-008 tests; Team review #17 (integer `DivRound`), #63 (PR-title check), #64 (NuGet Audit), #66–#69 (line endings, hook setup, `.gitignore`, build pins) | ? |  |  | planned |  |
-| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009, **ADR-011 (must be accepted first)**; Team review #7 (triggers survive all migrations), #8 (`till.json`, logging) | ? |  |  | draft |  |
+| 0 | **Walking skeleton:** repo structure, CI green on a Windows runner, fiscal value types tested, an empty till window that starts | ADR-007; BR-003, BR-006, BR-007, BR-008 tests; Team review #17 (integer `DivRound`), #63 (PR-title check), #64 (NuGet Audit), #66–#69 (line endings, hook setup, `.gitignore`, build pins); tasks in [[Sprint 0]] | 14.25 |  |  | planned |  |
+| D1 | **Design before Sprint 1:** Users & Roles note with a permission matrix (role × action) + ADR-012 "Users, roles and permissions" (proposed) · Architecture Overview v1 (context and container diagrams; server and sync shown as later) · sequence diagrams for **sale finalisation** and **refund** · Data Model updated to ADR-009/010/011 | Team review #16, #51; R1 (recovery code) in ADR-012 | 6.5 |  |  | planned |  |
+| 1 | Sell a ticket in the domain: lines, weighed lines, discounts, VAT per rate, refund; saved append-only in SQLite with backups | BR-001, BR-004, BR-005, BR-009; ADR-009, **ADR-011 and ADR-012 accepted and D1 done first**; Team review #7 (triggers survive all migrations), #8 (`till.json`, logging) | ? |  |  | draft |  |
 | 2 | Print a receipt on a real ESC/POS printer and on the simulator; reprint on failure | ADR-008 (printer) | ? |  |  | draft |  |
 | 3 | Scan products: keyboard wedge and serial; product and barcode management screen | ADR-008 (scanner); mockups: Product management | ? |  |  | draft |  |
 | 4 | Weigh: checkout scale (stable weight) and scale-label barcode parsing | ADR-008 (scales), BR-006 | ? |  |  | draft |  |
@@ -41,3 +43,4 @@ After sprint 8: **MVP acceptance scenario** ([[MVP Scope]]) on real hardware, th
 - 2026-12-03: plan drafted after the vault review. Waiting for capacity, demo date and method validation.
 - 2026-12-03: Team review decisions 1–15 accepted. Method accepted; Sprint 0 and 1 scope extended; PLU push moved after the pilot.
 - 2026-12-03: capacity given: 2–4 h a day, not fixed. Planned at the low end (14 h of work per sprint).
+- 2026-12-03: pre-Sprint 0 check (review session). Added design block D1 (6.5 h) between Sprint 0 and Sprint 1; adopted the flow-diagram rule; estimates in hours accepted. Session/Z diagram goes with Sprint 6, restore with Sprint 8 (its design isn't decided yet).
