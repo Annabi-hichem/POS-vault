@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
 ---
 # ADR-009 Local database and backup
@@ -51,4 +51,4 @@ Interview 01 reports **frequent power cuts**, so the PC can switch off in the mi
 - ⚠️ **No encryption at rest** in v1 (SQLCipher adds build and key-management complexity). The data is mostly sales; customer data is minimal until the *carnet* or loyalty module. Revisit before storing customer data.
 
 ## Status
-proposed, waiting for the product owner's validation
+accepted (decided by the product owner, 2026-12-03)

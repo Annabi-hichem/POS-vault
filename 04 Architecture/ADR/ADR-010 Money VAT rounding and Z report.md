@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
 ---
 # ADR-010 Money, VAT, rounding and Z report
@@ -92,4 +92,4 @@ Each BR gets at least one named test in `Pos.Domain.Tests`, written before the c
 - ⚠️ The accountant questions grow by four (A1, A2/A3, A4, A6): see [[Questions for the accountant]], questions 14–17.
 
 ## Status
-proposed, waiting for the product owner's validation
+accepted (decided by the product owner, 2026-12-03). The assumptions marked A1-A6 stay open until the accountant answers questions 14-17.
