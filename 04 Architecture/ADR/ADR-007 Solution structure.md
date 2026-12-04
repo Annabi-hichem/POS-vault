@@ -58,6 +58,16 @@ flowchart TD
 - ⚠️ Use cases live in `Pos.Domain` rather than in a separate Application project. If the domain grows large or the sync server needs different use cases, split it then; that's the real fix, not "maybe later".
 - ⚠️ Simulators ship inside `Pos.Hardware`. That's deliberate: they also power a **demo / training mode** on the till.
 - *Note 2026-12-03 (D1 review):* `TicketFinalisation` is the only writer of ticket rows; Z close is the second fiscal seam. Replaces the no-op `IFiscalRecorder` idea (Team review #13).
+- *Note 2026-12-04 (folders inside the projects, decided by the product owner):* the projects are the split by kind; inside each project, folders go by feature.
+  - **Flat inside a feature.** Past about 10 files, split by sub-topic (`Sales/Refunds/`), never by kind (`Entities/`, `Services/`).
+  - `Pos.Data` uses the Domain's feature names. `Pos.Ui` folders follow the screen inventory (`Checkout/`, `Products/`, `Register/`…), plus `Shared/` and `Resources/` (`Strings.fr.resx`, `Strings.en.resx`: translations in one place).
+  - **Namespace = folder**; one public type per file.
+  - **Interfaces live in the Domain feature that needs them**; Data and Hardware implement them. Simulators sit next to the real drivers.
+  - **`Pos.Till/Startup.cs` is the only place that wires** Data + Hardware + Ui.
+  - Tests mirror src (`<Type>Tests.cs`, rule ID in each test name).
+  - `tests/Pos.Domain.Tests/Architecture/` checks the rules: no floating-point type in the Domain public API (BR-003), and Domain references nothing but the base library. *This adds a test to the dependency rule above*, because a project reference alone doesn't stop someone adding one.
+  - **No empty folders in advance**; `Users/` only after [[ADR-012 Users roles and permissions]] is accepted.
+  - The tree and the rules are also in the repo's `docs/README.md`.
 
 ## Status
 accepted (decided by the product owner, 2026-12-03)

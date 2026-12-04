@@ -50,6 +50,17 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 - **For task 5:**
   - remove `--ignore-exit-code 8` from the test project, so losing all tests fails CI again;
   - run `dotnet format` before committing, because files written with LF fail the format check locally.
+- 2026-12-03: task 5 done by test-engineer: 304 failing tests (BR-003, 006, 007, 008), checked against a throwaway stub so the red is real. `--ignore-exit-code 8` removed.
+- 2026-12-04: **folder structure decided** by the product owner: feature folders inside each project, flat inside a feature (dated note in [[ADR-007 Solution structure]], repo `docs/README.md`). Also decided:
+  - `VatRate` must not be changeable through a `with` expression;
+  - .NET plugins `dotnet` and `dotnet-test` are installed by the product owner; we stay on xUnit (refuse any framework or test-platform switch a plugin suggests); `dotnet-data` and `dotnet-blazor` rank below the ADRs;
+  - mockups: no Figma; static HTML at 1366×768 and 1024×768 with impeccable; Playwright MCP from Sprint 2, for mockups only.
+- 2026-12-04: task 6 written locally on `feat/fiscal-value-types`:
+  - six types in `src/Pos.Domain/Fiscal/`, one per file;
+  - `VatRate.BasisPoints` is get-only, so `with` doesn't compile, plus a test for it;
+  - `Architecture/` tests: no floating-point type in the Domain API, Domain references only the base library. The old Fiscal-only API test moved there and covers the whole Domain. `netstandard` is allowed: coverlet adds it when it instruments the assembly.
+  - Local CI sequence green: build, format, **308/308 tests**, 100 % line and branch coverage; the report has the real source paths.
+  - Waiting for the product owner's go to commit and push.
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
