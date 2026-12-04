@@ -74,10 +74,13 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 | 1 | Estimates in hours instead of days ([[Sprint Plan]], proposed) | hours / days | **Hours**: one of your days can be 2 h or 4 h | Hours (2026-12-03) |
 | 2 | Where ADRs live once code exists (CLAUDE.md says `docs/`, but all 11 are in the vault) | copy them to `docs/adr/` / keep them in the vault / new technical ADRs in `docs/adr/` | **Keep them in the vault; `docs/` gets only a README and build instructions.** Two copies would drift apart. Reword CLAUDE.md accordingly; revisit if a second contributor joins. | Keep in the vault; CLAUDE.md reworded (2026-12-03) |
 
-## 4. Gate 2: before merge
-- [ ] CI green
-- [ ] `/code-review` done, then the product owner's review
-- [ ] Checks run by hand:
+## 4. Gate 2
+*Reworded 2026-12-04 to match what we do: the first two items apply to **every PR before its merge**; the table is run **once, at sprint end**. Checks 1 and 3 can run on the next PR; 4 and 5 need task 7.*
+- **Every PR, before merge:**
+  - CI green;
+  - `/code-review` done, then the product owner's review;
+  - before merging, the PR's last commit is the one the lead announced.
+- **Once, at sprint end:** the checks below, run by hand.
 
 | # | Action | Expected result | OK? |
 |---|---|---|---|
