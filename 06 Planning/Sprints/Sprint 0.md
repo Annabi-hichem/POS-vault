@@ -61,6 +61,12 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
   - `Architecture/` tests: no floating-point type in the Domain API, Domain references only the base library. The old Fiscal-only API test moved there and covers the whole Domain. `netstandard` is allowed: coverlet adds it when it instruments the assembly.
   - Local CI sequence green: build, format, **308/308 tests**, 100 % line and branch coverage; the report has the real source paths.
   - Waiting for the product owner's go to commit and push.
+- 2026-12-04: tasks 5–6 merged.
+  - **PR #4** (`3b8dfea`) was merged before the two `/code-review` fixes reached it. Those fixes went in with **PR #5** (`a4c3fd0`), from the same branch, together with two more fixes from a review of the fix commits.
+  - Review findings fixed: `Money` implements `IComparable<Money>` (`Max`/`Order` crashed); the dependency test checks the framework folder, not a `System.*` name; ADR status kept out of code comments.
+  - Not changed: `Weight` comparison (no need yet); `IConvertible` leak (made-up case).
+  - Both PRs went in as **merge commits** again: task 8 (squash only, auto-delete branches) is due **before the next PR**.
+  - 309 tests.
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
