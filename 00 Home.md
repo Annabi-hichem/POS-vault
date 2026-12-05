@@ -10,7 +10,7 @@
 - **Accepted architecture:** Windows till with WPF + BlazorWebView (ADR-003) · data ownership & sync (ADR-005)
 - **Proposed:** one-time license + maintenance
 - **Capacity:** solo, 2–4 h a day, not fixed ([[Sprint Plan]]).
-- **Next step:** Sprint 0 (walking skeleton). Accept [[ADR-011 Ticket lifecycle numbering refunds and data folder]] after the overnight re-read (before Sprint 1). Call the accountant (Q1, Q14, Q15, Q18, Q19). Decisions of the [[Team review 2026-12-03]] accepted.
+- **Next step:** Sprint 0 (walking skeleton) in progress. What's done and what waits on you: **[[Progress]]**.
 
 ## Map
 ### 1. Vision — *why*
@@ -30,7 +30,7 @@
 - [[UI-UX Principles]]
 
 ### 6. Planning
-- [[Roadmap]] · [[Sprint Plan]] · [[Open Questions]] · [[Questions for the accountant]]
+- **[[Progress]]** (where we are, and what waits on you) · [[Roadmap]] · [[Sprint Plan]] · [[Open Questions]] · [[Questions for the accountant]]
 
 ## Agent team
 Claude subagents in the code repo (`D:\Dev\POS\.claude\agents\`). The main Claude session is the lead; the product owner decides everything. Details in `CLAUDE.md`.

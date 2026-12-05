@@ -45,3 +45,11 @@ lang: fr
 
 ## Contacts suggérés
 - Aucun
+
+## Ajout 2026-12-05 (échange du product owner avec le propriétaire)
+Rapporté tel quel, sans interprétation :
+- Le propriétaire « n'utilise pas la TVA ».
+- Son logiciel actuel lui a coûté **600 DT**. Le vendeur propose une **application mobile** pour suivre le magasin, avec un **abonnement de 20 DT/mois**.
+- Il a acheté du **matériel chinois** pour le **lecteur de codes-barres** et le **tiroir-caisse**.
+
+**Contradiction à lever au prochain passage :** le 2026-12-03, le prix noté était **2 000 DT** l'application (ligne « Outil actuel »), contre **600 DT** aujourd'hui. Les deux chiffres sont gardés tels quels ; ne pas en choisir un avant de l'avoir vérifié (même logiciel ? prix avec ou sans matériel ?).
