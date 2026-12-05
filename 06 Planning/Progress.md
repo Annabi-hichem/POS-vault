@@ -11,12 +11,13 @@ Only you can do these. Oldest first.
 - [ ] **Re-read and accept ADR-011, then ADR-012, then ADR-013** (the overnight wait has passed for 011 and 012; 013 was written 2026-12-05). Sprint 1 is blocked until all three are accepted.
 - [ ] **GitHub settings (Sprint 0 task 8):** squash merging only, PR title + description as the default message, automatically delete head branches. Before the next PR.
 - [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
-- [ ] **Call the accountant:** Q1, Q14, Q15, Q18, Q19.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
 - [ ] **Cash drawer back in the MVP:** proposed 2026-12-05 in [[MVP Scope]]. Accept after a night and the review.
 - [x] ~~Checkout decisions 1 and 4, Receipt spec first~~ decided 2026-12-05: one-tap weighing; no confirm for one-tap tenders (a typed amount keeps it); the Receipt spec comes before the Receipt mockup is validated.
 - [ ] **Pick a visual direction** (A refined calm, B brand colour, C expressive, which breaks the calm-colour rule) once the direction round is ready. All screens are then drawn in it. If you pick C, the CLAUDE.md design rule changes first.
 - [ ] **Receipt spec decisions** (Receipts & Printing v0.1, §4): DUPLICATA on every reprint; ticket barcode in the MVP; refund total label; « Servi par : » label; line discount layout; English receipt number format. Then validate the Receipt mockup (V1.2 follows the spec).
+- [ ] **Before Sprint 1, data model:** store the VAT code (not only `RateBp`) on `TicketVatLine` and `ZReportVatLine`? Today two 0 % codes (exempt and a true 0 %) would merge into one line, and Data Model l.253 already promises exempt "its own Z line". Recommended: yes (one column now vs a migration of append-only fiscal history later); architect then updates the Data Model. Accountant Q5c tells whether a true 0 % exists.
+- [ ] **Call the accountant in the note's « Ordre de l'appel »** (Q14, Q15, Q18 first; then Q5a–c, Q19, Q21, Q22; Q1/Q4 before the pilot). New 2026-12-05: Q5a–c, Q20–Q23.
 - [ ] **Sale finalisation decisions** (flow note, 2026-12-05): the weight added is the one shown, re-read as stable at the tap; payment-method mis-tap = refund + new sale for the MVP, correction record on the backlog.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
 
@@ -36,7 +37,7 @@ Only you can do these. Oldest first.
 | Design | ux-designer | `05 Design/` | **direction round**: 3 visual directions on Checkout (2 states) and Payment (first draft), `05 Design/Directions/` | done 2026-12-05; designer recommends B | your pick (+ font, after-sale placement, fixed banknote keys, inert pay slot); reviewer on the full set in the chosen direction | your pick, then every screen of the inventory in that direction |
 | Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: interview guide receipt questions, backlog "Arabic receipt as raster image", Payments spec |
 | Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4, then review fixes (double tap, printing, mis-taps, card rule) | done 2026-12-05 | your 3 flow decisions (weight at the tap, wrong method, card) |
-| Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5 duplicates, receipt to every customer, « Exonéré », ADR-013 follow-up 11, wrong-method correction | running 2026-12-05 | — |
+| Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5a–c, Q19 extended, Q20–Q23, call order; Legal & Fiscal Compliance sources | done 2026-12-05 | after the call: record answers (expert opinion unless he cites a text) |
 | Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open; `/code-review` fixes ready locally | waiting | your go to commit and push the fixes before the merge |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |

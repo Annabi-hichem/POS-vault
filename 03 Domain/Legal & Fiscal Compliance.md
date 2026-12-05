@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-03
+updated: 2026-12-05
 ---
 # Legal & Fiscal Compliance
 
@@ -59,13 +59,28 @@ updated: 2026-12-03
 |---|---|---|
 | Rates **19 %** (standard), **13 %**, **7 %**. LF 2026 changes the product lists but not the rates. | Vendor sites; LF 2026 applies 7 % to specific items | ⚠️ (rates not read in the VAT Code) |
 | Rates must be **configurable and dated**, never hard-coded. Product lists change every year. | Design rule | — |
+| *Added 2026-12-05.* The Ministry's overview page still lists **18 %, 12 %, 6 %** (the rates before 2018). **It is stale on rates**, so it neither confirms nor refutes 19/13/7 (Q11). | finances.gov.tn, "Aperçu général sur la fiscalité" (no date; footer © 2019; read 2026-12-05) | 🟡, stale |
+| *Added 2026-12-05.* The same page names **exempt** goods, including « certains produits alimentaires de base (couscous, pâtes alimentaires de qualité ordinaire, farine, semoules, …) ». So "exempt" is a legal category that a grocery sells. **What a receipt must print for it** (« Exonéré » or « 0 % ») is not found (Q5c). | Same page | 🟡 for the category; wording ⚠️ |
+
+## Tax regime (forfait or réel)
+| Finding | Source | Status |
+|---|---|---|
+| The *régime forfaitaire* applies to individual businesses with BIC income that are « non soumises à la taxe sur la valeur ajoutée selon le régime réel », with turnover ≤ **100 000 DT**. The forfait tax is final for income tax on BIC and replaces « la taxe sur la valeur ajoutée en régime réel ». So a shop under the forfait charges no VAT under the real regime. | finances.gov.tn, "Aperçu général sur la fiscalité" (no date; read 2026-12-05) | 🟡 (page partly stale; check the threshold against LF 2026 art. 91, Q19) |
+| What a shop under the forfait must print on a ticket, and whether it must hand one over | Not found | ⚠️ (Q19, Q22) |
+| When a change of regime takes effect, and whether a refund follows the original ticket's regime | Not found | ⚠️ (Q20, Q21) |
 
 ## Receipts, invoices, numbering, retention
 | Finding | Source | Status |
 |---|---|---|
 | **Invoice mentions (VAT Code art. 18):** date, number, seller's *matricule fiscal*, customer identity and address, customer tax ID (retailers have an exception), description, price excluding VAT, VAT rate and amount | copeps.fr, Tuniscope (01/2026) | ⚠️ |
-| **Mandatory mentions on a till receipt** (not an invoice) | Not found | ⚠️ |
-| Invoice numbering must be continuous | Advisory sites | ⚠️ |
+| **Mandatory mentions on a till receipt** (not an invoice) | Not found (searched again 2026-12-05) | ⚠️ |
+| *Added 2026-12-05.* The invoice mentions quoted from art. 18 include « les taux et montants de la TVA et, le cas échéant, le montant de la taxe suspendue ». **No wording for exempt goods.** | Tuniscope (23/01/2026) | ⚠️ |
+| Invoice numbering must be continuous. *2026-12-05:* the Ministry lists among VAT obligations « l'utilisation des factures ou des notes d'honoraires numérotées dans une série ininterrompue ». It covers invoices, **not tickets**. | Advisory sites; finances.gov.tn, "Aperçu général sur la fiscalité" (no date; read 2026-12-05) | 🟡 |
+| *Added 2026-12-05.* A paper copy of an **e-invoice** must carry « Copie de la facture électronique enregistrée auprès de l'organisme agréé sous le numéro de référence unique… ». This is the only official copy-marking rule found. It covers e-invoices, **not till tickets**, so it doesn't settle « DUPLICATA » on a reprint. | idaraty.tn, "Utilisation de la facture électronique" (last update 2026-11-09; cites LF 2026 art. 53) | 🟡 |
+| A reprinted till ticket must be marked « DUPLICATA »; a customer may receive only a duplicate | Not found | ⚠️ (Q5a, Q5b) |
+| An obligation to hand a ticket to every customer (forfait or réel) | Not found | ⚠️ (Q22) |
+| Correcting a wrong payment method (refund + new sale, or a correction record) | No legal text expected; accounting practice | ⚠️ (Q23) |
+| The full text of the VAT Code (art. 18) | Consolidated PDFs exist on chaexpert.com (2016, 2018, 2022), an accounting firm's site, not an official publication. Our tools couldn't extract their text. | Not read: get a readable official copy, or ask the accountant |
 | How long to keep records (believed to be 10 years) | Not found | ⚠️ |
 
 ## Personal data
@@ -87,3 +102,6 @@ updated: 2026-12-03
 - Tunisie Numérique (14/10/2025): https://www.tunisienumerique.com/services-de-consommation-sur-place-la-mise-en-place-des-caisses-enregistreuses-sera-effective-a-partir-de-ces-delais/
 - Business News (29/06/2026): https://businessnews.com.tn/2026/06/29/caisses-enregistreuses-fiscales-ce-qui-change-des-le-1er-juillet-pour-les-entreprises-de-consommation-sur-place/1408162/
 - KPMG (15/01/2026): https://kpmg.com/us/en/taxnewsflash/news/2026/01/tunisia-expanded-e-invoicing-mandate-services-goods.html (its "goods and services" reading goes beyond what art. 53 says, so I don't rely on it)
+- Ministère des Finances, "Aperçu général sur la fiscalité" (no date, partly stale; read 2026-12-05): https://www.finances.gov.tn/fr/apercu-general-sur-la-fiscalite
+- Portail de l'administration tunisienne, "Utilisation de la facture électronique" (last update 2026-11-09; read 2026-12-05): https://www.idaraty.tn/fr/procedures/utilisation-de-la-facture-electronique
+- Tuniscope (23/01/2026), art. 18 invoice mentions: https://www.tuniscope.com/article/423074/business/economie/facturation-electronique-132422
