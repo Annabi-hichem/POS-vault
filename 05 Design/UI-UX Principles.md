@@ -16,9 +16,9 @@ status: idea
 
 | Screen | User / role | Sprint | Mockup version | Status |
 |---|---|---|---|---|
-| Checkout (scan, weigh, quick keys, discount) | Cashier | 5 | — | to do |
+| Checkout (scan, weigh, quick keys, discount) | Cashier | 5 | V1 (2026-12-05) | v1 to validate |
 | Payment (cash with change, card recorded) | Cashier | 5 | — | to do |
-| Receipt (printed layout) | Customer | 2 | — | to do |
+| Receipt (printed layout) | Customer | 2 | V1 (2026-12-05) | v1 to validate |
 | Product management (barcode, price, VAT, by weight, min. stock) | Manager | 3 | — | to do |
 | Register open / cash in-out / close + Z report | Cashier, manager | 6 | — | to do |
 | Goods receipt (purchase entry) | Manager | 7 | — | to do |

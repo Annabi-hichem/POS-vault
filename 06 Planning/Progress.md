@@ -30,11 +30,11 @@ Only you can do these. Oldest first.
 |---|---|---|---|---|---|
 | Product owner | you | decisions, merges | see "Waiting on the product owner" | — | accept ADR-011/012/013; validate mockups |
 | Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | coordinating this round | running | Pos.Ui / Pos.Till structure for task 7, for your OK |
-| Design | ux-designer | `05 Design/` | Receipt mockups (no-VAT and VAT, 32/35/42/48 columns), then Checkout | running | reviewer, then your validation |
+| Design | ux-designer | `05 Design/` | Receipt and Checkout mockups v1 | done 2026-12-05; in review | your validation |
 | Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | shop 01 updates: Competitors, Feature Backlog, interview guide; cash drawer as a proposed MVP change | done 2026-12-05; in review | the drawer waits for the next visit or interview 02 (Team review #38: 2 of 3 shops) |
 | Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | ADR-013: VAT-rate entry guardrails | done 2026-12-05 | reviewer (with the drawer proposal), then the overnight re-read |
 | Compliance | compliance-researcher | `03 Domain/`, accountant questions | idle | — | ADR-013 follow-ups (Q19–Q21 rewording, Q11 rates) after acceptance |
-| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | idle | blocked | task 7 after you validate the structure |
+| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7 till window | done locally | your go: branch, commit, push, PR |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
 
@@ -67,7 +67,7 @@ gantt
 | 1 | Agent team, `.gitignore` | done (PR #1) |
 | 2–4 | Build config, solution, CI | done (PR #2, #3); `Pos.Ui` and `Pos.Till` moved to task 7 |
 | 5–6 | Fiscal tests and value types | done (PR #4, #5), 309 tests |
-| 7 | Till window "Millime" | to do; structure discussed first |
+| 7 | Till window "Millime" | written and checked locally (2026-12-05); waiting for commit and PR |
 | 8 | GitHub settings | to do (product owner) |
 | 9 | Learning notes | to do |
 

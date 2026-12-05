@@ -67,6 +67,19 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
   - Not changed: `Weight` comparison (no need yet); `IConvertible` leak (made-up case).
   - Both PRs went in as **merge commits** again: task 8 (squash only, auto-delete branches) is due **before the next PR**.
   - 309 tests.
+- 2026-12-05: **task 7 written locally**, after the product owner validated its structure:
+  - `Pos.Ui` (Razor library: `Routes`, `Shared/MainLayout`, a temporary `Welcome/WelcomePage`, `Resources/Strings.resx` French as the default plus `Strings.en.resx`);
+  - `Pos.Till` (WPF host: `Program.cs` with try/catch, `MainWindow` with BlazorWebView, `Startup.cs`);
+  - `Pos.Ui.Tests` (FR/EN keys match, no empty text: ADR004 tests);
+  - a root `README.md`.
+  - **Found by running it:** `Pos.Till` must target `net10.0-windows10.0.17763.0`. With plain `net10.0-windows` the window crashed on first show (the .NET 10 BlazorWebView control needs the Windows SDK projection). Dated note in [[ADR-007 Solution structure]].
+  - **Fixed:** the close path (WPF refused `Close()` during the closing event).
+  - **Checked by script:** FR and EN titles and page, exit code 0, no WebView2 process left. Gate 2 checks 4 and 5 still to be run by hand.
+  - **Named compromises:**
+    - the language comes from a `--culture` argument until `till.json` (Sprint 1);
+    - no crash log until logging (Sprint 1, Team review #8);
+    - WebView2's data folder sits next to the exe; it moves under the data root with the installer.
+  - 312 tests; build, format and tests green.
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
