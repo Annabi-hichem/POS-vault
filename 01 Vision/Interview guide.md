@@ -30,7 +30,7 @@ lang: fr
 > Suite de [[2026-12-03 Entretien 01 - epicerie]] (section « Ajout 2026-12-05 »). Noter les réponses telles quelles dans une nouvelle section datée de la fiche, sans modifier ce qui y est déjà écrit.
 
 **Questions**
-1. **TVA :** vous avez dit ne pas utiliser la TVA. Est-ce parce que vous êtes au **régime forfaitaire**, ou parce que votre logiciel ne la gère pas / vous ne l'y saisissez pas ? Qui vous l'a dit (comptable, contrôleur) ? *(ne pas expliquer les régimes : noter sa réponse et, s'il le sait, le nom de son comptable)*
+1. **TVA :** « Vous avez dit ne pas utiliser la TVA : qu'entendez-vous par là ? Qui vous l'a dit ? » *(laisser répondre et noter mot pour mot ; ensuite seulement, relancer sur ses propres mots (« c'est-à-dire ? », « comment ça se passe avec votre comptable ? »), sans nommer aucun régime fiscal ; noter le nom de son comptable s'il le donne)*
 2. **Logiciel actuel :** quel est son **nom** (le montrer à l'écran, photo de l'écran « À propos » si possible) ? Qu'est-ce que vous aimez dedans ? Qu'est-ce qui vous déplaît ?
 3. **Application mobile à 20 DT/mois :** la payez-vous vraiment, depuis quand ? Montrez-moi ce qu'elle vous affiche. La dernière fois que vous l'avez ouverte, c'était pour quoi ?
 4. **600 DT ou 2 000 DT :** le 2026-12-03 j'ai noté 2 000 DT, puis 600 DT. S'agit-il du même logiciel ? Le prix comprenait-il le matériel (imprimante, lecteur, balance, tiroir), l'installation, la clé USB ? *(demander la facture si elle existe)*

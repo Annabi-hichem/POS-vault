@@ -21,15 +21,15 @@ How do we sell the software? Starting idea from the product owner: **one-time li
 ## Evidence from interviews
 | Interview | Paid today | Would pay | Model preferred |
 |---|---|---|---|
-| [[2026-12-03 Entretien 01 - epicerie]] | 2 000 DT one-time (USB dongle license) | 1 500–3 000 DT "all included" | One-time |
+| [[2026-12-03 Entretien 01 - epicerie]] | 2 000 DT one-time (USB dongle license) ⚠️ or 600 DT (2026-12-05), unresolved | 1 500–3 000 DT "all included" | One-time |
 
-So far this supports a **one-time price around 2 000 DT**. "All included" means the yearly contract (option B) must be explained as optional, or bundled into the first year. One interview only.
+So far this supports a **one-time price around 2 000 DT** (⚠️ or 600 DT, unresolved: see below). "All included" means the yearly contract (option B) must be explained as optional, or bundled into the first year. One interview only.
 
 *Addition 2026-12-05 (same shop, the product owner's talk with the owner, n = 1):*
 - the software cost **600 DT**, which contradicts the 2,000 DT noted on 2026-12-03 (to clear at the next visit: same software? hardware included?);
 - the seller offers a **mobile app to follow the shop for 20 DT/month**.
 
-**What it changes:** a small recurring fee for remote follow-up is already being sold to this kind of shop, which supports option B. Whether he actually pays it is unknown (interview guide). If 600 DT is the real price, the 2,000 DT anchor above is wrong; don't set a price until the contradiction is cleared.
+**What it changes:** one seller offers one shop a 20 DT/month monitoring app; whether he took it is unknown (interview guide). A monitoring app is not option B (updates + support), so this says nothing yet about option B. If 600 DT is the real price, the 2,000 DT anchor above is wrong; don't set a price until the contradiction is cleared.
 
 ## Technical impact
 - License key must be checkable **offline** (signed key bound to the PC)

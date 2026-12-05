@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt V1 (to validate) · Millime</title>
+<style>
+:root {
+  --desk: oklch(94.5% 0.004 85);
+  --surface: oklch(99.2% 0.002 85);
+  --ink: oklch(24% 0.012 85);
+  --ink-2: oklch(44% 0.012 85);
+  --line: oklch(84% 0.006 85);
+  --paper: oklch(99.4% 0.006 95);
+  --print: oklch(20% 0.004 270);
+  --warn: oklch(50% 0.12 65);
+  --mm: 4.4px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); }
+body {
+  margin: 0; color: var(--ink);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+::selection { background: oklch(85% 0.05 165); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.top {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 12px 28px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.top h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.top .meta { color: var(--ink-2); }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.top nav a, .seg button {
+  color: var(--ink); text-decoration: none; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid transparent; font: inherit; background: none; cursor: pointer;
+}
+.top nav a:hover, .seg button:hover { border-color: var(--line); }
+.seg { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+
+main { padding: 8px 28px 64px; max-width: 1900px; }
+.intro { max-width: 72ch; color: var(--ink-2); }
+.intro p { margin: 12px 0; }
+.legend { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; max-width: 110ch; margin: 16px 0 8px; }
+.legend dt { font: 600 13px/1.6 Consolas, "Lucida Console", monospace; color: var(--warn); }
+.legend dt.prop { color: var(--ink-2); }
+.legend dd { margin: 0; }
+
+section { margin-top: 48px; }
+section h2 { font-size: 19px; font-weight: 600; margin: 0 0 4px; }
+section > p { margin: 0 0 20px; max-width: 80ch; color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 20px; }
+figure { margin: 0; }
+figcaption { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+figcaption b { color: var(--ink); font-weight: 600; }
+
+/* Thermal paper. Width = real paper width × --mm; text sized so the column count fills the print width. */
+.rcpt { display: flex; }
+.paper {
+  width: calc(var(--paper-mm) * var(--mm));
+  padding: calc(5 * var(--mm)) calc(var(--side-mm) * var(--mm)) calc(9 * var(--mm));
+  background: var(--paper); color: var(--print);
+  box-shadow: 0 1px 2px oklch(0% 0 0 / .08), 0 6px 18px -6px oklch(0% 0 0 / .18);
+  font-family: Consolas, "Lucida Console", "Courier New", monospace;
+  font-size: var(--fs); line-height: 1.3;
+}
+.r { position: relative; white-space: pre; height: 1.3em; }
+.r.b { font-weight: 700; }
+.r.ghost { color: oklch(62% 0.004 270); }
+.r.dh, .r.dwh { height: 2.6em; font-weight: 700; }
+.r.dh > span:not(.tag) { display: inline-block; transform: scaleY(2); transform-origin: 0 0; }
+.r.dwh > span:not(.tag) { display: inline-block; transform: scale(2); transform-origin: 0 0; }
+[hidden] { display: none !important; }
+.r.bc { height: auto; padding: 0.5em 0 0.2em; display: flex; justify-content: center; }
+.r.bc svg { display: block; width: 62%; height: 3.2em; }
+.tag {
+  position: absolute; top: 0; left: calc(100% + var(--side-mm) * var(--mm) + 8px);
+  font: 600 11px/1.3em Consolas, "Lucida Console", monospace; color: var(--warn);
+  white-space: nowrap; line-height: inherit;
+}
+.r.dh .tag, .r.dwh .tag { line-height: 2.6em; }
+.tag.prop { color: var(--ink-2); }
+.gutter { width: 64px; flex: none; }
+
+.notes { margin-top: 56px; max-width: 90ch; }
+.notes h2 { font-size: 19px; font-weight: 600; }
+.notes li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Receipt</h1>
+  <span class="meta">Mockup V1 · status: to validate · 2026-12-05</span>
+  <nav aria-label="Variants">
+    <a href="#nonvat">Sale, not VAT-registered</a>
+    <a href="#vat">Sale, VAT-registered</a>
+    <a href="#refund">Refund</a>
+    <a href="#dup">Duplicate</a>
+  </nav>
+  <div class="seg" role="group" aria-label="Zoom">
+    Scale
+    <button type="button" data-mm="3.8" aria-pressed="false">real size</button>
+    <button type="button" data-mm="4.4" aria-pressed="true">1.2×</button>
+    <button type="button" data-mm="5.6" aria-pressed="false">1.5×</button>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <p>Plain-text renderings of the printed receipt, at the four column counts a printer profile can have (Hardware market options, design consequence 1). Paper is drawn at its real width; text is sized so the column count fills the print width, so 42 and 48 columns share the same 80&nbsp;mm roll with different character sizes. Synthetic shop and ticket data; amounts are computed with BR-006 to BR-009 by the script in this page.</p>
+    <p>Tags in the right margin mark a line whose <strong>legal status is unknown</strong>. They are assumptions, not facts, until the accountant answers.</p>
+  </div>
+  <dl class="legend" id="legend"></dl>
+
+  <section id="nonvat">
+    <h2>Sale, shop not VAT-registered (shop 01's case)</h2>
+    <p>The VAT engine still computes and stores the per-rate lines (ADR-013 §2b); this regime only hides the breakdown. The grey line is a placeholder for a mention the accountant may require (Q19), not proposed wording.</p>
+    <div class="row" data-doc="sale" data-regime="none"></div>
+  </section>
+
+  <section id="vat">
+    <h2>Sale, VAT-registered</h2>
+    <p>Same ticket. Total labelled TTC; VAT detail per rate (HT, TVA, TTC) after the ticket discount, as stored in TicketVatLines (BR-007). At 32 and 35 columns the double-size total takes two lines.</p>
+    <div class="row" data-doc="sale" data-regime="vat"></div>
+  </section>
+
+  <section id="refund">
+    <h2>Refund, VAT-registered</h2>
+    <p>Refund of two whole lines of S01-T01-00000042 (water and the weighed chickpeas). Each line mirrors its original, negated: quantity, weight and amount; the line's share of the original ticket discount comes back as a positive adjustment, so the total refunded is the net paid for those lines (ADR-011 §4, Refund flow). VAT is computed on the refund ticket itself.</p>
+    <div class="row" data-doc="refund" data-regime="vat"></div>
+  </section>
+
+  <section id="dup">
+    <h2>Duplicate (reprint), not VAT-registered</h2>
+    <p>Reprint of S01-T01-00000042 five minutes later, after a print failure. Content from the original ticket and its session's profile, layout from the current printer profile (ADR-013 §2c). Whether a reprint must be marked, and how, is accountant Q5; the marking is shown so it can be judged.</p>
+    <div class="row" data-doc="dup" data-regime="none"></div>
+  </section>
+
+  <div class="notes">
+    <h2>Not printed in V1, on purpose</h2>
+    <ul>
+      <li>Ticket stamp duty (Q6): off by default (ADR-010 §8, A5). Its line would sit under the total.</li>
+      <li>Cash rounding line « Arrondi » (Q16): off by default (A4).</li>
+      <li>Approver of a discount or refund: stored on the ticket, not useful to the customer.</li>
+      <li>Arabic: v1 receipts are FR/EN text; Arabic needs raster printing (backlog).</li>
+      <li>Weight of a price-embedded scale label: derived from price ÷ price per kg (ADR-010 §3), it can differ from the label by a gram, so only « Étiquette balance » is printed.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+/* ---------- data (synthetic) ---------- */
+const SHOP = {
+  name: 'ÉPICERIE EL AMEN',
+  address: ['15, rue Ibn Khaldoun', '1002 Tunis'],
+  mf: '1234567B/A/M/000', rc: 'B0123452019', tel: '71 234 567'
+};
+const SALE_LINES = [
+  { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350, vat: 700 },
+  { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980, vat: 700 },
+  { name: 'Baguette', qty: 2, unit: 190, vat: 0 },
+  { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750, vat: 1900 },
+  { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200, vat: 1900 },
+  { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900, vat: 700 },
+  { name: 'Olives noires', label: true, amount: 4320, vat: 1900 }
+];
+const WIDTHS = [
+  { cols: 32, paper: 58, print: 48,   cap: '58 mm roll, generic 384-dot printer' },
+  { cols: 35, paper: 58, print: 52.5, cap: '58 mm roll, Epson TM-T20III' },
+  { cols: 42, paper: 80, print: 72,   cap: '80 mm roll, 42-column mode' },
+  { cols: 48, paper: 80, print: 72,   cap: '80 mm roll, font A' }
+];
+const TAGS = {
+  'A8':     ['', 'ADR-013 assumption A8: shop name, address and matricule fiscal are mandatory. Holds until accountant Q5 (and Q1 if retail falls under NACEF).'],
+  'A8 opt': ['', 'Optional under A8 (RC, phone): printed only when filled in the receipt details.'],
+  'Q5':     ['', 'Must the receipt show this, and in what form? Accountant Q5 (number, date and time, VAT detail, duplicate marking).'],
+  'A3':     ['', 'VAT computed per rate on the ticket total, not per line: ADR-010 assumption A3, accountant Q15.'],
+  'Q19':    ['', 'Placeholder only. What a shop that is not VAT-registered must print instead of the VAT detail, if anything: accountant Q19 (extended by ADR-013). No wording is proposed.'],
+  'prop.':  ['prop', 'Our proposal, not a legal requirement: the ticket number as a barcode, so a refund starts with one scan (Refund flow, open point 4). Bars drawn here are illustrative, not a real symbology.']
+};
+
+/* ---------- money rules ---------- */
+// half away from zero, integer division (BR-008)
+const roundDiv = (n, d) => { const s = n < 0 ? -1 : 1; n = Math.abs(n); return s * Math.floor((2 * n + d) / (2 * d)); };
+const money = m => {
+  const neg = m < 0; m = Math.abs(m);
+  const d = String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (neg ? '-' : '') + d + ',' + String(m % 1000).padStart(3, '0');
+};
+const gross = l => l.label ? l.amount : l.grams ? roundDiv(l.perKg * l.grams, 1000) : l.unit * l.qty;
+// BR-009 largest remainder
+function spread(lines, D) {
+  const T = lines.reduce((s, l) => s + l.gross, 0);
+  const parts = lines.map((l, i) => ({ i, f: Math.floor(D * l.gross / T), r: (D * l.gross) % T }));
+  const left = D - parts.reduce((s, p) => s + p.f, 0);
+  [...parts].sort((a, b) => b.r - a.r || a.i - b.i).slice(0, left).forEach(p => p.f++);
+  return parts.map(p => p.f);
+}
+function saleDoc() {
+  const lines = SALE_LINES.map(l => ({ ...l, gross: gross(l) }));
+  spread(lines, 500).forEach((s, i) => { lines[i].share = s; lines[i].net = lines[i].gross - s; });
+  return { kind: 'sale', number: 'S01-T01-00000042', date: '05/12/2026', time: '10:42', cashier: 'Sami',
+           lines, payments: [{ label: 'Espèces', amount: 20000 }] };
+}
+function refundDoc() {
+  const sale = saleDoc();
+  const lines = [3, 5].map(i => {
+    const o = sale.lines[i];
+    return { ...o, qty: o.qty ? -o.qty : undefined, grams: o.grams ? -o.grams : undefined,
+             gross: -o.gross, share: -o.share, net: -o.net };
+  });
+  const total = lines.reduce((s, l) => s + l.net, 0);
+  return { kind: 'refund', number: 'S01-T01-00000051', original: sale.number, date: '05/12/2026', time: '16:20',
+           cashier: 'Sami', lines, payments: [{ label: 'Espèces', amount: total }] };
+}
+function dupDoc() { return { ...saleDoc(), duplicate: { date: '05/12/2026', time: '10:47' } }; }
+
+/* ---------- plain-text layout at W columns ---------- */
+function wrap(text, w) {
+  const out = []; let cur = '';
+  for (let word of text.split(' ')) {
+    while (word.length > w) { if (cur) { out.push(cur); cur = ''; } out.push(word.slice(0, w)); word = word.slice(w); }
+    if (!cur) cur = word; else if (cur.length + 1 + word.length <= w) cur += ' ' + word; else { out.push(cur); cur = word; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function layout(doc, regime, W) {
+  const R = [];
+  const add = (t, k = '', tags = []) => R.push({ t, k, tags });
+  const centre = (s, w = W) => ' '.repeat(Math.max(0, Math.floor((w - s.length) / 2))) + s;
+  const rule = c => add(c.repeat(W));
+  const lr = (l, r, k = '', tags = []) => {
+    if (l.length + 1 + r.length <= W) return add(l + ' '.repeat(W - l.length - r.length) + r, k, tags);
+    const parts = wrap(l, W), last = parts.pop();
+    parts.forEach(p => add(p, k, tags));
+    if (last.length + 1 + r.length <= W) add(last + ' '.repeat(W - last.length - r.length) + r, k, tags);
+    else { add(last, k, tags); add(r.padStart(W), k, tags); }
+  };
+  const W2 = Math.floor(W / 2);
+  const big = (l, r) => {
+    if (l.length + 1 + r.length <= W2) add(l + ' '.repeat(W2 - l.length - r.length) + r, 'dwh');
+    else { add(l, 'dwh'); add(r.padStart(W2), 'dwh'); }
+  };
+  const kv = (k, v, tags) => lr((k + ' '.repeat(10)).slice(0, Math.max(k.length + 1, 10)) + v, '', '', tags);
+
+  if (doc.duplicate) add(centre('DUPLICATA', W2), 'dwh', ['Q5']);
+  if (doc.kind === 'refund') add(centre('REMBOURSEMENT', W2), 'dwh');
+  if (doc.duplicate || doc.kind === 'refund') add('');
+  wrap(SHOP.name, W).forEach(s => add(centre(s), 'dh', ['A8']));
+  SHOP.address.forEach(s => add(centre(s), '', ['A8']));
+  add(centre('MF : ' + SHOP.mf), '', ['A8']);
+  add(centre('RC : ' + SHOP.rc), '', ['A8 opt']);
+  add(centre('Tél. : ' + SHOP.tel), '', ['A8 opt']);
+  rule('-');
+  kv('Ticket', doc.number, ['Q5']);
+  if (doc.original) kv('Origine', doc.original);
+  kv('Date', doc.date + ' ' + doc.time, ['Q5']);
+  kv('Caissier', doc.cashier);
+  rule('-');
+
+  for (const l of doc.lines) {
+    const a = money(l.gross);
+    if (!l.grams && !l.label && l.qty === 1) { lr(l.name, a); continue; }
+    wrap(l.name, W).forEach(s => add(s));
+    const d = l.label ? 'Étiquette balance'
+            : l.grams ? money(l.grams) + ' kg x ' + money(l.perKg) + ' DT/kg'
+            : l.qty + ' x ' + money(l.unit);
+    lr('  ' + d, a);
+  }
+  rule('-');
+  const sub = doc.lines.reduce((s, l) => s + l.gross, 0);
+  const total = doc.lines.reduce((s, l) => s + l.net, 0);
+  const adj = total - sub;
+  if (adj !== 0) {
+    lr('Sous-total', money(sub));
+    lr(doc.kind === 'refund' ? 'Remise d\'origine (part)' : 'Remise sur le ticket', (adj > 0 ? '+' : '') + money(adj));
+  }
+  rule('=');
+  big(doc.kind === 'refund' ? 'REMBOURSÉ' : regime === 'vat' ? 'TOTAL TTC' : 'TOTAL', money(total) + ' DT');
+  rule('=');
+  let paid = 0;
+  doc.payments.forEach(p => { lr(p.label, money(p.amount)); paid += p.amount; });
+  if (doc.kind === 'sale' && paid > total) lr('Rendu', money(paid - total));
+
+  if (regime === 'vat') {
+    add('');
+    add('Détail de la TVA', 'b', ['Q5', 'A3']);
+    const cw = Math.floor((W - 5) / 3), rw = W - 3 * cw;
+    const row = (a, b, c, d, k) => add(a.padEnd(rw) + b.padStart(cw) + c.padStart(cw) + d.padStart(cw), k);
+    row('Taux', 'HT', 'TVA', 'TTC');
+    const rates = [...new Set(doc.lines.map(l => l.vat))].sort((a, b) => a - b);
+    let sh = 0, sv = 0, st = 0;
+    for (const r of rates) {
+      const ttc = doc.lines.filter(l => l.vat === r).reduce((s, l) => s + l.net, 0);
+      const vat = roundDiv(ttc * r, 10000 + r), ht = ttc - vat;
+      sh += ht; sv += vat; st += ttc;
+      row((r / 100) + ' %', money(ht), money(vat), money(ttc));
+    }
+    row('Total', money(sh), money(sv), money(st));
+  } else {
+    add('');
+    add(centre('[mention TVA, si exigée]'), 'ghost', ['Q19']);
+  }
+  add('');
+  add(centre('Merci de votre visite'));
+  add('', 'bc', ['prop.']);
+  add(centre(doc.number));
+  if (doc.duplicate) {
+    add('');
+    add(centre('Réimprimé le ' + doc.duplicate.date + ' ' + doc.duplicate.time), '', ['Q5']);
+    add(centre('DUPLICATA', W2), 'dwh', ['Q5']);
+  }
+  return R;
+}
+
+/* ---------- rendering ---------- */
+let monoRatio = 0.55;
+function measureMono() {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = '100px Consolas, "Lucida Console", "Courier New", monospace';
+  monoRatio = c.measureText('0000000000').width / 1000;
+}
+function barcodeSVG(text) {
+  // illustrative bars only, deterministic from the text
+  let x = 0, bars = '';
+  const q = 10;
+  for (const ch of text) {
+    const c = ch.charCodeAt(0);
+    const pattern = [1 + (c % 3), 1 + ((c >> 2) % 2), 1 + ((c >> 1) % 3), 1 + ((c >> 3) % 2)];
+    pattern.forEach((w, i) => { if (i % 2 === 0) bars += `<rect x="${x + q}" y="0" width="${w}" height="40"/>`; x += w; });
+  }
+  return `<svg viewBox="0 0 ${x + 2 * q} 40" preserveAspectRatio="none" aria-label="Ticket number as a barcode (illustrative)" role="img" fill="currentColor">${bars}</svg>`;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function render() {
+  const docs = { sale: saleDoc(), refund: refundDoc(), dup: dupDoc() };
+  document.querySelectorAll('.row[data-doc]').forEach(row => {
+    const doc = docs[row.dataset.doc], regime = row.dataset.regime;
+    row.innerHTML = WIDTHS.map(w => {
+      const mm = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mm'));
+      const fs = (w.print * mm / w.cols) / monoRatio;
+      const lines = layout(doc, regime, w.cols).map(r => {
+        const body = r.k === 'bc' ? barcodeSVG(doc.number) : (r.k === 'dh' || r.k === 'dwh') ? `<span>${esc(r.t)}</span>` : esc(r.t);
+        const tagHtml = r.tags.length ? `<span class="tag ${r.tags.every(t => TAGS[t][0] === 'prop') ? 'prop' : ''}">${r.tags.join(' · ')}</span>` : '';
+        return `<div class="r ${r.k}">${body}${tagHtml}</div>`;
+      }).join('');
+      return `<figure><figcaption><b>${w.cols} columns</b> · ${w.cap}</figcaption>
+        <div class="rcpt"><div class="paper" style="--paper-mm:${w.paper};--side-mm:${(w.paper - w.print) / 2};--fs:${fs.toFixed(2)}px">${lines}</div><div class="gutter"></div></div></figure>`;
+    }).join('');
+  });
+}
+function legend() {
+  document.getElementById('legend').innerHTML = Object.entries(TAGS)
+    .map(([k, [cls, text]]) => `<dt class="${cls}">${k}</dt><dd>${text}</dd>`).join('');
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.style.setProperty('--mm', b.dataset.mm + 'px');
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+// ?only=refund shows one variant (handy for links and screenshots)
+const only = new URLSearchParams(location.search).get('only');
+if (only) document.querySelectorAll('main > section, .intro, .notes').forEach(el => { if (el.id !== only) el.hidden = true; });
+measureMono(); legend(); render();
+if (document.fonts) document.fonts.ready.then(() => { measureMono(); render(); });
+</script>
+</body>
+</html>
