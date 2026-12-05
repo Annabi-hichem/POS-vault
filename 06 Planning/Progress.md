@@ -87,8 +87,8 @@ gantt
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |
 |---|---|---|
-| Receipt | 2 | v1 in progress (ux-designer, 2026-12-05) |
-| Checkout (early, for shop 01 feedback) | 5 | v1 in progress after Receipt |
+| Receipt | 2 | v1.1 to validate (reviewed, fixes applied 2026-12-05) |
+| Checkout (early, for shop 01 feedback) | 5 | v1.1 to validate; decision 1 (weighing) open |
 | Device settings | 2–4 | to do |
 | Product management | 3 | to do |
 | Payment | 5 | to do |

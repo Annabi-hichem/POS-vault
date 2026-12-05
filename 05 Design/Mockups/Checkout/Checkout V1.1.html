@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caisse V1.1 (à valider) · Millime</title>
+<style>
+:root {
+  --bg: oklch(95.6% 0.005 85);
+  --surface: oklch(99.4% 0.002 85);
+  --surface-2: oklch(97.4% 0.004 85);
+  --sel: oklch(91.8% 0.008 85);
+  --line: oklch(87.5% 0.006 85);
+  --line-strong: oklch(74% 0.008 85);
+  --ink: oklch(23% 0.012 85);
+  --ink-2: oklch(43% 0.012 85);
+  --ink-3: oklch(60% 0.008 85);
+  --go: oklch(45% 0.105 163);
+  --go-press: oklch(38.5% 0.1 163);
+  --go-ink: oklch(99% 0.01 163);
+  --err: oklch(50% 0.185 27);
+  --warn: oklch(52% 0.125 68);
+  --r: 10px;
+  color-scheme: light;
+}
+/* Colour rules (one per meaning):
+   green  = the main action (« Encaisser ») only;
+   red    = what the cashier asked for did not happen (unknown code, refused line, wrong PIN, removal refused);
+   amber  = a device needs attention (printer, scale); the sale itself is safe;
+   neutral = everything else, destructive actions included (protected by undo or confirmation, not by colour). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: oklch(88% 0.004 85); color: var(--ink);
+  font: 18px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+::selection { background: oklch(86% 0.05 163); color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 17px; height: 17px; }
+.ic-l { width: 44px; height: 44px; stroke-width: 1.5; }
+
+/* ---------- review strip (not part of the till) ---------- */
+.review {
+  display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 6px 16px;
+  padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 15px;
+}
+.review b { font-weight: 600; }
+.review .meta { color: var(--ink-2); }
+.review .nav { display: flex; align-items: center; gap: 6px; }
+.review select { font: inherit; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); min-width: 300px; }
+.review .step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+.review .widths { display: flex; gap: 4px; justify-self: end; align-items: center; color: var(--ink-2); }
+.review .widths button { padding: 5px 10px; border: 1px solid transparent; border-radius: 6px; background: none; }
+.review .widths button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.review .caption { grid-column: 1 / -1; color: var(--ink-2); margin: 0; }
+.stage { padding: 12px; display: flex; justify-content: center; }
+.scaler { transform-origin: 0 0; }
+body.clean { background: var(--bg); }
+body.clean .review { display: none; }
+body.clean .stage { padding: 0; justify-content: flex-start; }
+
+/* ---------- the till ---------- */
+.till {
+  width: var(--w); height: 768px; overflow: hidden; position: relative;
+  container-type: inline-size; container-name: till;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template-rows: 56px minmax(0, 1fr) 112px;
+  grid-template-areas: "bar bar" "cart side" "tot pay";
+  background: var(--bg);
+  box-shadow: 0 2px 4px oklch(0% 0 0 / .08), 0 12px 32px -12px oklch(0% 0 0 / .25);
+}
+body.clean .till { box-shadow: none; }
+.till[data-w="1366"] { --w: 1366px; --side: 520px; }
+.till[data-w="1024"] { --w: 1024px; --side: 404px; }
+
+/* status bar: every target 48 px */
+.bar {
+  grid-area: bar; display: flex; align-items: center; gap: 14px; padding: 0 4px 0 16px;
+  background: var(--surface); border-bottom: 1px solid var(--line); font-size: 16px; min-width: 0;
+}
+.who { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.who .role { color: var(--ink-2); }
+.bar-btn {
+  height: 48px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: none;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--ink);
+}
+.bar-btn:hover { border-color: var(--line); }
+.bar-btn:active { background: var(--sel); }
+.devices { flex: 1; display: flex; justify-content: center; gap: 18px; min-width: 0; }
+.dev { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; color: var(--warn); }
+.clock { color: var(--ink-2); white-space: nowrap; }
+.sep { width: 1px; height: 24px; background: var(--line); }
+
+/* cart */
+.cart { grid-area: cart; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-right: 1px solid var(--line); }
+.c-head { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 20px; height: 64px; border-bottom: 1px solid var(--line); flex: none; }
+.c-head h1 { margin: 0; font-size: 21px; font-weight: 600; flex: 1; white-space: nowrap; }
+.btn {
+  height: 48px; min-width: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-weight: 600; font-size: 17px;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { background: var(--sel); }
+.btn:disabled { color: var(--ink-3); border-color: var(--line); background: var(--surface); cursor: default; }
+.btn.quiet { border-color: transparent; background: transparent; }
+.btn.quiet:active { background: var(--sel); }
+.list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.line {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px;
+  min-height: 64px; padding: 8px 20px; border-bottom: 1px solid var(--line);
+}
+.l-name { font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-detail { font-size: 16px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.l-amt { font-size: 22px; font-weight: 600; text-align: right; }
+.line.is-new { background: var(--surface-2); }
+.line.is-new .l-name { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .line.is-new { animation: arrive 900ms cubic-bezier(.16, 1, .3, 1); }
+  @keyframes arrive { from { background: var(--sel); } to { background: var(--surface-2); } }
+}
+.line.is-sel { background: var(--sel); }
+.line.is-sel .l-name { font-weight: 600; }
+.l-ctrl { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 0 4px; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+.qty button { width: 56px; height: 52px; border: 0; background: none; display: grid; place-items: center; }
+.qty button:active { background: var(--sel); }
+.qty output { min-width: 48px; text-align: center; font-size: 22px; font-weight: 600; }
+.l-ctrl .push { margin-left: auto; }
+
+/* inline notices: neutral surface, colour on the icon and title only */
+.notice {
+  margin: 12px 16px; padding: 12px 12px 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--r);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--surface); flex: none;
+}
+.notice.err { border-color: var(--err); }
+.notice.warn { border-color: var(--warn); }
+.notice .ic { align-self: start; margin-top: 1px; }
+.notice.err .ic, .notice.err .n-title { color: var(--err); }
+.notice.warn .ic { color: var(--warn); }
+.n-title { font-weight: 600; margin: 0; }
+.n-body { margin: 2px 0 0; color: var(--ink-2); font-size: 16px; }
+.n-actions { display: flex; gap: 8px; }
+
+/* empty and after-sale */
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--ink-2); }
+.empty .ic-l { color: var(--ink-3); margin-bottom: 12px; }
+.empty h2 { margin: 0; font-size: 30px; font-weight: 600; color: var(--ink); }
+.empty p { margin: 6px 0 0; }
+.last {
+  flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 20px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 16px;
+}
+.last span { flex: 1; }
+.last b { color: var(--ink); font-weight: 600; }
+.last.warn > .ic { color: var(--warn); }
+.done { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 40px; gap: 4px; }
+.done .lbl { font-size: 22px; color: var(--ink-2); }
+.done .change { font-size: 80px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; }
+.done .change small { font-size: 36px; font-weight: 600; }
+.done .sub { color: var(--ink-2); margin-top: 8px; }
+.done .print { margin-top: 28px; display: flex; align-items: center; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.done .print > .ic { color: var(--ink-2); }
+.done .print .txt { flex: 1; }
+.done .print .t1 { font-weight: 600; }
+.done .print .t2 { color: var(--ink-2); font-size: 16px; }
+.done .print.warn > .ic, .done .print.warn .t1 { color: var(--warn); }
+.done .next { margin-top: 20px; color: var(--ink-2); }
+
+/* totals + pay */
+.tot { grid-area: tot; background: var(--surface); border-top: 1px solid var(--line); border-right: 1px solid var(--line); padding: 10px 20px 12px; display: flex; flex-direction: column; justify-content: center; }
+.tot .subl { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tot .main { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.tot .main span { font-size: 22px; font-weight: 600; }
+.tot .main strong { font-size: 50px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
+.tot .main strong small { font-size: 24px; font-weight: 600; margin-left: 4px; }
+.tot.zero .main strong { color: var(--ink-3); }
+.pay { grid-area: pay; padding: 12px; border-top: 1px solid var(--line); background: var(--bg); }
+.pay button {
+  width: 100%; height: 100%; border: 0; border-radius: 12px; background: var(--go); color: var(--go-ink);
+  font-size: 30px; font-weight: 600; letter-spacing: .005em;
+  box-shadow: 0 1px 0 oklch(30% 0.08 163), 0 4px 10px -4px oklch(30% 0.08 163 / .5);
+}
+.pay button:active { background: var(--go-press); }
+.pay button:disabled { background: var(--line); color: var(--ink-3); box-shadow: none; cursor: default; }
+
+/* side panel */
+.side { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 14px 14px 0; gap: 12px; }
+.search {
+  height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 14px;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink-2);
+}
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 19px; color: var(--ink); }
+.search input::placeholder { color: var(--ink-2); }
+.search.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.search .clear { width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; border-radius: 8px; color: var(--ink-2); }
+.k-title { margin: 2px 2px 0; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 10px; padding-bottom: 14px; }
+.key {
+  position: relative; text-align: left; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 1px 0 var(--line);
+}
+.key:active { background: var(--sel); box-shadow: none; }
+.key .kn { font-size: 19px; font-weight: 600; line-height: 1.15; padding-right: 20px; }
+.key .kp { font-size: 15px; color: var(--ink-2); }
+.key .ic-s { position: absolute; top: 10px; right: 10px; color: var(--ink-3); }
+
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; }
+.p-head { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.p-head h2 { margin: 0; font-size: 22px; font-weight: 600; flex: 1; }
+.p-sub { margin: -6px 0 0; color: var(--ink-2); }
+.readout {
+  margin-top: 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  padding: 18px 20px 14px; text-align: right;
+}
+.readout .kg { font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; }
+.readout .kg small { font-size: 30px; font-weight: 600; margin-left: 6px; }
+.readout .st { margin-top: 10px; text-align: left; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.readout.dim .kg { color: var(--ink-3); }
+.readout.warn .st { color: var(--warn); }
+.readout .none { font-size: 72px; line-height: 1; font-weight: 700; color: var(--line-strong); }
+.calc { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px; color: var(--ink-2); }
+.calc b { color: var(--ink); font-size: 26px; }
+.big {
+  height: 72px; flex: none; border-radius: 12px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface);
+  font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.big:disabled { background: var(--surface); color: var(--ink-3); border-color: var(--line); cursor: default; }
+.big.outline { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.hint { margin: 0; color: var(--ink-2); font-size: 16px; }
+.spacer { flex: 1; }
+
+.effect { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 2px; }
+.effect p { margin: 0; }
+.effect .e1 { font-size: 20px; font-weight: 600; }
+.effect .e2 { color: var(--ink-2); font-size: 16px; }
+.pin-row { display: flex; align-items: center; gap: 12px; }
+.pin-row .who2 { color: var(--ink-2); white-space: nowrap; }
+.pin-row .who2 b { color: var(--ink); }
+.pin {
+  flex: 1; height: 52px; border: 1px solid var(--ink); border-radius: var(--r); background: var(--surface);
+  display: flex; align-items: center; gap: 12px; padding: 0 16px;
+}
+.pin i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+.pin .ph { color: var(--ink-2); font-size: 16px; }
+.pin.err { border-color: var(--err); }
+.pin-msg { margin: -4px 0 0; color: var(--err); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.pad { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+.pad button { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: 26px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 1px 0 var(--line); }
+.pad button:active { background: var(--sel); }
+.pad .ok { background: var(--ink); color: var(--surface); border-color: var(--ink); font-size: 19px; }
+.p-foot { display: flex; gap: 10px; }
+.p-foot .btn { flex: 1; height: 52px; }
+
+.results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.results li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.results li:last-child { border-bottom: 0; }
+.results .rn { flex: 1; font-size: 19px; font-weight: 500; }
+.results .rn mark { background: none; color: inherit; font-weight: 700; }
+.results .rp { color: var(--ink-2); white-space: nowrap; }
+
+/* 1024 wide: tighter bar and type */
+@container till (max-width: 1100px) {
+  .bar { gap: 8px; }
+  .who .role, .clock .date { display: none; }
+  .l-name { font-size: 19px; }
+  .tot .main strong { font-size: 44px; }
+  .pay button { font-size: 27px; }
+  .readout .kg { font-size: 60px; }
+  .done .change { font-size: 68px; }
+  .key .kn { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M6.5 5v14M9 5v14M12.5 5v14M15 5v14M18.5 5v14M21 5v14"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6"/><path d="M12 16.5h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12 9 6 6M18 9l-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.5h.01"/></symbol>
+</svg>
+
+<header class="review" id="review">
+  <span><b>Caisse</b> <span class="meta">· maquette V1.1 · à valider · 05/12/2026</span></span>
+  <span class="nav">
+    <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
+    <select id="pick" aria-label="État affiché"></select>
+    <button class="step" id="next" aria-label="État suivant"><svg class="ic ic-s"><use href="#i-right"/></svg></button>
+  </span>
+  <span></span>
+  <span class="widths" role="group" aria-label="Taille d'écran">Écran
+    <button data-w="1366" aria-pressed="true">1366 × 768</button>
+    <button data-w="1024" aria-pressed="false">1024 × 768</button>
+  </span>
+  <p class="caption" id="caption"></p>
+</header>
+<div class="stage" id="stage"><div class="scaler" id="scaler"><div class="till" id="till" data-w="1366"></div></div></div>
+
+<script>
+/* ---------- data (synthetic, French, millimes) ---------- */
+const rnd = (n, d) => Math.floor((2 * n + d) / (2 * d));               // BR-008, positive values
+const NB = ' ';
+const fmt = m => { const neg = m < 0; m = Math.abs(m);
+  return (neg ? '−' : '') + String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + String(m % 1000).padStart(3, '0'); };
+const P = {
+  lait: { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350 },
+  spag: { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980 },
+  bag:  { name: 'Baguette', qty: 2, unit: 190 },
+  eau:  { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750 },
+  pois: { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900 },
+  har:  { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200 },
+  oli:  { name: 'Olives noires', label: true, amount: 4320 },
+  boga: { name: 'Boga Cidre 1 L', qty: 1, unit: 1450 }
+};
+const amt = l => l.label ? l.amount : l.grams ? rnd(l.perKg * l.grams, 1000) : l.qty * l.unit;
+const detail = l => l.label ? 'Étiquette balance'
+  : l.grams ? `${fmt(l.grams)}${NB}kg × ${fmt(l.perKg)}${NB}DT/kg` : `${l.qty} × ${fmt(l.unit)}${NB}DT`;
+const KEYS = [
+  { n: 'Baguette', p: 190 }, { n: 'Œuf (pièce)', p: 380 }, { n: 'Persil (botte)', p: 500 },
+  { n: 'Tomates', p: 2490, kg: 1 }, { n: 'Pommes de terre', p: 1900, kg: 1 }, { n: 'Oignons', p: 1600, kg: 1 },
+  { n: 'Piments', p: 3200, kg: 1 }, { n: 'Bananes', p: 6500, kg: 1 }, { n: 'Pommes', p: 5900, kg: 1 },
+  { n: 'Sucre (vrac)', p: 1400, kg: 1 }, { n: 'Pois chiches (vrac)', p: 4900, kg: 1 }, { n: 'Amandes', p: 38000, kg: 1 }
+];
+const FULL = ['lait', 'spag', 'bag', 'eau', 'pois', 'har', 'oli'];
+const FIRST4 = ['lait', 'spag', 'bag', 'eau'];
+
+/* ---------- pieces ---------- */
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function bar(o = {}) {
+  const devs = (o.devs || []).map(d => `<span class="dev">${icon(d.i)}${d.t}</span>`).join('');
+  return `<header class="bar">
+    <span class="who">${icon('user')}<b>Sami</b><span class="role">· Caissier</span></span>
+    <button class="bar-btn">${icon('swap', 'ic-s')}Changer d'utilisateur</button>
+    <span class="devices">${devs}</span>
+    <span class="clock"><span class="date">sam. 5 déc. · </span>10:42</span>
+    <span class="sep"></span>
+    <button class="bar-btn">${icon('menu')}Menu</button>
+  </header>`;
+}
+function line(k, o = {}) {
+  const l = P[k];
+  const sel = o.sel === k, isNew = o.isNew === k;
+  const stock = o.stock && o.stock[k] !== undefined ? ` · stock : ${fmt(o.stock[k] * 1000).replace(',000', '')}` : '';
+  const ctrl = !sel ? '' : `<div class="l-ctrl">
+      ${l.qty ? `<span class="qty"><button aria-label="Diminuer">${icon('minus')}</button><output>${l.qty}</output><button aria-label="Augmenter">${icon('plus')}</button></span>` : ''}
+      <button class="btn">Remise sur la ligne</button>
+      <button class="btn push">${icon('trash')}Supprimer la ligne</button>
+    </div>`;
+  return `<li class="line${sel ? ' is-sel' : ''}${isNew ? ' is-new' : ''}">
+    <div><div class="l-name">${l.name}</div><div class="l-detail">${l.grams || l.label ? icon('scale', 'ic-s') : ''}${detail(l)}${stock}</div></div>
+    <div class="l-amt">${fmt(amt(l))}</div>${ctrl}</li>`;
+}
+function notice(kind, ic, title, body, actions) {
+  return `<div class="notice ${kind}" role="${kind === 'err' ? 'alert' : 'status'}">${icon(ic)}
+    <div><p class="n-title">${title}</p>${body ? `<p class="n-body">${body}</p>` : ''}</div>
+    <div class="n-actions">${actions || ''}</div></div>`;
+}
+function cart(keys, o = {}) {
+  const has = keys.length > 0;
+  return `<section class="cart" aria-label="Ticket en cours">
+    <div class="c-head"><h1>Ticket en cours</h1>
+      <button class="btn" ${has ? '' : 'disabled'}>Remise sur le ticket</button>
+      <button class="btn" ${has ? '' : 'disabled'}>Annuler le ticket</button></div>
+    ${o.notice || ''}
+    ${o.body ? o.body : `<ul class="list" id="list">${keys.map(k => line(k, o)).join('')}</ul>`}
+  </section>`;
+}
+function totals(keys, o = {}) {
+  const sub = keys.reduce((s, k) => s + amt(P[k]), 0);
+  const total = sub - (o.discount || 0);
+  const n = keys.length;
+  const subl = o.discount
+    ? `Sous-total ${fmt(sub)}${NB}DT · Remise sur le ticket ${fmt(-o.discount)}${NB}DT`
+    : n ? `${n} ligne${n > 1 ? 's' : ''}` : 'Aucun article';
+  return `<div class="tot${n ? '' : ' zero'}"><div class="subl">${subl}</div>
+    <div class="main"><span>Total</span><strong>${fmt(total)}<small>DT</small></strong></div></div>
+    <div class="pay"><button ${n && !o.payOff ? '' : 'disabled'}>Encaisser</button></div>`;
+}
+function quick() {
+  return `<aside class="side" aria-label="Articles sans code-barres">
+    <label class="search">${icon('search')}<input placeholder="Chercher un article (nom ou code)"></label>
+    <h2 class="k-title">Touches rapides</h2>
+    <div class="keys">${KEYS.map(k => `<button class="key">${k.kg ? icon('scale', 'ic-s') : ''}<span class="kn">${k.n}</span><span class="kp">${fmt(k.p)}${NB}DT${k.kg ? '/kg' : ''}</span></button>`).join('')}</div>
+  </aside>`;
+}
+function weigh(state) {
+  const p = P.pois;
+  const manual = `<button class="big outline">${icon('lock')}Saisir le poids à la main</button>
+      <p class="hint">Code du responsable requis.</p>`;
+  let read, after;
+  if (state === 'zero') {
+    read = `<div class="readout dim"><div class="kg">0,000<small>kg</small></div><div class="st">${icon('scale', 'ic-s')}En attente de l'article</div></div>`;
+    after = `<p class="hint">Posez l'article sur le plateau de la balance.</p><div class="spacer"></div>
+      <button class="big" disabled>Ajouter au ticket</button>`;
+  } else if (state === 'stable') {
+    read = `<div class="readout"><div class="kg">0,785<small>kg</small></div><div class="st">${icon('scale', 'ic-s')}Poids stable</div></div>`;
+    after = `<div class="calc"><span>0,785${NB}kg × 4,900${NB}DT/kg</span><b>${fmt(amt(p))}${NB}DT</b></div>
+      <div class="spacer"></div>
+      <button class="big">Ajouter au ticket</button>`;
+  } else if (state === 'unstable') {
+    read = `<div class="readout dim"><div class="kg">0,790<small>kg</small></div><div class="st">${icon('scale', 'ic-s')}Le poids bouge…</div></div>`;
+    after = `<p class="hint">Laissez l'article immobile sur le plateau. L'ajout est possible dès que le poids est stable.</p>
+      <div class="spacer"></div>
+      <button class="big" disabled>Ajouter au ticket</button>`;
+  } else if (state === 'timeout') {
+    read = `<div class="readout dim warn"><div class="kg">0,790<small>kg</small></div><div class="st">${icon('alert', 'ic-s')}Pas de poids stable après 10 secondes</div></div>`;
+    after = `<p class="hint">Vérifiez que rien ne touche le plateau, ou saisissez le poids lu sur l'afficheur de la balance.</p>
+      <div class="spacer"></div>${manual}`;
+  } else if (state === 'over') {
+    read = `<div class="readout warn"><div class="none">– – –</div><div class="st">${icon('alert', 'ic-s')}Surcharge</div></div>`;
+    after = `<p class="hint">Trop lourd pour la balance. Retirez une partie des articles et pesez en deux fois.</p>
+      <div class="spacer"></div>
+      <button class="big" disabled>Ajouter au ticket</button>`;
+  } else {
+    read = `<div class="readout warn"><div class="none">– – –</div><div class="st">${icon('alert', 'ic-s')}Balance non connectée</div></div>`;
+    after = `<p class="hint">Vérifiez le câble et l'alimentation de la balance. La pesée reprend dès qu'elle répond.</p>
+      <div class="spacer"></div>${manual}`;
+  }
+  return `<aside class="side"><section class="panel" aria-label="Pesée">
+    <div class="p-head"><h2>${p.name}</h2></div>
+    <p class="p-sub">${fmt(p.perKg)}${NB}DT/kg · posez l'article sur la balance</p>
+    ${read}${after}
+    <button class="btn">Annuler</button>
+  </section></aside>`;
+}
+function approve(o = {}) {
+  const dots = o.dots ? Array.from({ length: o.dots }, () => '<i></i>').join('') : '<span class="ph">Code PIN (4 à 6 chiffres)</span>';
+  return `<aside class="side"><section class="panel" aria-label="Autorisation du responsable">
+    <div class="p-head">${icon('lock')}<h2>Autorisation du responsable</h2></div>
+    <div class="effect"><p class="e1">Remise de 0,500${NB}DT sur le ticket</p>
+      <p class="e2">Total 17,927${NB}DT → 17,427${NB}DT · demandée par Sami</p></div>
+    <div class="pin-row"><span class="who2">Responsable : <b>Mounir</b></span>
+      <div class="pin${o.err ? ' err' : ''}" aria-label="Code PIN">${dots}</div></div>
+    ${o.err ? `<p class="pin-msg">${icon('stop', 'ic-s')}Code PIN incorrect.</p>` : ''}
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button>${n}</button>`).join('')}
+      <button aria-label="Effacer">${icon('back')}</button><button>0</button><button class="ok">Valider</button></div>
+    <div class="p-foot"><button class="btn">Annuler</button></div>
+  </section></aside>`;
+}
+function searchPanel() {
+  const rows = [
+    ['Olives noires (vrac)', '12,000' + NB + 'DT/kg', 1],
+    ['Olives vertes cassées (vrac)', '9,500' + NB + 'DT/kg', 1],
+    ['Huile d\'olive vierge extra 1 L', '19,800' + NB + 'DT', 0]
+  ].map(([n, p, kg]) => `<li>${kg ? icon('scale', 'ic-s') : '<span style="width:17px"></span>'}<span class="rn">${n.replace(/(olive)/i, '<mark>$1</mark>')}</span><span class="rp">${p}</span></li>`).join('');
+  return `<aside class="side">
+    <label class="search on">${icon('search')}<input value="olive"><button class="clear" aria-label="Effacer la recherche">${icon('x', 'ic-s')}</button></label>
+    <ul class="results">${rows}</ul>
+    <p class="hint">3 articles. Touchez un article pour l'ajouter ; un article au poids ouvre la pesée.</p>
+  </aside>`;
+}
+function lastTicket() {
+  return `<div class="last">${icon('receipt')}<span>Dernier ticket <b>S01-T01-00000041</b> · 12,300${NB}DT · 10:38</span><button class="btn">Réimprimer</button></div>`;
+}
+const emptyTop = () => `<div class="empty">${icon('barcode', 'ic-l')}<h2>Scannez un article</h2><p>ou touchez une touche rapide.</p></div>`;
+function doneBody(print) {
+  const printRow = print === 'paper'
+    ? `<div class="print warn">${icon('alert')}<div class="txt"><div class="t1">Impression impossible : plus de papier</div><div class="t2">La vente est bien enregistrée. Changez le rouleau, puis réimprimez.</div></div><button class="btn">Réimprimer</button></div>`
+    : `<div class="print">${icon('printer')}<div class="txt"><div class="t1">Ticket envoyé à l'imprimante</div><div class="t2">Ticket S01-T01-00000042 · vente enregistrée. Rien n'est sorti ? Réimprimez.</div></div><button class="btn">Réimprimer</button></div>`;
+  return `<div class="done" role="status">
+    <div class="lbl">Rendu</div>
+    <div class="change">2,573<small>${NB}DT</small></div>
+    <div class="sub">Espèces reçues 20,000${NB}DT · Total 17,427${NB}DT</div>
+    ${printRow}
+    <p class="next">Scannez l'article suivant pour commencer un nouveau ticket.</p>
+  </div>`;
+}
+
+/* ---------- states ---------- */
+const S = [
+  { id: 'vide', g: 'Parcours', t: 'Panier vide',
+    cap: 'Entre deux clients. Rien à lire : on scanne. Le dernier ticket reste là pour le réimprimer.',
+    html: () => bar() + cart([], { body: emptyTop() + lastTicket() }) + quick() + totals([]) },
+  { id: 'scan', g: 'Parcours', t: 'Scan en cours',
+    cap: 'Chaque article scanné s\'ajoute en bas. Le dernier ajouté reste marqué jusqu\'au scan suivant.',
+    html: () => bar() + cart(FIRST4, { isNew: 'eau' }) + quick() + totals(FIRST4) },
+  { id: 'pesee', g: 'Parcours', t: 'Article pesé (décision 1 en attente)',
+    cap: 'En attente de la décision 1 : le flux prévoit l\'ajout automatique dès que le poids est stable ; la maquette montre un appui sur « Ajouter au ticket » (recommandé).',
+    html: () => bar() + cart(FIRST4) + weigh('stable') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'inconnu', g: 'Parcours', t: 'Code-barres inconnu',
+    cap: 'Code introuvable : rien n\'est ajouté, la caisse émet un son d\'erreur et le dit. Le scan suivant efface le message.',
+    html: () => { const k = [...FIRST4, 'pois']; return bar() + cart(k, { notice: notice('err', 'stop', 'Code-barres inconnu : 6191234567890', 'Rien n\'a été ajouté. Cherchez l\'article par son nom.', '<button class="btn">Chercher par nom</button><button class="btn quiet">OK</button>') }) + quick() + totals(k); } },
+  { id: 'recherche', g: 'Parcours', t: 'Recherche par nom',
+    cap: 'Recherche par nom, avec le clavier tactile de Windows (non dessiné).',
+    html: () => { const k = [...FIRST4, 'pois']; return bar() + cart(k) + searchPanel() + totals(k); } },
+  { id: 'selection', g: 'Parcours', t: 'Ligne touchée : quantité, remise, suppression',
+    cap: 'Toucher une ligne ouvre ses actions. Ici, une bouteille scannée par erreur.',
+    html: () => { const k = [...FULL, 'boga']; return bar() + cart(k, { sel: 'boga' }) + quick() + totals(k); } },
+  { id: 'supprimee', g: 'Parcours', t: 'Ligne supprimée (sans code PIN, notée au journal)',
+    cap: 'Pas de code PIN pour supprimer une ligne. La suppression est notée au journal, au nom du caissier. « Remettre » seulement pour un article à l\'unité sans remise.',
+    html: () => bar() + cart(FULL, { notice: notice('', 'info', 'Ligne supprimée : Boga Cidre 1 L (−1,450' + NB + 'DT)', 'Suppression enregistrée au journal.', '<button class="btn">' + icon('undo', 'ic-s') + 'Remettre</button>') }) + quick() + totals(FULL) },
+  { id: 'remise', g: 'Parcours', t: 'Remise sur le ticket : code du responsable',
+    cap: 'Une remise faite par un caissier demande le code du responsable, pour cette remise seulement.',
+    html: () => bar() + cart(FULL) + approve({ dots: 2 }) + totals(FULL, { payOff: 1 }) },
+  { id: 'pret', g: 'Parcours', t: 'Prêt à encaisser',
+    cap: 'Tout est scanné : le total se lit de loin, un seul bouton vert. Scan → Encaisser → paiement : ≤ 3 si le paiement valide en un geste (à concevoir).',
+    html: () => bar() + cart(FULL) + quick() + totals(FULL, { discount: 500 }) },
+  { id: 'vendu', g: 'Parcours', t: 'Vente enregistrée, ticket envoyé à l\'imprimante',
+    cap: 'La vente est enregistrée avant l\'impression. Sur une imprimante USB ordinaire, la caisse ne sait pas si le ticket est sorti : elle dit seulement qu\'il est envoyé, et « Réimprimer » reste à portée.',
+    html: () => bar() + cart([], { body: doneBody('sent') }) + quick() + totals([]) },
+  { id: 'papier', g: 'Autres états', t: 'Imprimante : plus de papier (connexion avec état)',
+    cap: 'Seulement si l\'imprimante sait le dire (réseau ou série). La vente est quand même enregistrée ; on change le rouleau, puis « Réimprimer ».',
+    html: () => bar({ devs: [{ i: 'printer', t: 'Imprimante : plus de papier' }] }) + cart([], { body: doneBody('paper') }) + quick() + totals([]) },
+  { id: 'imprimante-off', g: 'Autres états', t: 'Imprimante non connectée (connexion avec état)',
+    cap: 'Seulement si l\'imprimante sait le dire. On peut continuer à vendre ; le ticket non imprimé reste à réimprimer.',
+    html: () => bar({ devs: [{ i: 'printer', t: 'Imprimante non connectée' }] }) + cart([], { body: emptyTop() + `<div class="last warn">${icon('alert')}<span>Ticket <b>S01-T01-00000042</b> non imprimé · 17,427${NB}DT</span><button class="btn">Réimprimer</button></div>` }) + quick() + totals([]) },
+  { id: 'balance-zero', g: 'Autres états', t: 'Balance : en attente de l\'article (zéro)',
+    cap: 'La touche « Pois chiches » est touchée, le plateau est vide : la caisse attend.',
+    html: () => bar() + cart(FIRST4) + weigh('zero') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'instable', g: 'Autres états', t: 'Balance : poids instable',
+    cap: 'Le poids bouge : impossible d\'ajouter tant qu\'il n\'est pas stable. Le chiffre grisé dit qu\'il ne compte pas encore.',
+    html: () => bar() + cart(FIRST4) + weigh('unstable') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'delai', g: 'Autres états', t: 'Balance : pas de poids stable (délai dépassé)',
+    cap: 'Après 10 secondes sans poids stable, la saisie à la main est proposée ; elle demande le responsable (règle actuelle, à revoir au Sprint 4).',
+    html: () => bar() + cart(FIRST4) + weigh('timeout') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'surcharge', g: 'Autres états', t: 'Balance : surcharge',
+    cap: 'Trop lourd pour la balance : rien n\'est ajouté.',
+    html: () => bar() + cart(FIRST4) + weigh('over') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'balance-off', g: 'Autres états', t: 'Balance non connectée',
+    cap: 'Balance débranchée : saisir le poids à la main demande le responsable (règle actuelle, à revoir au Sprint 4).',
+    html: () => bar({ devs: [{ i: 'scale', t: 'Balance non connectée' }] }) + cart(FIRST4) + weigh('off') + totals(FIRST4, { payOff: 1 }) },
+  { id: 'supprimee-pesee', g: 'Autres états', t: 'Ligne pesée supprimée (pas de « Remettre »)',
+    cap: 'Un article pesé ne se remet pas sans nouvelle pesée stable ; une ligne avec remise ne se remet pas non plus (elle demandait le responsable).',
+    html: () => { const k = FULL.filter(x => x !== 'pois'); return bar() + cart(k, { notice: notice('', 'info', 'Ligne supprimée : Pois chiches (vrac) (−3,847' + NB + 'DT)', 'Suppression enregistrée au journal. Pour la remettre, pesez à nouveau.', '') }) + quick() + totals(k); } },
+  { id: 'stock', g: 'Autres états', t: 'Stock négatif (avertissement discret)',
+    cap: 'Le stock passe sous zéro : la caisse l\'écrit en petit sur la ligne, sans son ni blocage. La vente continue.',
+    html: () => bar() + cart(['lait', 'spag', 'bag', 'eau', 'pois', 'oli', 'har'], { isNew: 'har', stock: { har: -1 } }) + quick() + totals(FULL) },
+  { id: 'invendable', g: 'Autres états', t: 'Article refusé : prix manquant',
+    cap: 'Fiche article incomplète (prix à 0 ou TVA manquante) : rien n\'est ajouté, il faut le responsable pour compléter la fiche.',
+    html: () => bar() + cart(FIRST4, { notice: notice('err', 'stop', 'Article sans prix : Thon Sidi Daoud 160 g', 'Rien n\'a été ajouté. Le responsable doit compléter la fiche de l\'article.', '<button class="btn quiet">OK</button>') }) + quick() + totals(FIRST4) },
+  { id: 'pin', g: 'Autres états', t: 'Pas d\'autorisation : code PIN incorrect',
+    cap: 'Code faux : rien n\'est appliqué. On peut réessayer ou annuler la remise.',
+    html: () => bar() + cart(FULL) + approve({ err: 1 }) + totals(FULL, { payOff: 1 }) },
+  { id: 'erreur', g: 'Autres états', t: 'Erreur : suppression refusée (journal)',
+    cap: 'Si le journal ne peut pas être écrit, la suppression est refusée et la ligne reste. Rare : disque plein ou en panne.',
+    html: () => { const k = [...FULL, 'boga']; return bar() + cart(k, { sel: 'boga', notice: notice('err', 'stop', 'Suppression impossible', 'Le journal n\'a pas pu être enregistré. La ligne reste dans le ticket. Si cela continue, appelez le responsable.', '<button class="btn">Réessayer</button>') }) + quick() + totals(k); } }
+];
+
+/* ---------- review shell ---------- */
+const till = document.getElementById('till'), pick = document.getElementById('pick');
+const params = new URLSearchParams(location.hash.slice(1));
+let cur = Math.max(0, S.findIndex(s => s.id === params.get('state')));
+let width = params.get('w') === '1024' ? '1024' : '1366';
+if (params.has('clean')) document.body.classList.add('clean');
+
+const groups = [...new Set(S.map(s => s.g))];
+pick.innerHTML = groups.map(g => `<optgroup label="${g}">${S.map((s, i) => s.g === g ? `<option value="${i}">${s.t}</option>` : '').join('')}</optgroup>`).join('');
+
+function show() {
+  const s = S[cur];
+  till.dataset.w = width;
+  till.innerHTML = s.html();
+  pick.value = cur;
+  document.getElementById('caption').textContent = s.cap;
+  document.querySelectorAll('.widths button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === width)));
+  const list = document.getElementById('list'); if (list) list.scrollTop = list.scrollHeight;
+  const p = new URLSearchParams({ state: s.id, w: width }); if (document.body.classList.contains('clean')) p.set('clean', '');
+  history.replaceState(null, '', '#' + p.toString().replace('clean=', 'clean'));
+  fit();
+}
+function fit() {
+  const scaler = document.getElementById('scaler');
+  if (document.body.classList.contains('clean')) { scaler.style.transform = ''; return; }
+  const w = +width, h = 768, availW = innerWidth - 24, availH = innerHeight - document.getElementById('review').offsetHeight - 24;
+  const k = Math.min(1, availW / w, availH / h);
+  scaler.style.transform = k < 1 ? `scale(${k})` : '';
+  scaler.style.width = w * k + 'px'; scaler.style.height = h * k + 'px';
+}
+pick.addEventListener('change', () => { cur = +pick.value; show(); });
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + S.length) % S.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % S.length; show(); };
+document.querySelectorAll('.widths button').forEach(b => b.onclick = () => { width = b.dataset.w; show(); });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') document.getElementById('next').click();
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+});
+addEventListener('resize', fit);
+show();
+</script>
+</body>
+</html>
