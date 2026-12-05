@@ -15,7 +15,7 @@ validated:
 ## Purpose and user story
 - **User / role:** Cashier (and the owner when he is at the till; a logged-in Manager is never prompted, USER-020).
 - **Story:** As a cashier with a queue, I want to scan, weigh and tap items and take payment in a few touches on a screen that fits, so that customers don't wait and I don't make mistakes.
-- **Requirements / BR:** MVP Scope l.12–15; USER-016, USER-020, USER-021, USER-026, USER-027, USER-050, USER-052; matrix rows `Sale`, `RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `ManualWeight`, `Reprint`; BR-006, BR-008; ADR-005 (negative stock warns); ADR-008 §3; Sale finalisation (l.58–79 weighing, failure cases, open point 4 « last ticket »).
+- **Requirements / BR:** MVP Scope l.12–15; USER-016, USER-020, USER-021, USER-026, USER-027, USER-050, USER-052; matrix rows `Sale`, `RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `ManualWeight`, `Reprint`; BR-006, BR-008; ADR-005 (negative stock warns); ADR-008 §3; Sale finalisation (l.57–89 weighing, failure cases, open point 4 « last ticket »).
 
 ## Layout (one pattern for every state)
 - **Status bar** (56 px): user and role, « Changer d'utilisateur » (one tap, USER-016), device problems only, day and time, « Menu » (Manager-only entries are not shown to a Cashier, USER-026).
@@ -39,8 +39,8 @@ validated:
 - « Imprimante : plus de papier » and « Imprimante non connectée » are drawn **only for connections that report status** (network TCP 9100, serial, Epson virtual COM port, direct `usbprint` I/O). Which ones work is the Sprint 2 spike's answer.
 
 ## Flows
-1. **Main path, scan → pay in ≤ 3 interactions, if Payment commits in one tap:** scan the items (1) → « Encaisser » (2) → one tender on the Payment screen (3). The Sale finalisation flow today has **tender + confirm** (l.112–116), which makes 4. **Payment brief:** for a one-tap tender (« Compte juste », « 20 DT », « Carte »), drop the separate confirm; keep it only for a typed amount. Scanner path: the wedge burst works whatever has focus (ADR-008 §4).
-2. **Weighed item without a barcode:** quick key (1) → reading appears; when stable, « Ajouter au ticket » (2). **Pending decision 1:** the flow (l.58–61) adds the line automatically on a stable weight; V1.1 draws the one-tap recommendation and says so in the state title.
+1. **Main path, scan → pay in ≤ 3 interactions, if Payment commits in one tap:** scan the items (1) → « Encaisser » (2) → one tender on the Payment screen (3). Sale finalisation (l.122–141) now has no separate confirm for a one-tap tender (decision 4), so the main path is 3. **Payment brief:** a one-tap tender (« Compte juste », « 20 DT », « Carte ») commits without a separate confirm; a typed amount keeps « Valider ». Scanner path: the wedge burst works whatever has focus (ADR-008 §4).
+2. **Weighed item without a barcode:** quick key (1) → reading appears; when stable, « Ajouter au ticket » (2). **Decision 1 (2026-12-05): one tap**, no automatic add on a stable weight.
 3. **No stable weight** (flow l.62–79): unstable reading (« Ajouter » disabled) → after a **timeout** (10 s, assumption) or when the scale is offline, « Saisir le poids à la main » appears, « Code du responsable requis. » (Sprint 1 rule, USER-027). The typed-weight keypad itself is not drawn.
 4. **Scale label:** scanned like any barcode; the line shows « Étiquette balance ».
 5. **Unknown barcode:** nothing added, red notice with the code, error sound; « Chercher par nom » opens the search; the next scan clears the notice.
@@ -53,7 +53,7 @@ validated:
 |---|---|
 | Panier vide (with « Dernier ticket … Réimprimer ») | Empty |
 | Scan en cours | — |
-| Article pesé (**pending decision 1**; the flow says auto-add) | — |
+| Article pesé (decision 1: one tap « Ajouter au ticket ») | — |
 | Code-barres inconnu | Error (input) |
 | Recherche par nom | — |
 | Ligne touchée : quantité, remise, suppression | — |
@@ -70,7 +70,7 @@ validated:
 | Balance non connectée | Scale offline |
 | Ligne pesée supprimée (no « Remettre ») | — |
 | Stock négatif (« stock : −1 » in the line detail, no colour, no sound, never blocks) | Warning |
-| Article refusé : prix manquant (Sale finalisation l.191) | Error (catalogue) |
+| Article refusé : prix manquant (Sale finalisation l.244) | Error (catalogue) |
 | Pas d'autorisation : code PIN incorrect | No permission |
 | Erreur : suppression refusée (journal, USER-052) | Error (system) |
 
@@ -89,10 +89,10 @@ validated:
 - Arabic is out of the MVP; no right-to-left layout yet.
 
 ## Open questions and decisions for the product owner
-1. **Add a stable weight automatically?** (still open) Options: (a) one tap « Ajouter au ticket » (drawn); (b) add as soon as the reading is stable, as the flow says (l.58–61). Recommendation: (a), and ask the owner at the visit: a reading can be stable while the customer is still adding tomatoes, and a wrong weighed line can't be put back without weighing again. If (a) is chosen, the flow note needs the extra step (architect).
+1. **Add a stable weight automatically?** **Décidé 2026-12-05 par le product owner : (a) un tap** « Ajouter au ticket », no automatic add. Reason kept: a reading can be stable while the customer is still adding tomatoes, and a wrong weighed line can't be put back without weighing again.
 2. **« Remettre » after removing a unit line:** keep the undo? Recommendation: yes; a mis-tap on « Supprimer » otherwise means finding and rescanning the item.
 3. **Confirm « Annuler le ticket »?** Recommendation: yes, an inline « Annuler les 7 lignes ? » with « Oui, annuler » / « Non »; it wipes the whole cart and is the only checkout action with no way back.
-4. **Payment inline or on its own screen, and no confirm for one-tap tenders.** Recommendation: design Payment next, in the right column (same pattern), and drop the confirm for one-tap tenders so scan → pay stays at 3. Needs a flow-note change (tender + confirm today).
+4. **Payment inline or on its own screen, and no confirm for one-tap tenders.** Confirm part **decided 2026-12-05 by the product owner: yes**, a one-tap tender (« Compte juste », a banknote, « Carte ») commits the sale with no separate confirm; a typed cash amount keeps its confirm (« Valider »). Placement (right column) still open: first draft of Payment in `05 Design/Directions/`.
 5. **Quick keys count and layout:** 12 keys in a 3 × 4 grid at both sizes. Ask the owner how many loose or unbarcoded products he sells.
 6. **Negative stock warning only for counted products?** Recommendation: yes (Assumptions).
 
@@ -112,7 +112,7 @@ validated:
 | Checkout.Cart.Empty.Hint | ou touchez une touche rapide. | or tap a quick key. | yes |
 | Checkout.Cart.LastTicket | Dernier ticket {0} · {1} DT · {2} | Last ticket {0} · {1} DT · {2} | yes |
 | Checkout.Cart.NotPrinted | Ticket {0} non imprimé · {1} DT | Ticket {0} not printed · {1} DT | yes |
-| Checkout.Reprint | Réimprimer | Reprint | no (Sale finalisation l.142) |
+| Checkout.Reprint | Réimprimer | Reprint | no (Sale finalisation l.166) |
 | Checkout.Line.Decrease / Increase | Diminuer / Augmenter | Decrease / Increase | yes (accessible names) |
 | Checkout.Line.Discount | Remise sur la ligne | Line discount | yes |
 | Checkout.Line.Remove | Supprimer la ligne | Remove line | yes |
@@ -169,7 +169,7 @@ validated:
 | Checkout.Done.Received | Espèces reçues {0} DT · Total {1} DT | Cash received {0} DT · Total {1} DT | yes |
 | Checkout.Done.Sent | Ticket envoyé à l'imprimante | Receipt sent to the printer | yes (V1.1, replaces « Impression du ticket… ») |
 | Checkout.Done.SentBody | Ticket {0} · vente enregistrée. Rien n'est sorti ? Réimprimez. | Ticket {0} · sale saved. Nothing came out? Reprint. | yes (V1.1) |
-| Checkout.Done.PrintFailed | Impression impossible : plus de papier | Can't print: out of paper | **changed** from Sale finalisation l.142 (« Vente enregistrée. Impression impossible : (cause) »): split in a title and the line below |
+| Checkout.Done.PrintFailed | Impression impossible : plus de papier | Can't print: out of paper | **changed** from Sale finalisation l.166 (« Vente enregistrée. Impression impossible : (cause) »): split in a title and the line below |
 | Checkout.Done.PrintFailedBody | La vente est bien enregistrée. Changez le rouleau, puis réimprimez. | The sale is saved. Change the roll, then reprint. | yes |
 | Checkout.Done.Next | Scannez l'article suivant pour commencer un nouveau ticket. | Scan the next item to start a new ticket. | yes |
 
