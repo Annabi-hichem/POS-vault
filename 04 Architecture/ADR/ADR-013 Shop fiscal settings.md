@@ -1,0 +1,174 @@
+---
+status: proposed
+date: 2026-12-05
+---
+# ADR-013 Shop fiscal settings
+
+## Context
+A till must know a few facts about its shop before it sells:
+- what to print at the top of each receipt;
+- whether the shop is registered for VAT;
+- the VAT rates in force;
+- how its printer lays out a receipt.
+
+Some of these differ per shop. Others are rules of law that only look like settings. Several are still unknown:
+- the mandatory mentions on a till receipt: not found ([[Legal & Fiscal Compliance]] l.67), asked in [[Questions for the accountant]] Q5;
+- whether retail is subject to NACEF (Q1), which could add mentions;
+- the VAT regime (Q19);
+- the VAT method, assumptions A1 and A3 ([[ADR-010 Money VAT rounding and Z report]] §2 and §5; Q14, Q15).
+
+Team review decision 13: **keep the VAT engine whatever the regime**, and wait for the accountant on the regime setting.
+
+Three forces shape the design:
+- **Correctness of fiscal records.** Tickets are append-only ([[ADR-005 Data ownership and sync]], [[ADR-011 Ticket lifecycle numbering refunds and data folder]]). A reprint must show what the original showed.
+- **Offline tills.** A Finance Law rate change must take effect on its date, even if the till hasn't been updated.
+- **Installers make mistakes.** A setting that can silently break the Z or the perpetual totals is a defect, not a feature.
+
+The product owner chose this direction (relayed by the lead, 2026-12-05; confirmed in the lead's session). It is a fiscal ADR, so the overnight wait and a review apply (Team review decision 3).
+
+## Options considered
+
+### What may be a setting
+1. **Make every uncertain fiscal rule a setting** (VAT method, rounding, mandatory fields), so the accountant's answer needs no release. Rejected:
+   - an installer can pick a wrong method silently;
+   - every combination needs tests;
+   - two shops under the same law would compute differently.
+2. **A setting only for what differs per shop; rules of law live in code, tested, and change through a release.** *(chosen)*
+
+### How a ticket keeps the receipt details and regime it was issued under
+1. **Mutable `StoreSettings`, no history.** Rejected: a reprint after a change shows the new details, which makes the change retroactive.
+2. **A copy of the fields on each ticket** (name, address, matricule fiscal, RC, phone, regime: about 150–250 bytes).
+   - Self-contained: a reprint needs no join, and a synced ticket carries everything.
+   - Storage is not the issue: at 50 tickets a day it is about 4 MB a year.
+   - But the copy must also go on the `ZReport`, which is printed with the same header and also depends on the regime.
+   - And "from the next session" becomes a rule checked in code, not a property of the data.
+3. **Versioned, insert-only profile rows, referenced by the ticket's version Id.** One place for the facts. But a ticket and a Z of the same session could point to different versions unless code forbids it.
+4. **Versioned, insert-only profile rows, referenced once by `SessionOpened`.** *(chosen)*
+   - Tickets (sales and refunds) and the Z reach their version through `SessionId`, which is already on every one of them and never changes.
+
+## Decision
+
+### 1. The rule
+**A setting exists only for what differs per shop, never for a rule of law.** Rules of law live in code, are tested, and change through a release. Where the law is still unknown, the code holds a named assumption (🅰️), and its test names it.
+
+### 2. Three settings
+**a. Receipt details** (shop name, address, matricule fiscal, RC, phone).
+- The values are a Manager setting.
+- **The list of mandatory fields is code.** 🅰️ **A8:** name, address and matricule fiscal are mandatory; RC and phone are optional. This holds until the accountant answers Q5, and Q1 if retail falls under NACEF.
+- **The till refuses to open a session, and so any sale, until the mandatory fields are filled.** There is no sale without an open session (Team review #56).
+- A release that adds a mandatory field makes the next session open ask for it.
+
+**b. Tax regime: VAT-registered or not** (Q19).
+- **The VAT engine always computes** (decision 13): `TicketVatLine` and `ZReportVatLine` are written for every ticket and Z.
+- The regime only changes what the receipt and the Z **show**: the per-rate VAT breakdown, and any mention the accountant requires (Q21 below).
+- 🅰️ **A9:** the default is "registered". First-run setup shows the choice explicitly, so the default is a pre-selection, not a silent value.
+
+**c. Printer profile, including paper width.**
+- It is a **till device setting** ([[ADR-008 Hardware abstraction]] §5).
+- The fields are defined in the Sprint 2 v0.1 spec: columns per line, code page and its `ESC t` value, cutter. There are no drawer fields, because the drawer is out of the MVP ([[MVP Scope]] l.39).
+- It is not fiscal, so it has no lock and no versioning. A change applies at once; it is audited like other `TillSettings`.
+- A reprint uses the current profile for **layout**, and the original's data for **content**.
+
+### 3. Not a setting: the VAT calculation method
+- The method (TTC extraction per rate on the ticket total, A1/A3) is law, and the same for every shop.
+- A per-shop choice would let an installer pick a wrong method silently. That would break the agreement between tickets, the Z (which sums the tickets' VAT, ADR-010 §5) and the perpetual totals (ADR-011 §3).
+- The method is isolated in `VatExtraction` and the per-rate summing in Pos.Domain. If the accountant answers differently, the fix is one release.
+- The tests name the assumption: `BR007_A1_A3_…`.
+- The same rule covers rounding (A2, BR-008), numbering (BR-004), discount spreading (BR-009) and the Z content (A6).
+
+### 4. VAT rate values are data, not code
+- This confirms [[ADR-010 Money VAT rounding and Z report]] §1 and the [[Data Model]]: `VatRate` rows (`Code`, `RateBp`, `ValidFrom`) are insert-only. A change is a new row; products keep their `VatCode`.
+- **A Finance Law change is entered in advance** by a Manager with its effective date. An offline till switches on that date, with no release.
+- **Which rate applies:** the row with the latest `ValidFrom` ≤ the **local date (Africa/Tunis) at finalisation**.
+  - The rate is resolved inside the `TicketFinalisation` transaction, so the snapshot on the line is the rate in force when the ticket is committed.
+  - Prices are TTC (A1), so the amount the customer pays doesn't change at midnight; only the VAT split does.
+- **Two rows with the same code and the same `ValidFrom`:** the later-created row wins. This is how a wrong future row is corrected without an `UPDATE`.
+- A `ValidFrom` before today's date is refused. Past tickets keep their snapshot anyway, so a back-dated row would only mislead the reader.
+- **Tickets keep their snapshot `VatRateBp`** (ADR-005).
+- **Edge case: a session open across the effective date.** Tickets before midnight carry the old rate and tickets after carry the new one. The Z groups by the snapshot `RateBp` ([[Data Model]], `ZReportVatLine`), so it shows one line per rate actually charged. It never recomputes.
+- **Seed:** first-run setup inserts the rates of the release (19 %, 13 %, 7 %, exempt 0), each with its `ValidFrom`. After that, only a Manager adds rows.
+- **Gap: no screen holds this today.** The [[UI-UX Principles]] screen inventory has no place to enter a rate, the receipt details or the regime. **Proposal:** a **Shop settings** screen (« Paramètres du magasin »), Manager, **Sprint 3**, next to Product management. A product's VAT code needs its rates, and the same screen holds the receipt details and the regime. First-run setup reuses its form. Follow-up for the ux-designer and the product-analyst.
+
+### 5. Guardrails
+- **Who:** Manager only, never a Cashier. The action is **`Settings`** ([[ADR-012 Users roles and permissions]] §2). Its scope in [[Users & Roles]] l.91 already reads "Store, VAT, receipt, device and backup settings", so **no new action is needed**.
+  - "Installer" means the first Manager during first-run setup. There is no hidden technician account ([[Users & Roles]] l.189).
+  - Follow-up on ADR-012: state the `Settings` scope in the ADR text, not only in the spec.
+- **Receipt details can change** (a shop moves, a typo in the matricule). A lock would be wrong.
+  - A change inserts a new profile version and its `Settings` audit entry in one transaction, with the old and new values (ADR-012 §6).
+  - **It takes effect from the next session** and is never retroactive.
+  - A Manager who needs it now closes a Z and opens a new session (ADR-011 §1 allows this).
+- **The tax regime** follows the same mechanism: a new version, audited, used **from the next session, which can only open after a Z**. It is never retroactive.
+- **Every ticket records the receipt details and the regime it was issued under:**
+  - **`StoreFiscalProfile`**: insert-only rows, protected by the ADR-009 §3 triggers like any fiscal table. Each row holds `Version` (gap-free per store), the receipt fields, `TaxRegime`, `CreatedAtUtc` and `CreatedById`.
+  - **`SessionOpened.FiscalProfileId`** (not null) is written when the session opens: the latest version at that moment. The `SessionOpened` insert checks that its mandatory fields are complete, in the same transaction as the one-open-session guard.
+  - Tickets, refunds and the Z reach the profile through `SessionId`. **A reprint of a ticket or a Z prints its session's profile.**
+  - A refund made today uses **today's** session profile. It is a new ticket, issued now.
+  - **Why this option** (options 2–4 above):
+    - *Append-only:* nothing is ever updated; a change is a new row. This matches ADR-005 and ADR-011.
+    - *One reference serves three record types:* sale, refund and Z. The "from the next session" rule is a property of the data, not a check someone can forget.
+    - *Reprint:* one join, ticket → session → profile.
+    - *Sync:* `SessionOpened` already syncs with its tickets. Profile versions sync as their own records, deduped by Id (ADR-005).
+    - *Storage:* negligible either way, so it decided nothing.
+  - **The cost against a copy:** a synced ticket is not self-contained; the server needs the profile rows too. Accepted, because the server needs `SessionOpened` already.
+
+### 6. Tests (named after their BR once IDs are assigned; until then `ADR013_…`)
+| Behaviour | Test |
+|---|---|
+| No session until the mandatory fields are filled (A8) | `ADR013_A8_Session_refused_until_mandatory_receipt_fields_set` |
+| Details change applies from the next session only | `ADR013_Receipt_details_change_applies_from_next_session` |
+| Regime change applies only after a Z | `ADR013_A9_Regime_change_applies_to_session_after_Z` |
+| Not registered: VAT lines stored, breakdown not printed | `ADR013_A9_Not_registered_receipt_hides_VAT_but_lines_stored` |
+| Reprint shows the original's details and regime | `ADR013_Reprint_uses_profile_of_ticket_session` |
+| Profile rows reject `UPDATE` and `DELETE`, after all migrations | `ADR013_StoreFiscalProfile_append_only_after_all_migrations` (with Team review #7) |
+| Rate switches on its date with no release (`TimeProvider`) | `ADR013_VatRate_switches_at_ValidFrom_local_date` |
+| Same code and date: the later row wins; a past `ValidFrom` is refused | `ADR013_VatRate_correction_and_backdating` |
+| Session across a rate change: one Z line per snapshot rate | `ADR013_Z_across_rate_change_groups_by_snapshot_rate` |
+| A Cashier can't change fiscal settings | covered by the `Settings` row of `RolePermissions` (USER-026) |
+| VAT method is not configurable | `BR007_A1_A3_…` (existing); no settings path reaches `VatExtraction` |
+
+## Consequences
+- ✅ No setting can silently change how VAT, rounding, numbering or the Z are computed.
+- ✅ A rate change from a Finance Law reaches an offline till on its date.
+- ✅ Reprints of tickets and Zs match the originals; changes are audited and never retroactive.
+- ✅ The accountant's answers to Q5, Q14, Q15 and Q19 each change one place: the mandatory-field list, `VatExtraction`, or the regime's printing rules.
+- ⚠️ A typo fix in the receipt details waits for the next session, unless the Manager closes a Z.
+- ⚠️ After a release that adds a mandatory field, the next session can't open until a Manager fills it. The release notes must say so.
+- ⚠️ **The Data Model must change before Sprint 1 builds `SessionOpened` and `Ticket`** (Sprint 1 writes tickets with a `SessionId`). So this ADR must be decided before Sprint 1. Follow-ups:
+  1. Add the `StoreFiscalProfile` table (insert-only, triggers, append-only list). Remove Name, Address, Phone and TaxId from `Store`, which keeps Id and Code.
+  2. Add `SessionOpened.FiscalProfileId` (not null).
+  3. `VatRate`: add `CreatedAtUtc` and `CreatedById`; move it from "insert-only by convention" to the trigger-protected append-only list.
+  4. `StoreSettings`: drop the "VAT-registered flag waits" line (the regime now lives in the profile), and close Open point 2.
+  5. `TillSettings`: replace "paper width" with the printer-profile fields from the Sprint 2 spec.
+  6. The diagram: `STORE_FISCAL_PROFILE ||--o{ SESSION_OPENED`.
+
+## Compromises (each with its real fix)
+| # | Compromise | Why accepted now | Real fix → Feature Backlog (lead to add) | Trigger |
+|---|---|---|---|---|
+| C1 | **A law change other than a rate needs a release:** mandatory fields, VAT method, stamp scope. A till that is never updated keeps the old rule. | Rules of law in code are tested and identical for every shop | The installer and update ADR (Team review #11, #12), with an update check visible to the Manager | Before the first install on another PC (already planned) |
+| C2 | **Profile versions are till-owned in the MVP.** ADR-005 l.14 makes store settings server-owned in multi-store. | No server in the MVP; the till plays the server (ADR-005 l.24) | **"Store fiscal profile ownership in multi-store":** the server creates versions; the till's existing versions are uploaded once | The sync phase starts |
+| C3 | **The receipt language stays a mutable setting.** A reprint after a language change has the same figures, in the other language. | Language is not a fiscal fact; versioning it adds rows for nothing | Move the language into the profile | The accountant or a shop says a reprint must match the language |
+| C4 | **Regime changes only at a session boundary.** | Matches how the Z groups tickets; no known case needs a mid-session change | none needed unless the trigger fires | The accountant says a regime change takes effect on a date that falls mid-session (Q20) |
+
+## Questions left for the accountant
+Existing:
+- **Q5** (mandatory mentions, A8);
+- **Q1** (NACEF, which could add mentions);
+- **Q14 and Q15** (A1, A3);
+- **Q19** (regime, A9).
+
+Proposed new questions, for the compliance-researcher to add in French:
+- **Q20:** « Un passage du régime forfaitaire au régime réel (ou l'inverse) prend effet à quelle date, et faut-il le signaler sur les tickets ou le rapport Z ? »
+- **Q21:** « Un commerçant non assujetti doit-il imprimer une mention sur le ticket (par exemple « TVA non applicable ») ? Et un retour d'un ticket émis avant un changement de régime doit-il reprendre la TVA du ticket d'origine ? »
+
+## Conflicts and notes on other notes
+- **[[ADR-010 Money VAT rounding and Z report]] §8 (accepted):** the ticket stamp is "a configurable fixed amount per ticket".
+  - Under §1 of this ADR, **the amount is law, so it belongs in code**. Only whether it applies to this shop (its category, e.g. *grande surface*) differs per shop.
+  - Proposed: a dated note on ADR-010 §8 when this ADR is accepted. Cash rounding (A4, Q16) gets the same split: whether it's allowed is law; whether the shop uses it is a setting.
+- **[[Data Model]] l.104–105 and l.115:** `Store` holds the receipt fields as mutable columns, and the regime "waits" on `StoreSettings`. This conflicts with §5. Fix: the follow-ups above.
+- **[[Data Model]] l.29:** `VatRate` is "insert-only by convention". §4 proposes trigger protection.
+- **[[ADR-008 Hardware abstraction]] §5:** consistent. The printer profile is a till device setting, as its row in ADR-005 says.
+- **The brief cited Q1 for the mandatory fields.** The matching question is **Q5**; Q1 only matters if NACEF applies to retail.
+- **[[UI-UX Principles]] screen inventory:** no Shop settings screen and no first-run setup screen (§4 gap).
+
+## Status
+proposed (2026-12-05). Direction chosen by the product owner, relayed by the lead. A fiscal ADR: accept after the overnight wait and a review (Team review decision 3), and before Sprint 1.
