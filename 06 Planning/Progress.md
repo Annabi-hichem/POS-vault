@@ -14,7 +14,10 @@ Only you can do these. Oldest first.
 - [ ] **Call the accountant:** Q1, Q14, Q15, Q18, Q19.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
 - [ ] **Cash drawer back in the MVP:** proposed 2026-12-05 in [[MVP Scope]]. Accept after a night and the review.
-- [ ] **Validate the mockups** Receipt and Checkout once v1 is ready: write "validated v1" with the date.
+- [x] ~~Checkout decisions 1 and 4, Receipt spec first~~ decided 2026-12-05: one-tap weighing; no confirm for one-tap tenders (a typed amount keeps it); the Receipt spec comes before the Receipt mockup is validated.
+- [ ] **Pick a visual direction** (A refined calm, B brand colour, C expressive, which breaks the calm-colour rule) once the direction round is ready. All screens are then drawn in it. If you pick C, the CLAUDE.md design rule changes first.
+- [ ] **Receipt spec decisions** (Receipts & Printing v0.1, §4): DUPLICATA on every reprint; ticket barcode in the MVP; refund total label; « Servi par : » label; line discount layout; English receipt number format. Then validate the Receipt mockup (V1.2 follows the spec).
+- [ ] **Sale finalisation decisions** (flow note, 2026-12-05): the weight added is the one shown, re-read as stable at the tap; payment-method mis-tap = refund + new sale for the MVP, correction record on the backlog.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
 
 ## Teams (daily standup)
@@ -29,12 +32,12 @@ Only you can do these. Oldest first.
 | Team | Owner | Writes to | Current work | Status | Next |
 |---|---|---|---|---|---|
 | Product owner | you | decisions, merges | see "Waiting on the product owner" | — | accept ADR-011/012/013; validate mockups |
-| Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | coordinating this round | running | Pos.Ui / Pos.Till structure for task 7, for your OK |
-| Design | ux-designer | `05 Design/` | Receipt and Checkout mockups v1 | done 2026-12-05; in review | your validation |
-| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | shop 01 updates: Competitors, Feature Backlog, interview guide; cash drawer as a proposed MVP change | done 2026-12-05; in review | the drawer waits for the next visit or interview 02 (Team review #38: 2 of 3 shops) |
-| Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | ADR-013: VAT-rate entry guardrails | done 2026-12-05 | reviewer (with the drawer proposal), then the overnight re-read |
-| Compliance | compliance-researcher | `03 Domain/`, accountant questions | idle | — | ADR-013 follow-ups (Q19–Q21 rewording, Q11 rates) after acceptance |
-| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7 till window | done locally | your go: branch, commit, push, PR |
+| Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | PR checks, review fixes, this round | running | — |
+| Design | ux-designer | `05 Design/` | **direction round**: 3 visual directions on Checkout (2 states) and Payment (first draft) | running 2026-12-05 | your pick, then every screen of the inventory in that direction |
+| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec v0.1 (30 requirements) | done 2026-12-05; in review | Payments spec (one-tap rule, single cash row); Feature Backlog "Payment-method correction", "Arabic receipt as raster image"; interview guide receipt questions |
+| Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4 | done 2026-12-05; in review | stale line refs in ADR-013 (l.101, l.224) |
+| Compliance | compliance-researcher | `03 Domain/`, accountant questions | idle | — | extend Q5 to duplicates; « ticket à chaque client ? »; « Exonéré » vs « 0 % »; ADR-013 follow-up 11 |
+| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open; `/code-review` fixes ready locally | waiting | your go to commit and push the fixes before the merge |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
 
@@ -67,7 +70,7 @@ gantt
 | 1 | Agent team, `.gitignore` | done (PR #1) |
 | 2–4 | Build config, solution, CI | done (PR #2, #3); `Pos.Ui` and `Pos.Till` moved to task 7 |
 | 5–6 | Fiscal tests and value types | done (PR #4, #5), 309 tests |
-| 7 | Till window "Millime" | written and checked locally (2026-12-05); waiting for commit and PR |
+| 7 | Till window "Millime" | PR open (2026-12-05); review fixes waiting for commit |
 | 8 | GitHub settings | to do (product owner) |
 | 9 | Learning notes | to do |
 
@@ -87,8 +90,9 @@ gantt
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |
 |---|---|---|
-| Receipt | 2 | v1.1 to validate (reviewed, fixes applied 2026-12-05) |
-| Checkout (early, for shop 01 feedback) | 5 | v1.1 to validate; decision 1 (weighing) open |
+| Visual direction (all screens) | — | round of 3 directions running (2026-12-05) |
+| Receipt | 2 | v1.1; spec v0.1 written, V1.2 after the spec decisions (line discounts, card and mixed payments missing) |
+| Checkout (early, for shop 01 feedback) | 5 | v1.1 content; redrawn in the chosen direction |
 | Device settings | 2–4 | to do |
 | Product management | 3 | to do |
 | Payment | 5 | to do |

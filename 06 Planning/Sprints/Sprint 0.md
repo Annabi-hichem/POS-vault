@@ -80,6 +80,10 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
     - no crash log until logging (Sprint 1, Team review #8);
     - WebView2's data folder sits next to the exe; it moves under the data root with the installer.
   - 312 tests; build, format and tests green.
+- 2026-12-05: task 7 pushed (`2fac95b`) and CLAUDE.md team model (`02c384a`); both PRs opened by the product owner, heads checked.
+  - `/code-review` on the till: 2 "important" close bugs (fatal path through `Application.Shutdown`, double click on X). **Neither reproduced**: injected a fatal error and sent double closes on the original code; every run exited cleanly with no WebView2 process left (WebView2 exits with its host). Not changed (a fix starts with a failing reproduction).
+  - Fixed locally, waiting for the go: `CurrentCulture` now follows `--culture` (amounts and dates would have followed the PC's region); Router NotFound text from the resources; Directory.Build.props comment and the Architecture Overview node name the new TFM.
+  - Left as named compromises: no `AppDomain` handler or crash log (logging, Sprint 1); `--culture` parsing and `<html lang>` (till.json, Sprint 1).
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |

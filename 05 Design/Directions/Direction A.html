@@ -205,8 +205,9 @@ body.clean .till { box-shadow: none; }
 .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .notes .tender { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 0 14px; }
 .tender .t-big { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
-.tender .t-sub { font-size: 15px; color: var(--ink-2); }
-.tender .t-sub b { font-weight: 600; color: var(--ink); }
+.tender .t-sub { font-size: 15px; color: var(--ink-2); display: flex; flex-direction: column; line-height: 1.25; margin-top: 4px; }
+.tender .t-sub b { font-size: 17px; font-weight: 500; color: var(--ink-2); }
+.tender.covers .t-sub b { font-weight: 600; color: var(--ink); }
 .tender.other .t-l { font-weight: 500; }
 .split { flex: none; border-top: 1px solid var(--line-strong); margin-top: 14px; padding-top: 22px; }
 .tender.card { width: 100%; height: 92px; }
@@ -379,7 +380,7 @@ function payPanel(recv = 0) {
   const notes = [5, 10, 20, 50].map(v => {
     const t = recv + v * 1000, covers = t >= DUE;
     return `<button class="tender note${covers ? ' covers' : ''}"><span class="t-big">${v}<small>DT</small></span>
-      <span class="t-sub">${covers ? `rendu <b>${fmt(t - DUE)}</b>` : `reste ${fmt(DUE - t)}`}</span></button>`;
+      <span class="t-sub">${covers ? 'rendu' : 'reste'}<b>${fmt(covers ? t - DUE : DUE - t)}</b></span></button>`;
   }).join('');
   return `<aside class="side"><section class="panel pay-panel" aria-label="Paiement">
     <div class="p-head"><h2>Paiement</h2><button class="btn">Annuler</button></div>
@@ -390,7 +391,7 @@ function payPanel(recv = 0) {
       <div class="notes">${notes}</div>
       <button class="tender other">${icon('keypad')}<span class="t-l">Autre montant</span></button>
     </div>
-    <div class="split"><button class="tender card">${icon('card', 'ic-m')}<span class="t-l">Carte<small>Après l'accord du terminal de paiement</small></span><span class="t-a">${money(rest)}</span></button></div>
+    <div class="split"><button class="tender card">${icon('card', 'ic-m')}<span class="t-l">Carte<small>Après l'accord du terminal</small></span><span class="t-a">${money(rest)}</span></button></div>
   </section></aside>`;
 }
 function typedPanel(typed) {

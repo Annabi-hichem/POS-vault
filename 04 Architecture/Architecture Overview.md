@@ -72,7 +72,7 @@ What runs on the till PC. The app folder is replaced by every update and removed
 flowchart TB
   subgraph pc["Till PC (Windows, one Windows user)"]
     subgraph app["App folder: Velopack install, per user (replaced on update, deleted on uninstall)"]
-      host["Pos.Till<br/>[WPF host, net10.0-windows]<br/>startup checks, composition root, single instance,<br/>reads till.json, runs migrations and backups, logging"]
+      host["Pos.Till<br/>[WPF host, net10.0-windows10.0.17763.0]<br/>startup checks, composition root, single instance,<br/>reads till.json, runs migrations and backups, logging"]
       ui["Pos.Ui<br/>[Razor class library in BlazorWebView]<br/>checkout and back-office screens, FR + EN resources,<br/>keyboard-wedge capture"]
       domain["Pos.Domain<br/>[net10.0, references nothing]<br/>Money, Weight, VAT, discounts, cart,<br/>TicketFinalisation, PermissionService, ports"]
       data["Pos.Data<br/>[EF Core + SQLite]<br/>DbContext, migrations, append-only triggers,<br/>implements the storage ports"]
