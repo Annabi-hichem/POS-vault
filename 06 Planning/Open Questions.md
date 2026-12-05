@@ -24,8 +24,11 @@
 - [ ] Validate licensing option (A / B / C)
 - [ ] Payment: card terminal integration, or cash only at first?
 - [ ] Other hardware: cash drawer, customer display, touch screen? → cash drawer and catalogue import decided **after interviews 02–03** (Team review decision 12)
+  - *2026-12-05:* shop 01 bought a Chinese cash drawer (n = 1; daily use and connection unknown). Bringing it back into the MVP is **proposed** in [[MVP Scope]]. It conflicts with the Team review #38 rule (an interview-driven MVP item needs at least 2 of 3 shops), so it waits for the next visit (does he use it, and is it plugged into the printer's RJ11 port?) or interview 02.
 - [x] Solo or team? → solo, at home, **2–4 h a day, not fixed** (2026-12-03); planned at the low end in the [[Sprint Plan]]; demo date set at the end of Sprint 1 (decision 2)
 - [ ] VAT-registration setting ("assujetti à la TVA: oui/non"): **wait for the accountant** (Q19); the VAT engine is built either way (decision 13)
+  - *2026-12-05:* shop 01's owner "doesn't use VAT" (n = 1). It may mean the flat-rate (forfaitaire) regime, which is a legal fact, or just that he doesn't use VAT in his software. Ask at the next visit (Interview guide) and ask the accountant (Q19). ADR-013's tax-regime setting now has a real case behind it.
+  - *Hypothesis, not evidence:* fiscal compliance may be a weak selling point for small épiceries (risk R5).
 - [ ] **Name "Millime": checks before any public use** (installer given to a shop, website, marketing):
   - INNORPI trademark search, class 9 (software);
   - domains `.tn` and `.com`;

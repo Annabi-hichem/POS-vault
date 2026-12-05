@@ -12,10 +12,31 @@ Only you can do these. Oldest first.
 - [ ] **GitHub settings (Sprint 0 task 8):** squash merging only, PR title + description as the default message, automatically delete head branches. Before the next PR.
 - [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
 - [ ] **Call the accountant:** Q1, Q14, Q15, Q18, Q19.
-- [ ] **Hardware:** when to buy (recommended: choose now, buy at the Sprint 2 kickoff after the visit), and whether the PC has a free network port for the Ethernet printer ([[Hardware market options (Tunisia)]]).
-- [ ] **Shop 01 facts of 2026-12-05:** decide the proposed updates (pricing benchmark, mobile app in the backlog, cash drawer back in the MVP, VAT question, interview guide, VAT-rate entry screen).
-- [ ] **Mockups:** confirm the order (proposed: Receipt, then Checkout).
+- [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
+- [ ] **Cash drawer back in the MVP:** proposed 2026-12-05 in [[MVP Scope]]. Accept after a night and the review.
+- [ ] **Validate the mockups** Receipt and Checkout once v1 is ready: write "validated v1" with the date.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
+
+## Teams (daily standup)
+*Checkpoint 2026-12-05.*
+- **Code:** `main` up to date, no open branch, working tree clean.
+- **Vault:**
+  - ADR-011, 012, 013 proposed;
+  - shop 01 facts of 2026-12-05 recorded;
+  - business model, Open Questions and this note updated;
+  - hardware brainstorm reviewed.
+
+| Team | Owner | Writes to | Current work | Status | Next |
+|---|---|---|---|---|---|
+| Product owner | you | decisions, merges | see "Waiting on the product owner" | — | accept ADR-011/012/013; validate mockups |
+| Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | coordinating this round | running | Pos.Ui / Pos.Till structure for task 7, for your OK |
+| Design | ux-designer | `05 Design/` | Receipt mockups (no-VAT and VAT, 32/35/42/48 columns), then Checkout | running | reviewer, then your validation |
+| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | shop 01 updates: Competitors, Feature Backlog, interview guide; cash drawer as a proposed MVP change | done 2026-12-05; in review | the drawer waits for the next visit or interview 02 (Team review #38: 2 of 3 shops) |
+| Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | ADR-013: VAT-rate entry guardrails | done 2026-12-05 | reviewer (with the drawer proposal), then the overnight re-read |
+| Compliance | compliance-researcher | `03 Domain/`, accountant questions | idle | — | ADR-013 follow-ups (Q19–Q21 rewording, Q11 rates) after acceptance |
+| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | idle | blocked | task 7 after you validate the structure |
+| DevOps | devops | `.github/`, `build/` | idle | — | — |
+| QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
 
 ## Timeline
 ```mermaid
@@ -66,10 +87,11 @@ gantt
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |
 |---|---|---|
-| Receipt | 2 | to do |
+| Receipt | 2 | v1 in progress (ux-designer, 2026-12-05) |
+| Checkout (early, for shop 01 feedback) | 5 | v1 in progress after Receipt |
 | Device settings | 2–4 | to do |
 | Product management | 3 | to do |
-| Checkout, Payment | 5 | to do |
+| Payment | 5 | to do |
 | Register / Z | 6 | to do |
 | Goods receipt, Low stock | 7 | to do |
 | Login, Backup | 8 | to do |

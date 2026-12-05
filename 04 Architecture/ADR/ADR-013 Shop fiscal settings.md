@@ -85,13 +85,20 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 ### 4. VAT rate values are dated data
 - This confirms [[ADR-010 Money VAT rounding and Z report]] §1 and the [[Data Model]]: `VatRate` rows (`Code`, `RateBp`, `ValidFrom`) are insert-only. A change is a new row; products keep their `VatCode`.
 - **A Finance Law change is entered in advance** by a Manager with its effective date. An offline till switches on that date, with no release.
+- **Why a Manager screen, not a release** (product owner, 2026-12-05): a Finance Law is often published in late December for 1 January. That is too short to wait for a release and an update. **Guardrails on rate entry:**
+  - **Manager screen only** (`Settings`), never a Cashier.
+  - **Future effective date only:** `ValidFrom` must be after today's local date. Today and past dates are refused (C4).
+  - **Insert-only:** it never edits an existing row. A correction is a new row (below).
+  - **The law reference is required** (e.g. "LF 2027 art. x"). It is stored on the `VatRate` row in a new field, `LawReference`.
+  - **Audited:** the insert and its `Settings` audit entry are written in one transaction (ADR-012 §6).
+  - **Confirmation before saving:** the screen shows the code, the old rate, the new rate and the effective date, and asks the Manager to confirm.
 - **The rate is resolved at finalisation** (lead's decision for this proposal):
   - The rate used is the row with the latest `ValidFrom` ≤ the **local date (Africa/Tunis) at commit**.
   - **Why:** prices are TTC (A1), so the amount the customer pays doesn't depend on the rate. Only the VAT split does, and it must use the rate in force at the moment of sale, which is the commit.
   - `TicketFinalisation` resolves the bp of each line's VAT code inside its transaction, snapshots it on the line, and **computes the per-rate totals from those bp, not from the cart's figures**. The cart may preview VAT; the stored and printed figures come from the commit.
   - **When a line is added, the cart still refuses a product whose VAT code doesn't exist** ([[Sale finalisation]] l.191). The code must exist at add time; its bp is resolved at commit.
 - **Two rows with the same code and the same `ValidFrom`:** the later-created row wins. This is how a wrong future row is corrected without an `UPDATE`.
-- **A `ValidFrom` before today's date is refused.** Past tickets keep their snapshot, so a back-dated row would only mislead the reader (compromise C4).
+- **Why no back-dating:** past tickets keep their snapshot, so a back-dated row would only mislead the reader (compromise C4).
 - **Tickets keep their snapshot `VatRateBp`** (ADR-005).
 - **Edge case: a session open across the effective date.** Tickets committed before midnight carry the old rate and tickets after carry the new one. The Z groups by the snapshot `RateBp` ([[Data Model]], `ZReportVatLine`), so it shows one line per rate actually charged. It never recomputes.
 - **Seed:** first-run setup inserts the rates shipped with the release: 19 %, 13 %, 7 % and exempt 0, each with its `ValidFrom`. After that, only a Manager adds rows.
@@ -145,7 +152,10 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 | Rate resolved at commit; switches on its date with no release (`TimeProvider`) | `BR007_VatRate_resolved_at_finalisation_local_date` |
 | A cart paid after midnight on a change date uses the new rate | `BR007_Cart_started_before_change_paid_after_uses_new_rate` |
 | A VAT code missing at add time is still refused | `BR007_Line_with_unknown_vat_code_refused_at_add` |
-| Same code and date: the later row wins; a past `ValidFrom` is refused | `ADR013_VatRate_correction_and_backdating` |
+| Same code and date: the later row wins | `ADR013_VatRate_same_code_and_date_later_row_wins` |
+| A past or same-day `ValidFrom` is refused | `ADR013_VatRate_past_or_today_ValidFrom_refused` |
+| A rate without a law reference is refused | `ADR013_VatRate_law_reference_required` |
+| A rate insert writes its audit entry in the same transaction | `ADR013_VatRate_insert_audited` |
 | Session across a rate change: one Z line per snapshot rate | `BR010_Z_across_rate_change_groups_by_snapshot_rate` |
 | A Cashier can't change fiscal settings | covered by the `Settings` row of `RolePermissions` (USER-026) |
 | VAT method is not configurable | `BR007_A1_A3_…` (existing); no settings path reaches `VatExtraction` |
@@ -162,7 +172,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 ### Follow-ups (other owners; not edited here)
 1. **[[Data Model]]:** add the `StoreFiscalProfile` table (insert-only, triggers, in the append-only list). Remove Name, Address, Phone and TaxId from `Store`, which keeps Id and Code. Add `STORE_FISCAL_PROFILE ||--o{ SESSION_OPENED` to the diagram.
 2. **[[Data Model]]:** add `SessionOpened.FiscalProfileId` (not null).
-3. **[[Data Model]]:** `VatRate` gets `CreatedAtUtc` and `CreatedById`, and moves from "insert-only by convention" to the trigger-protected append-only list.
+3. **[[Data Model]]:** `VatRate` gets `CreatedAtUtc`, `CreatedById` and **`LawReference`** (text, required), and moves from "insert-only by convention" to the trigger-protected append-only list.
 4. **[[Data Model]] `StoreSettings`:**
    - drop the "VAT-registered flag waits" line (the regime now lives in the profile) and close Open point 2;
    - **the ticket stamp field stays as today** (off by default) until Q6 is answered. Then it becomes an on/off opt-in, and the amount moves to dated data like `VatRate`;
@@ -172,7 +182,13 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 7. **[[ADR-010 Money VAT rounding and Z report]] §8, narrow dated note:** the stamp amount is dated data (ADR-013 §1), not a free setting. The opt-in stays per shop.
 8. **[[ADR-012 Users roles and permissions]]:** state the `Settings` scope (store, VAT rates, receipt details, regime, device, backup) in the ADR text.
 9. **[[Business Rules]]:** add BR-012 and BR-013 on acceptance.
-10. **[[UI-UX Principles]]:** add a Shop settings screen (Sprint 3) and a first-run setup screen (ux-designer and product-analyst).
+10. **[[UI-UX Principles]]:** add a Shop settings screen (Sprint 3) and a first-run setup screen (ux-designer and product-analyst). The rate entry on the Shop settings screen carries the §4 guardrails:
+    - Manager only;
+    - future effective date only;
+    - insert-only, with no edit of existing rows;
+    - law reference required;
+    - audited;
+    - a confirmation showing the code, the old rate, the new rate and the effective date before saving.
 11. **[[Questions for the accountant]]** (compliance-researcher):
     - extend **Q19**: « … doit-il imprimer un ticket sans détail de TVA, et avec quelle mention (par exemple « TVA non applicable ») ? »;
     - add **Q20**: « Le passage de non assujetti à assujetti à la TVA (ou l'inverse) prend effet à quelle date, et faut-il le signaler sur les tickets ou le rapport Z ? »;

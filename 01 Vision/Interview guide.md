@@ -26,6 +26,23 @@ lang: fr
 
 > À éviter : présenter le produit avant la fin, poser des questions fermées (« est-ce que ce serait utile ? »), corriger le commerçant.
 
+## Prochain passage au magasin 01 (ajouté le 2026-12-05)
+> Suite de [[2026-12-03 Entretien 01 - epicerie]] (section « Ajout 2026-12-05 »). Noter les réponses telles quelles dans une nouvelle section datée de la fiche, sans modifier ce qui y est déjà écrit.
+
+**Questions**
+1. **TVA :** vous avez dit ne pas utiliser la TVA. Est-ce parce que vous êtes au **régime forfaitaire**, ou parce que votre logiciel ne la gère pas / vous ne l'y saisissez pas ? Qui vous l'a dit (comptable, contrôleur) ? *(ne pas expliquer les régimes : noter sa réponse et, s'il le sait, le nom de son comptable)*
+2. **Logiciel actuel :** quel est son **nom** (le montrer à l'écran, photo de l'écran « À propos » si possible) ? Qu'est-ce que vous aimez dedans ? Qu'est-ce qui vous déplaît ?
+3. **Application mobile à 20 DT/mois :** la payez-vous vraiment, depuis quand ? Montrez-moi ce qu'elle vous affiche. La dernière fois que vous l'avez ouverte, c'était pour quoi ?
+4. **600 DT ou 2 000 DT :** le 2026-12-03 j'ai noté 2 000 DT, puis 600 DT. S'agit-il du même logiciel ? Le prix comprenait-il le matériel (imprimante, lecteur, balance, tiroir), l'installation, la clé USB ? *(demander la facture si elle existe)*
+5. **Tiroir-caisse :** marque et modèle (photo). Est-il **branché sur l'imprimante (câble RJ11, type prise téléphone)**, en USB, ou pas branché ? S'ouvre-t-il tout seul à l'encaissement, ou avec une clé ? L'utilisez-vous tous les jours ?
+
+**Vérifications sur place** (voir [[Hardware market options (Tunisia)]], « What the shop 01 visit has to confirm »)
+- **Imprimante :** imprimer la **page d'auto-test** (maintenir FEED en allumant) et la photographier : elle indique souvent l'émulation, les pages de code et le nombre de colonnes. Photo de la plaque ; largeur du rouleau (mesurer) ; massicot oui/non ; présence d'un **port tiroir (RJ11)** à l'arrière.
+- **Balance :** **3 à 5 étiquettes photographiées à côté de l'afficheur de la balance**, montrant leur poids et leur prix ; photo de la plaque et de l'autocollant de métrologie ; ports à l'arrière.
+- **Lecteur :** **scanner un code EAN connu dans le Bloc-notes** du PC de la boutique (test clavier AZERTY) et photographier le résultat.
+- **PC :** version de Windows, disposition du clavier, ports USB libres, port Ethernet.
+- **Revendeur** où le matériel a été acheté (pour demander les manuels).
+
 ---
 
 ## Modèle de fiche d'entretien
