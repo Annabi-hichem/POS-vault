@@ -33,10 +33,10 @@ Only you can do these. Oldest first.
 |---|---|---|---|---|---|
 | Product owner | you | decisions, merges | see "Waiting on the product owner" | — | accept ADR-011/012/013; validate mockups |
 | Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | PR checks, review fixes, this round | running | — |
-| Design | ux-designer | `05 Design/` | **direction round**: 3 visual directions on Checkout (2 states) and Payment (first draft) | running 2026-12-05 | your pick, then every screen of the inventory in that direction |
-| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec v0.1 (30 requirements) | done 2026-12-05; in review | Payments spec (one-tap rule, single cash row); Feature Backlog "Payment-method correction", "Arabic receipt as raster image"; interview guide receipt questions |
-| Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4 | done 2026-12-05; in review | stale line refs in ADR-013 (l.101, l.224) |
-| Compliance | compliance-researcher | `03 Domain/`, accountant questions | idle | — | extend Q5 to duplicates; « ticket à chaque client ? »; « Exonéré » vs « 0 % »; ADR-013 follow-up 11 |
+| Design | ux-designer | `05 Design/` | **direction round**: 3 visual directions on Checkout (2 states) and Payment (first draft), `05 Design/Directions/` | done 2026-12-05; designer recommends B | your pick (+ font, after-sale placement, fixed banknote keys, inert pay slot); reviewer on the full set in the chosen direction | your pick, then every screen of the inventory in that direction |
+| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: interview guide receipt questions, backlog "Arabic receipt as raster image", Payments spec |
+| Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4, then review fixes (double tap, printing, mis-taps, card rule) | done 2026-12-05 | your 3 flow decisions (weight at the tap, wrong method, card) |
+| Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5 duplicates, receipt to every customer, « Exonéré », ADR-013 follow-up 11, wrong-method correction | running 2026-12-05 | — |
 | Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open; `/code-review` fixes ready locally | waiting | your go to commit and push the fixes before the merge |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |

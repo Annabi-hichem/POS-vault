@@ -10,6 +10,15 @@ Cash, card (payment terminal), split payment, vouchers, change calculation, refu
 ## Features
 - [ ] 
 
+## To specify (added 2026-12-05)
+> A stub until the Payment spec is written (Sprint 5). Sources: [[Sale finalisation]] (One-tap tenders and mis-taps; Open points 6 and 7), [[Refund]] open point 1.
+
+1. **The one-tap rule.** The tender that makes the payments cover the amount due commits the sale with no confirm (« Compte juste », a banknote key, « Carte »). A typed cash amount keeps « Valider ». Every tender key is disabled from the committing tap.
+2. **« Carte » only after the terminal has approved.** A flow rule with a hint on the panel (proposed text `Payment.Card.Hint`). Recovery after a decline: card refund and new sale. Two-step fallback: [[Feature Backlog]] "Card two-step confirmation".
+3. **A single cash row per ticket:** `Amount` = cash applied, `Tendered` = sum handed over, `Change` = the excess ([[Data Model]], Payment). The receipt prints it ([[Receipts & Printing]] RCPT-031).
+4. **Partial tenders:** a tender that leaves something due is only added to the screen; « Annuler » drops the uncommitted tenders and nothing is written. Mixed cash + card; card never above what is still due (no cashback). The banknote key values are still to set.
+5. **The refund method is chosen**, not forced to cash ([[Refund]] open point 1). Every mis-tap recovery path now requires it: a wrong method or a declined card is cancelled by a refund **with the recorded method**. A cash refund against a wrong card record doubles the error.
+
 ## Business rules
 - see [[Business Rules]]
 

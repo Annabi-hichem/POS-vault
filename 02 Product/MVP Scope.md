@@ -115,7 +115,7 @@ The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03,
 | [[ADR-008 Hardware abstraction]] | §1 l.21, §3, §5 l.47 | Dated note: the drawer-kick operation on `IReceiptPrinter` (already named at l.21) with its parameters and failure rule; the printer **simulator** records each kick; the "drawer present" till setting in §5 | architect |
 | [[ADR-013 Shop fiscal settings]] | l.72 "no drawer fields" | Printer profile gains drawer fields | architect |
 | [[Architecture Overview]] | l.44, l.146 | Drawer no longer "later" | architect |
-| [[Sale finalisation]] | l.201 | Kick after a cash payment becomes a step, after the commit | architect |
+| [[Sale finalisation]] | Open points, 3 "Cash drawer kick" | Kick after a cash payment becomes a step, after the commit | architect |
 | [[Hardware market options (Tunisia)]] | l.34, l.146 | Remove "no drawer fields" | architect |
 | [[Open Questions]] | l.26 | Drawer part answered | lead |
 

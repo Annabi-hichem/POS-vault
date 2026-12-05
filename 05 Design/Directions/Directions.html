@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois directions visuelles · Millime · 05/12/2026</title>
+<style>
+:root { --ink: #1C1F24; --ink-2: #565B63; --line: #DAD6CF; --bg: #F4F2EE; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+header.top { padding: 22px 28px 14px; border-bottom: 1px solid var(--line); background: #fff; }
+h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
+.top p { margin: 0; color: var(--ink-2); max-width: 75ch; }
+nav.states { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+nav.states button { font: inherit; padding: 8px 14px; min-height: 40px; border: 1px solid #B8B2A7; border-radius: 8px; background: #fff; cursor: pointer; }
+nav.states button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+main { padding: 20px 28px 40px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.col h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.col .rule { margin: 2px 0 10px; color: var(--ink-2); font-size: 14px; }
+.col .rule b { color: var(--ink); }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.col a { color: inherit; }
+.say { margin: 10px 0 0; font-size: 15px; }
+.open { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+h3 { margin: 34px 0 6px; font-size: 20px; font-weight: 600; }
+.pal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-weight: 600; color: var(--ink-2); }
+.sw { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 28px; border-radius: 5px; font-weight: 600; font-size: 13px; border: 1px solid rgb(0 0 0 / .08); }
+.ok { color: #1D6B4C; font-weight: 600; }
+.low { color: #B3261E; font-weight: 600; }
+@media (max-width: 1100px) { .grid, .pal { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Millime : trois directions visuelles, à comparer</h1>
+  <p>Mêmes écrans, mêmes données, mêmes textes : seule l'apparence change. Choisissez une direction ; ensuite tous les écrans seront refaits dans celle-ci. Rien n'est validé : c'est un tour de choix. Captures à la vraie taille 1366 × 768 ; chaque fichier se teste aussi en 1024 × 768.</p>
+  <nav class="states" id="states" aria-label="État affiché"></nav>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+
+  <h3>Couleurs et contrastes (calculés en direct, WCAG 2)</h3>
+  <p class="open">Texte normal : 4,5:1 minimum. Grands chiffres (≥ 24 px, ou ≥ 19 px gras) : 3:1. Les lignes « non requis » (texte désactivé, couleur décorative) sont là pour information.</p>
+  <div class="pal" id="pal"></div>
+</main>
+<script>
+const STATES = [
+  ['pret', 'Caisse : prêt à encaisser'], ['inconnu', 'Caisse : code-barres inconnu'],
+  ['paiement', 'Paiement : choisir le moyen'], ['partiel', 'Paiement : reste à payer'],
+  ['montant', 'Paiement : montant tapé'], ['rendu', 'Vente enregistrée : espèces'], ['carte', 'Vente enregistrée : carte']
+];
+const DIRS = [
+  { k: 'A', name: 'A · Calme raffiné', rule: '<b>Garde</b> la règle couleur calme.',
+    say: 'Une caisse claire et posée, couleur pierre calcaire. Seul le bouton « Encaisser » est en couleur ; la marque (figue) n\'apparaît que sur le logo. Reposant pour une journée entière, mais discret.' },
+  { k: 'B', name: 'B · Couleur de marque', rule: '<b>Garde</b> la règle : la couleur porte le cadre, jamais une catégorie.',
+    say: 'Le bleu de Sidi Bou Saïd encadre l\'écran ; le ticket et les touches sont blancs comme un mur chaulé. La caisse a une vraie identité, et le vert « Encaisser » reste le seul bouton coloré.' },
+  { k: 'C', name: 'C · Expressive', rule: '<b>Enfreint la règle couleur calme (CLAUDE.md).</b>',
+    say: 'Une couleur par famille de produits (boulangerie, légumes, fruits, vrac) et un bandeau indigo pour les montants. Vivant et vite repérable, mais les couleurs des familles se rapprochent de celles des alertes.' }
+];
+const grid = document.getElementById('grid'), nav = document.getElementById('states');
+let cur = new URLSearchParams(location.hash.slice(1)).get('state') || 'pret';
+function draw() {
+  nav.innerHTML = STATES.map(([id, t]) => `<button data-s="${id}" aria-pressed="${id === cur}">${t}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; history.replaceState(null, '', '#state=' + cur); draw(); });
+  grid.innerHTML = DIRS.map(d => `<section class="col"><h2>${d.name}</h2><p class="rule">${d.rule}</p>
+    <a href="Direction%20${d.k}.html#state=${cur}&w=1366"><img class="shot" src="png/${d.k}-${cur}.png" width="1366" height="768" alt="Direction ${d.k}, état ${cur}"></a>
+    <p class="say">${d.say}</p>
+    <p class="open">Ouvrir : <a href="Direction%20${d.k}.html#state=${cur}&w=1366">1366 × 768</a> · <a href="Direction%20${d.k}.html#state=${cur}&w=1024">1024 × 768</a></p></section>`).join('');
+}
+draw();
+
+/* contrast (WCAG 2 relative luminance) */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const PAL = {
+  A: [
+    ['Encre sur feuille', '#1C1F24', '#FCFBF9', 4.5], ['Texte secondaire sur feuille', '#565B63', '#FCFBF9', 4.5],
+    ['Texte secondaire sur pied du ticket', '#565B63', '#F3F1EC', 4.5], ['Texte secondaire sur pierre', '#565B63', '#E6E3DD', 4.5],
+    ['Encaisser (blanc sur vert)', '#FFFFFF', '#1D6B4C', 4.5], ['Erreur (rouge sur feuille)', '#B3261E', '#FCFBF9', 4.5],
+    ['Alerte appareil (ambre sur feuille)', '#8C5A00', '#FCFBF9', 4.5], ['Marque figue sur pierre (logo)', '#5A2A54', '#E6E3DD', 3],
+    ['Désactivé (non requis)', '#8D9198', '#FCFBF9', 0]
+  ],
+  B: [
+    ['Blanc sur bleu (barre, rendu)', '#FFFFFF', '#14508F', 4.5], ['Texte secondaire sur bleu', '#C9DAEE', '#14508F', 4.5],
+    ['Encre sur blanc', '#0F2236', '#FFFFFF', 4.5], ['Texte secondaire sur blanc', '#4A5C70', '#FFFFFF', 4.5],
+    ['Texte secondaire sur pied du ticket', '#4A5C70', '#F1F5F9', 4.5], ['Titre du ticket (bleu sur blanc)', '#14508F', '#FFFFFF', 4.5],
+    ['Encaisser (blanc sur vert)', '#FFFFFF', '#177A4B', 4.5], ['Erreur (rouge sur blanc)', '#B42318', '#FFFFFF', 4.5],
+    ['Alerte appareil (ambre sur blanc)', '#8A5800', '#FFFFFF', 4.5], ['Alerte dans la barre bleue (ambre clair)', '#FFC861', '#14508F', 4.5],
+    ['Vert contre bleu (sans liseré, non requis)', '#177A4B', '#14508F', 0]
+  ],
+  C: [
+    ['Blanc sur indigo (barre, total)', '#FFFFFF', '#2B1D5E', 4.5], ['Texte secondaire sur indigo', '#CFC8EA', '#2B1D5E', 4.5],
+    ['Encre sur blanc', '#1A1530', '#FFFFFF', 4.5], ['Texte secondaire sur blanc', '#514B66', '#FFFFFF', 4.5],
+    ['Encaisser (blanc sur vert)', '#FFFFFF', '#15803D', 4.5], ['Erreur (blanc sur rouge plein)', '#FFFFFF', '#B42318', 4.5],
+    ['Alerte (encre sur ambre plein)', '#2E2000', '#F2B233', 4.5],
+    ['Boulangerie (texte sur teinte)', '#4A3500', '#F5E1AE', 4.5], ['Légumes', '#0B3D2C', '#BCE5D5', 4.5],
+    ['Fruits', '#5C0F25', '#F7C6D1', 4.5], ['Vrac', '#29206A', '#D5D1F3', 4.5],
+    ['Teinte Légumes contre vert Encaisser (non requis)', '#BCE5D5', '#15803D', 0],
+    ['Teinte Fruits contre rouge erreur (non requis)', '#F7C6D1', '#B42318', 0]
+  ]
+};
+document.getElementById('pal').innerHTML = Object.entries(PAL).map(([k, rows]) => `<section><h2 style="font-size:17px;margin:0 0 6px">Direction ${k}</h2>
+  <table><thead><tr><th>Paire</th><th>Aperçu</th><th>Rapport</th></tr></thead><tbody>${rows.map(([t, fg, bg, min]) => { const r = ratio(fg, bg);
+    return `<tr><td>${t}<br><span style="color:#565B63">${fg} / ${bg}</span></td><td><span class="sw" style="color:${fg};background:${bg}">17,427</span></td>
+      <td class="${!min ? '' : r >= min ? 'ok' : 'low'}">${r.toFixed(2)}:1${min ? (r >= min ? ' ok' : ' faible') : ''}</td></tr>`; }).join('')}</tbody></table></section>`).join('');
+</script>
+</body>
+</html>

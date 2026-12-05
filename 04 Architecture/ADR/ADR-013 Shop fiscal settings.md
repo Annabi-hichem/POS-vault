@@ -98,7 +98,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
   - **Why:** prices are TTC (A1), so the amount the customer pays doesn't depend on the rate. Only the VAT split does, and it must use the rate in force at the moment of sale, which is the commit.
   - **Sale lines only:** `TicketFinalisation` resolves the bp of each sale line's VAT code inside its transaction, snapshots it on the line, and **computes the per-rate totals from those bp, not from the cart's figures**. The cart may preview VAT; the stored and printed figures come from the commit.
   - **Refund lines copy the original line's `VatRateBp`** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4). So a refund after a rate change reverses VAT at the rate originally charged, not at the new rate.
-  - **When a line is added, the cart still refuses a product whose VAT code doesn't exist** ([[Sale finalisation]] l.191). The code must exist at add time; its bp is resolved at commit.
+  - **When a line is added, the cart still refuses a product whose VAT code doesn't exist** ([[Sale finalisation]] l.291). The code must exist at add time; its bp is resolved at commit.
 - **Two rows with the same code and the same `ValidFrom`:** the later-inserted row wins. This is how a wrong future row is corrected without an `UPDATE`.
   - "Later" is an insert sequence, `Seq`, assigned in the insert transaction. It is not `CreatedAtUtc`, which depends on the clock.
   - It is not the GUID v7 Id either: the [[Data Model]] (l.15) says never to sort by Id, because GUID v7 is not strictly ordered within a millisecond.
@@ -187,10 +187,10 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
    - the cash-rounding step stays as today until Q16 is answered.
 5. **[[Data Model]] `TillSettings`:** replace "paper width" with the printer-profile fields from the Sprint 2 spec.
 6. **[[Sale finalisation]]:**
-   - l.55: snapshot only the VAT **code** at add time;
-   - l.114: the cart's per-rate totals are a preview only;
+   - l.57: snapshot only the VAT **code** at add time;
+   - l.125: the cart's per-rate totals are a preview only;
    - at commit, `TicketFinalisation` resolves the bp of **sale lines** and computes the stored per-rate totals;
-   - l.191 stays: a missing VAT code is refused at add time;
+   - l.291 stays: a missing VAT code is refused at add time;
    - **[[Refund]]:** refund lines copy the original line's bp (ADR-011 §4) and are never re-resolved.
 7. **[[ADR-010 Money VAT rounding and Z report]] §8, narrow dated note:** the stamp amount stays a free value in `StoreSettings` until Q6 is answered (ADR-013 C5). It then becomes dated data (ADR-013 §1), and only the opt-in stays per shop. This matches follow-up 4.
 8. **[[ADR-012 Users roles and permissions]]:** state the `Settings` scope (store, VAT rates, receipt details, regime, device, backup) in the ADR text.
@@ -221,7 +221,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - **[[ADR-010 Money VAT rounding and Z report]] §8 (accepted):** "a configurable fixed amount per ticket" for the stamp. Under §1 the amount is dated data, not a free setting. Narrow dated note: follow-up 7.
 - **[[Data Model]] l.104–105 and l.115:** `Store` holds the receipt fields as mutable columns, and the regime "waits" on `StoreSettings`. This conflicts with §5. Fix: follow-ups 1–4.
 - **[[Data Model]] l.29:** `VatRate` is "insert-only by convention". §4 proposes trigger protection (follow-up 3).
-- **[[Sale finalisation]] l.55 and l.114:** they snapshot the bp at add time and compute VAT on the cart. §4 resolves the bp at commit (follow-up 6).
+- **[[Sale finalisation]] l.57 and l.125:** they snapshot the bp at add time and compute VAT on the cart. §4 resolves the bp at commit (follow-up 6).
 - **[[ADR-008 Hardware abstraction]] §5:** consistent. The printer profile is a till device setting, as its row in ADR-005 says.
 - **[[UI-UX Principles]] screen inventory:** no Shop settings screen and no first-run setup screen (§4 gap).
 
