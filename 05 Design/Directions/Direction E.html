@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction E · Médina · Millime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Direction E, « Médina » : whitewash sheets on sand, an indigo bar with a zellige frieze, and the ticket set in a doorway arch.
+   The motif lives in the frame only (frieze + arch moulding). Terracotta and olive never touch a control or a message:
+   red stays crimson and only appears inside the white sheet with an icon; the action green is a blue-green, never olive. */
+:root {
+  --font: "El Messiri", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --sand: #E6D8C1;
+  --chaux: #FBF7EF; --chaux-2: #F2EADB; --press: #EADFCB;
+  --line: #E0D3BC; --line-strong: #A8957A;
+  --ink: #2B2118; --ink-2: #67563F; --ink-3: #9F8F7B;
+  --indigo: #1F3A5F; --on-indigo: #FFFFFF; --on-indigo-2: #C9D6E6;
+  --terra: #A9573B; --olive: #6E7240;
+  --go: #0F6B5A; --go-press: #0A5547; --go-ink: #FFFFFF;
+  --err: #B0122C; --warn: #8A5A00;
+  --r: 8px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #CDBEA5; color: var(--ink); font: 18px/1.3 var(--font); font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: #E9CDBF; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+.ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 18px; height: 18px; }
+.ic-m { width: 30px; height: 30px; }
+
+.review { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 6px 16px; padding: 8px 16px; background: #FAFAF8; color: #1C1F24; border-bottom: 1px solid #CFCBC4; font: 15px/1.35 "Segoe UI", system-ui, sans-serif; }
+.review b { font-weight: 600; } .review .meta { color: #565B63; }
+.review .nav { display: flex; align-items: center; gap: 6px; }
+.review select { font: inherit; padding: 6px 8px; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; min-width: 240px; }
+.review .step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; }
+.review .widths { display: flex; gap: 4px; align-items: center; color: #565B63; }
+.review .widths button { padding: 5px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: #1C1F24; }
+.review .widths button[aria-pressed="true"] { border-color: #1C1F24; }
+.review .caption { grid-column: 1 / -1; color: #3E434A; margin: 0; }
+.stage { padding: 12px; display: flex; justify-content: center; }
+.scaler { transform-origin: 0 0; }
+body.clean .review { display: none; }
+body.clean .stage { padding: 0; justify-content: flex-start; }
+
+.till {
+  width: var(--w); height: 768px; overflow: hidden; position: relative;
+  container-type: inline-size; container-name: till;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: 74px minmax(0, 1fr) 96px;
+  grid-template-areas: "bar bar" "ticket side" "ticket pay"; column-gap: 16px; row-gap: 12px; padding: 0 14px 14px;
+  background: var(--sand);
+}
+.till[data-w="1366"] { --w: 1366px; --side: 500px; }
+.till[data-w="1024"] { --w: 1024px; --side: 384px; }
+
+/* frame: indigo bar + zellige frieze (the only ornament) */
+.bar { grid-area: bar; margin: 0 -14px; position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0 14px 20px 20px; background: var(--indigo); color: var(--on-indigo); font-size: 17px; }
+.bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background-color: var(--sand);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='%23A9573B'%3E%3Crect x='4' y='4' width='12' height='12'/%3E%3Crect x='4' y='4' width='12' height='12' transform='rotate(45 10 10)'/%3E%3C/g%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%23E6D8C1'/%3E%3Crect x='26' y='6' width='8' height='8' fill='%236E7240' transform='rotate(45 30 10)'/%3E%3Cpath d='M0 .5h40M0 19.5h40' stroke='%23A9573B'/%3E%3C/svg%3E");
+  background-size: 40px 20px; border-top: 2px solid var(--terra);
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.brand svg { width: 28px; height: 28px; color: var(--chaux); --mark-ink: var(--indigo); }
+.brand .wm { font-weight: 700; font-size: 23px; }
+.who { display: flex; align-items: center; gap: 8px; white-space: nowrap; padding-left: 14px; border-left: 1px solid #3F5A80; }
+.who .role { color: var(--on-indigo-2); }
+.bar-btn { height: 48px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: none; color: inherit; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bar-btn:active { background: #17304F; }
+.devices { flex: 1; }
+.clock { color: var(--on-indigo-2); white-space: nowrap; }
+
+/* the ticket, set in a doorway arch (frame: whitewash with a terracotta moulding) */
+.ticket {
+  grid-area: ticket; display: flex; flex-direction: column; min-height: 0; margin-top: 8px;
+  background: var(--chaux); border-radius: 50% 50% 14px 14px / 70px 70px 14px 14px; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 6px var(--sand), 0 0 0 7px var(--terra);
+}
+.arch { flex: none; text-align: center; padding: 18px 0 0; }
+.arch h1 { margin: 0; font-size: 25px; font-weight: 700; line-height: 1.1; }
+.tools { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 4px 12px 8px 24px; border-bottom: 1px solid var(--line); }
+.tools .count { flex: 1; color: var(--ink-2); font-size: 16px; }
+.btn { height: 48px; min-width: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--chaux); display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-size: 17px; font-weight: 500; }
+.btn:active { background: var(--press); }
+.btn:disabled { color: var(--ink-3); border-color: var(--line); background: transparent; cursor: default; }
+.list { list-style: none; margin: 0; padding: 0 0 4px; overflow: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.line { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 4px 24px; border-bottom: 1px solid var(--line); }
+.line:last-child { border-bottom: 0; }
+.l-row { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.l-name { font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; max-width: 70%; }
+.lead { flex: 1; min-width: 20px; border-bottom: 2px dotted var(--line-strong); transform: translateY(-5px); }
+.l-amt { font-size: 24px; font-weight: 600; }
+.l-detail { font-size: 16px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.tot { flex: none; height: 96px; background: var(--chaux-2); border-top: 2px solid var(--ink); padding: 8px 24px 8px; display: flex; flex-direction: column; justify-content: center; }
+.tot .subl { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tot .main { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.tot .main span { font-size: 24px; font-weight: 700; }
+.tot .main strong { font-size: 54px; line-height: 1.02; font-weight: 700; }
+.tot .main strong small, .due strong small, .t-a small, .t-big small { font-size: .45em; font-weight: 500; margin-left: 6px; }
+
+.pay { grid-area: pay; display: flex; }
+.go { flex: 1; border: 0; border-radius: 8px; background: var(--go); color: var(--go-ink); font-size: 32px; font-weight: 700; }
+.go:active { background: var(--go-press); }
+.due { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding: 0 10px; border-top: 2px solid var(--ink); }
+.due span { color: var(--ink-2); font-size: 18px; }
+.due strong { font-size: 42px; line-height: 1.05; font-weight: 700; }
+
+/* side: quick keys as a two-column list of whitewash tiles */
+.side { grid-area: side; display: flex; flex-direction: column; min-height: 0; gap: 8px; padding-top: 8px; }
+.search { height: 56px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--chaux); color: var(--ink-2); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 18px; color: var(--ink); }
+.search input::placeholder { color: var(--ink-2); }
+.k-title { margin: 2px 2px 0; font-size: 16px; font-weight: 600; color: var(--ink-2); }
+.keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+.key { text-align: left; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--chaux); padding: 0 14px; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.key:active { background: var(--press); }
+.key .kn { font-size: 18px; font-weight: 600; line-height: 1.15; }
+.key .kp { font-size: 16px; color: var(--ink-2); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.key .ic-s { color: var(--ink-2); width: 16px; height: 16px; }
+
+/* side: payment */
+.panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.p-head { display: flex; align-items: center; gap: 10px; min-height: 48px; flex: none; }
+.p-head h2 { margin: 0; font-size: 28px; font-weight: 700; flex: 1; }
+.hint { margin: 0; color: var(--ink-2); font-size: 16px; }
+.tenders { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1.3fr .8fr; gap: 8px; }
+.tender { border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--chaux); display: flex; align-items: center; gap: 12px; padding: 0 18px; text-align: left; min-height: 56px; }
+.tender:active { background: var(--press); }
+.t-l { flex: 1; font-size: 20px; font-weight: 600; }
+.t-l small { display: block; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.t-a { font-size: 28px; font-weight: 700; }
+.notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.notes .tender { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0 12px; }
+.t-big { font-size: 32px; font-weight: 700; line-height: 1.05; }
+.t-sub { font-size: 16px; color: var(--ink-2); display: flex; flex-direction: column; line-height: 1.2; margin-top: 4px; }
+.covers .t-sub b { color: var(--ink); }
+.t-sub b { font-weight: 500; }
+.covers .t-sub b { font-weight: 700; }
+.split { flex: none; border-top: 1px solid var(--line-strong); margin-top: 12px; padding-top: 24px; }
+.tender.card { width: 100%; height: 88px; }
+
+@container till (max-width: 1100px) {
+  .bar { gap: 8px; }
+  .who .role, .clock .date, .brand .wm { display: none; }
+  .l-name { font-size: 18px; max-width: 64%; }
+  .tot .main strong { font-size: 44px; }
+  .go { font-size: 28px; }
+  .key .kn { font-size: 16px; }
+  .key { padding: 0 10px; }
+  .notes .tender { padding: 0 8px; }
+  .t-big { font-size: 27px; }
+  .t-a { font-size: 26px; }
+  .due strong { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="currentColor"/><path d="M7 18.5v-8.2M7 12.2a3 3 0 0 1 6 0v6.3M13 12.2a3 3 0 0 1 6 0v6.3" fill="none" style="stroke: var(--mark-ink, #fff)" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.4 2 8 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></symbol>
+</svg>
+
+<header class="review" id="review">
+  <span><b>Direction E · Médina</b> <span class="meta">tour 2 · pas validé · enfreint la règle couleur calme (CLAUDE.md) · 06/12/2026</span></span>
+  <span class="nav">
+    <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
+    <select id="pick" aria-label="État affiché"></select>
+    <button class="step" id="next" aria-label="État suivant"><svg class="ic ic-s"><use href="#i-right"/></svg></button>
+  </span>
+  <span></span>
+  <span class="widths" role="group" aria-label="Taille d'écran">Écran
+    <button data-w="1366" aria-pressed="true">1366 × 768</button>
+    <button data-w="1024" aria-pressed="false">1024 × 768</button>
+  </span>
+  <p class="caption" id="caption"></p>
+</header>
+<div class="stage" id="stage"><div class="scaler" id="scaler"><div class="till" id="till" data-w="1366"></div></div></div>
+
+<script>
+const rnd = (n, d) => Math.floor((2 * n + d) / (2 * d));
+const NB = ' ';
+const fmt = m => { const neg = m < 0; m = Math.abs(m);
+  return (neg ? '−' : '') + String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + String(m % 1000).padStart(3, '0'); };
+const P = {
+  lait: { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350 },
+  spag: { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980 },
+  bag:  { name: 'Baguette', qty: 2, unit: 190 },
+  eau:  { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750 },
+  pois: { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900 },
+  har:  { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200 },
+  oli:  { name: 'Olives noires', label: true, amount: 4320 }
+};
+const amt = l => l.label ? l.amount : l.grams ? rnd(l.perKg * l.grams, 1000) : l.qty * l.unit;
+const detail = l => l.label ? 'Étiquette balance' : l.grams ? `${fmt(l.grams)}${NB}kg × ${fmt(l.perKg)}${NB}DT/kg` : `${l.qty} × ${fmt(l.unit)}${NB}DT`;
+const KEYS = [
+  { n: 'Baguette', p: 190 }, { n: 'Œuf (pièce)', p: 380 }, { n: 'Persil (botte)', p: 500 },
+  { n: 'Tomates', p: 2490, kg: 1 }, { n: 'Pommes de terre', p: 1900, kg: 1 }, { n: 'Oignons', p: 1600, kg: 1 },
+  { n: 'Piments', p: 3200, kg: 1 }, { n: 'Bananes', p: 6500, kg: 1 }, { n: 'Pommes', p: 5900, kg: 1 },
+  { n: 'Sucre (vrac)', p: 1400, kg: 1 }, { n: 'Pois chiches (vrac)', p: 4900, kg: 1 }, { n: 'Amandes', p: 38000, kg: 1 }
+];
+const FULL = ['lait', 'spag', 'bag', 'eau', 'pois', 'har', 'oli'];
+const DISCOUNT = 500;
+const SUB = FULL.reduce((s, k) => s + amt(P[k]), 0);
+const DUE = SUB - DISCOUNT;
+
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const money = m => `${fmt(m)}<small>DT</small>`;
+const bar = () => `<header class="bar">
+    <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm">Millime</span></span>
+    <span class="who">${icon('user')}<b>Sami</b><span class="role">Caissier</span></span>
+    <button class="bar-btn">${icon('swap', 'ic-s')}Changer d'utilisateur</button>
+    <span class="devices"></span>
+    <span class="clock"><span class="date">dim. 6 déc. · </span>10:42</span>
+    <button class="bar-btn">${icon('menu')}Menu</button></header>`;
+const line = k => { const l = P[k];
+  return `<li class="line"><div class="l-row"><span class="l-name">${l.name}</span><span class="lead"></span><span class="l-amt">${fmt(amt(l))}</span></div>
+    <div class="l-detail">${l.grams || l.label ? icon('scale', 'ic-s') : ''}${detail(l)}</div></li>`; };
+const ticket = lock => `<section class="ticket" aria-label="Ticket">
+    <div class="arch"><h1>Ticket en cours</h1></div>
+    <div class="tools"><span class="count">${FULL.length} lignes</span><button class="btn" ${lock ? 'disabled' : ''}>Remise sur le ticket</button><button class="btn" ${lock ? 'disabled' : ''}>Annuler le ticket</button></div>
+    <ul class="list" id="list">${FULL.map(line).join('')}</ul>
+    <div class="tot"><div class="subl">Sous-total ${fmt(SUB)}${NB}DT · Remise sur le ticket ${fmt(-DISCOUNT)}${NB}DT</div>
+      <div class="main"><span>Total</span><strong>${money(DUE)}</strong></div></div></section>`;
+const quick = () => `<aside class="side" aria-label="Articles sans code-barres">
+    <label class="search">${icon('search')}<input placeholder="Chercher un article (nom ou code)"></label>
+    <h2 class="k-title">Touches rapides</h2>
+    <div class="keys">${KEYS.map(k => `<button class="key"><span class="kn">${k.n}</span><span class="kp">${k.kg ? icon('scale', 'ic-s') : ''}${fmt(k.p)}${NB}DT${k.kg ? '/kg' : ''}</span></button>`).join('')}</div></aside>`;
+const payPanel = () => {
+  const notes = [5, 10, 20, 50].map(v => { const t = v * 1000, c = t >= DUE;
+    return `<button class="tender${c ? ' covers' : ''}"><span class="t-big">${v}<small>DT</small></span><span class="t-sub">${c ? 'rendu' : 'reste'}<b>${fmt(Math.abs(t - DUE))}</b></span></button>`; }).join('');
+  return `<aside class="side"><section class="panel" aria-label="Paiement">
+    <div class="p-head"><h2>Paiement</h2><button class="btn">Annuler</button></div>
+    <p class="hint">Un appui enregistre la vente dès que le total est couvert.</p>
+    <div class="tenders">
+      <button class="tender"><span class="t-l">Compte juste</span><span class="t-a">${money(DUE)}</span></button>
+      <div class="notes">${notes}</div>
+      <button class="tender">${icon('keypad')}<span class="t-l">Autre montant</span></button>
+    </div>
+    <div class="split"><button class="tender card">${icon('card', 'ic-m')}<span class="t-l">Carte<small>Après l'accord du terminal</small></span><span class="t-a">${money(DUE)}</span></button></div>
+  </section></aside>`; };
+const pay = paying => paying
+  ? `<div class="pay"><div class="due" aria-live="polite"><span>À payer</span><strong>${money(DUE)}</strong></div></div>`
+  : `<div class="pay"><button class="go">Encaisser</button></div>`;
+
+const S = [
+  { id: 'pret', t: 'Prêt à encaisser',
+    cap: 'Murs chaulés sur fond de sable, barre indigo et frise de zellige en haut ; le ticket s\'ouvre sous un arc, comme une porte de la médina. Les points de conduite relient chaque article à son montant. Le motif reste dans le cadre.',
+    html: () => bar() + ticket(0) + quick() + pay(0) },
+  { id: 'paiement', t: 'Paiement : choisir le moyen',
+    cap: 'Le paiement remplace les touches, le ticket reste sous son arc. « Encaisser » devient « À payer » (inerte). « Carte » est à part, en bas, après un trait.',
+    html: () => bar() + ticket(1) + payPanel() + pay(1) }
+];
+
+const till = document.getElementById('till'), pick = document.getElementById('pick');
+const params = new URLSearchParams(location.hash.slice(1));
+let cur = Math.max(0, S.findIndex(s => s.id === params.get('state')));
+let width = params.get('w') === '1024' ? '1024' : '1366';
+if (params.has('clean')) document.body.classList.add('clean');
+pick.innerHTML = S.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+function show() {
+  const s = S[cur]; till.dataset.w = width; till.innerHTML = s.html(); pick.value = cur;
+  document.getElementById('caption').textContent = s.cap;
+  document.querySelectorAll('.widths button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === width)));
+  const p = new URLSearchParams({ state: s.id, w: width }); if (document.body.classList.contains('clean')) p.set('clean', '');
+  history.replaceState(null, '', '#' + p.toString().replace('clean=', 'clean')); fit();
+}
+function fit() {
+  const sc = document.getElementById('scaler');
+  if (document.body.classList.contains('clean')) { sc.style.transform = ''; return; }
+  const w = +width, k = Math.min(1, (innerWidth - 24) / w, (innerHeight - document.getElementById('review').offsetHeight - 24) / 768);
+  sc.style.transform = k < 1 ? `scale(${k})` : ''; sc.style.width = w * k + 'px'; sc.style.height = 768 * k + 'px';
+}
+pick.addEventListener('change', () => { cur = +pick.value; show(); });
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + S.length) % S.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % S.length; show(); };
+document.querySelectorAll('.widths button').forEach(b => b.onclick = () => { width = b.dataset.w; show(); });
+addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') document.getElementById('next').click(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); });
+addEventListener('resize', fit);
+show();
+</script>
+</body>
+</html>

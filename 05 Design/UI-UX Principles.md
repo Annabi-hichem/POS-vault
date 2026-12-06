@@ -12,6 +12,7 @@ status: idea
 - Designed for **1366×768 touch**, checked at **1024×768**; must fit the screen (interview 01's current tool doesn't)
 - **Touch targets ≥ 48 px** in both directions *(proposed 2026-12-05, from the Checkout V1 review)*
 - **Colour, one rule per meaning** *(proposed 2026-12-05)*: green = the main action only; red = what the user asked for did not happen; amber = a device needs attention; destructive actions stay neutral (protected by undo or confirmation)
+- **No violet** *(product owner, 2026-12-06)*: no violet, purple, lavender, plum, mauve or violet-leaning indigo anywhere (accent, ground, gradient, tint); it reads as "not human"
 - **Status only when the till can know it** *(proposed 2026-12-05)*: no "ready" or "printing" claim a device can't report (CLAUDE.md: motion only when it tells the truth)
 
 ## Screen inventory (proposed 2026-12-03)
