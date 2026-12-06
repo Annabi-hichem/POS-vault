@@ -9,6 +9,8 @@ updated: 2026-12-06
 > - ✅ **verified**: read in the official text;
 > - 🟡 **official notice**: Ministry of Finance page, but not the legal text itself;
 > - ⚠️ **unverified**: press or vendor sources only, or not found. Never design on it until the accountant confirms.
+> - *Added 2026-12-06:* **✅ (DGELF)**: read in the **official consolidated code** published by the Ministry of Finance (DGELF) on jibaya.tn. It is official, but it is a consolidation, not the JORT, and it stops at its update date (the VAT Code copy is "à jour au 1er janvier 2023", so LF 2024–2026 changes are not in it).
+> - *Added 2026-12-06:* **✅ (copy)**: read in a non-official consolidation (lois.tn) that agrees with an official text where both were read. Good enough to design on, not to quote in a dispute.
 >
 > Open points go to [[Questions for the accountant]].
 
@@ -21,6 +23,135 @@ updated: 2026-12-06
 3. **B2C receipts** don't appear to fall under the e-invoicing obligation. **B2B invoices** for services do, since 1 January 2026. A v1 that sells mostly to consumers can keep e-invoicing out of scope. ⚠️ To confirm.
 4. **No no-go found** for retail. The risk is that NACEF is extended to retail later. Our design already matches its spirit: append-only tickets (ADR-005), immutable Z reports (BR-002), and every operation logged. Keep a seam so a fiscal module can be plugged in later.
 5. *Added 2026-12-06.* **Cash rounding: no Tunisian rule found either way.** Rounding cash to 10 millimes is street practice (the 1, 2 and 5 millime coins are still legal tender ⚠️ but unused ⚠️, from press and the product owner's observation). It isn't a no-go; how to record it is an accountant question (Q16). See [[#Cash denominations and cash rounding (added 2026-12-06)]].
+
+### Summary update 2026-12-06 (after the research round below)
+Items 2 and 3 above are now backed by official texts. Details and quotes: [[#Research round 2026-12-06 (three AI reports, verified)]].
+- **Item 2 → ✅.** NACEF covers only businesses that sell prepared or ready-to-eat food or drink **and** offer on-site consumption, as a main or secondary activity (arrêté of 14/10/2025 art. 1, JORT n° 125; decree 2019-1126 art. 1). A grocery or supérette **without on-site consumption is outside**. **Still a no-go trigger:** a supérette that adds a coffee machine or ready meals **with** a place to consume them could fall inside ("à titre … secondaire"). ADR-006's "no on-site consumption" must stay a hard condition of the v1 customer.
+- **Item 3 → 🟡.** The official procedures portal lists the e-invoicing obligations; retail sales to consumers are not among them, and medicine and fuel sales are covered "sauf les détaillants" (idaraty.tn, updated 2026-11-09).
+- **New, major: most of a grocery's food sales are VAT-exempt at retail.** VAT Code art. 1 §II 11 (✅ DGELF): retailers become VAT-liable from **100 000 DT** of annual turnover, but **food (except alcohol), price-homologated products and medicines are exempt** when sold at retail. So "Exonéré" is the main VAT code of a grocery, not an edge case. Non-food (cleaning, hygiene) stays taxable. **Exempt is not 0 %:** the Code has no 0 % rate, and exempt sales give no deduction right.
+- **New, major: the retailer's daily document is a "facture globale".** VAT Code art. 18 II (✅ DGELF): a VAT-liable retailer invoices professional buyers and anyone who asks, and **every day issues one global invoice** for the other sales. Retailers without compliant accounting record that turnover daily « sur la base de l'arrêté de caisse ». This is the first official text that gives a till's daily closing a legal role for our business type. And art. 6 I 11) lets the VAT on those sales be computed from **purchase ratios**, not from the till's per-rate split.
+- **New: retention 10 years ✅** (law 96-112 art. 25, JORT); invoices at least 3 years (law 2015-36 art. 33).
+- **New: displayed price = cash price, all taxes included ✅** (law 2015-36 art. 29). Confirms ADR-010 A1. It also bears on ADR-014: rounding cash **up** collects more than the « prix au comptant » (Q16f).
+- **No new no-go** for grocery / supérette retail.
+
+## Research round 2026-12-06 (three AI reports, verified)
+> **Inputs:** three AI research reports (ChatGPT, Gemini, Claude), kept unchanged as unverified input in `03 Domain/Research inputs/` ([[2026-12-06 ChatGPT]], [[2026-12-06 Gemini]], [[2026-12-06 Claude]]). The reports are **not sources**. Every row below was re-read in the source named, on 2026-12-06, and quoted in the original language. A row that could not be opened stays ⚠️, whatever the reports said.
+> **Reading limits:** official PDFs were read as extracted text. The decree 2019-1126 is the DGI's processed copy ("1126 traité fr.pdf"), not the JORT page. The VAT Code is the DGELF consolidation as of 1 January 2023: **changes made by LF 2024, LF 2025 and LF 2026 are not in it**.
+
+### R1. NACEF scope (decree 2019-1126 art. 1, arrêté of 14/10/2025)
+| Finding | Source (date) | Status |
+|---|---|---|
+| Decree art. 1: « Les entreprises prestataires de services de consommation sur place … doivent mettre en place « une caisse enregistreuse » ». | Décret gouvernemental n° 2019-1126 du 26/11/2019, DGI copy: https://jibaya.tn/wp-content/uploads/2025/10/1126%20trait%C3%A9%20fr.pdf | ✅ (DGI copy) |
+| Arrêté art. 1 defines the businesses covered: those that act « à titre principale ou secondaire, de vente de nourriture et/ou de boissons préparés ou prêts à la consommation et fournissent à leurs clients des services de consommation sur place. » | Arrêté du ministre des finances du 14/10/2025, JORT n° 125, p. 2664: https://jort.tn/view/journal-officiel/fr/2025/125/arrete-2025-10-14-fixant-criteres-classification-entreprises-prestataires-services/ (also https://jibaya.tn/wp-content/uploads/2025/10/arrete-14Oct25.pdf) | ✅ |
+| Phases (arrêté art. 2): 1/11/2025 personnes morales running classified tourist restaurants, tea rooms, 2nd/3rd category cafés; 1/7/2026 other personnes morales; 1/7/2027 personnes physiques under the régime réel; 1/7/2028 other personnes physiques. Upgrades the 🟡 row in the NACEF table below. | Same | ✅ |
+| **Verdict:** the test has two parts, both needed: (1) selling prepared or ready-to-eat food or drink, and (2) providing on-site consumption. A grocery or supérette with no on-site consumption fails (2), so it is **outside**. No text says "épiceries are excluded"; the conclusion follows from the positive definition. | Reading of the two texts above | ✅ (reading) |
+| **Caveat, possible no-go:** "à titre … secondaire" means a supérette that sells coffee, sandwiches or ready meals **and** gives a place to consume them would be covered, from 1/7/2026 (company) or 1/7/2027–2028 (individual). | Same | ✅ (reading); where "a place to consume" starts (a standing shelf? two chairs?) is not defined: ⚠️, Q2 |
+| Legal basis art. 59 ter Code IRPP/IS (cited by ChatGPT and Claude, from lois.tn and the arrêté's visas). | Not read | ⚠️ |
+
+### R2. Consumer law: law 2015-36 art. 29 and 33
+| Finding | Source (date) | Status |
+|---|---|---|
+| Art. 29: « Le prix affiché est le prix au comptant toutes taxes comprises et en monnaie nationale. » **Confirms ADR-010 A1** (shelf price is TTC) as a legal rule, not only practice. | Loi n° 2015-36 du 15/09/2015, JORT n° 77 (25/09/2015): https://jort.tn/view/journal-officiel/fr/2015/77/loi-2015-36/ | ✅ |
+| Art. 29: « Le détaillant ou prestataire de service est tenu de délivrer la facture à tout consommateur qui en fait la demande. » So the till must be able to produce an **invoice on request** for any customer. | Same | ✅ |
+| Art. 29 also makes an invoice compulsory for some sectors or above an amount, set by an arrêté of the commerce minister. **That arrêté was not found.** | Same; arrêté not found | ✅ that it exists in the law; content ⚠️ (Q28) |
+| Art. 33: the invoice mentions (number, parties, tax IDs, dates, quantity, designation, unit price HT, payment terms, VAT rates and amounts, discounts), and « Le vendeur et l'acheteur doivent la conserver pour une période minimale de trois ans ». Which sales art. 33 covers (all, or between professionals) was not noted in this reading. | Same | ✅ (retention quote); scope ⚠️ |
+| Art. 46: fine of 50 to 2 000 DT. Which articles it sanctions was not noted. | Same | ✅ amount; scope ⚠️ |
+| **Nothing in the law on rounding** a price or a cash payment. | Same (whole law read) | ✅ (absence) |
+
+### R3. VAT Code: the retail food exemption
+| Finding | Source (date) | Status |
+|---|---|---|
+| Art. 1 §II 11): VAT applies to « La vente des produits en l'état par les commerçants détaillants qui réalisent un chiffre d'affaires annuel global égal ou supérieur à 100000 dinars. Ce seuil couvre toutes les ventes quel que soit leur régime fiscal. » | Code de la TVA, DGELF consolidation « à jour au 1er janvier 2023 »: https://jibaya.tn/wp-content/uploads/2024/02/Code-de-la-taxe-sur-la-valeur-ajoutee-2023_compressed.pdf | ✅ (DGELF) |
+| Same paragraph: « Sont exonérés de la taxe sur la valeur ajoutée lors de la vente par les commerçants détaillants, les produits alimentaires à l'exclusion des boissons alcoolisées, vins et bière et les produits soumis au régime de l'homologation administrative des prix et les médicaments et les produits pharmaceutiques ». Footnote (LF 2021 art. 25): VAT on medicines « au stade du gros et du détail » abandoned. | Same | ✅ (DGELF) |
+| **How to read it:** the list after « à l'exclusion de » covers only the alcohol items; **price-homologated products and medicines are exempt too**, not excluded from the exemption. Three supports: (1) the Ministry's FAQ lists retail VAT « à l'exclusion des produits alimentaires, des médicaments et produits pharmaceutiques et des produits soumis à l'homologation administrative des prix », i.e. all three outside VAT; (2) the medicine footnote only makes sense if medicines sit inside the exemption; (3) grammar: « et les produits soumis … » is a second subject of « Sont exonérés ». **ChatGPT read it the other way (homologated products excluded from the exemption): wrong. Gemini read it right.** A small-model parse of the Arabic lois.tn text also said "excluded"; it is outweighed by (1) and (2). | finances.gov.tn, « Quels sont les secteurs soumis à la TVA ? » (no date; footer © 2019; read 2026-12-06): https://www.finances.gov.tn/fr/node/890 | ✅ (DGELF) + 🟡 for the reading; accountant to confirm (Q24) |
+| Art. 2 III (LF 2022 art. 33): retailers selling alcoholic drinks are VAT-liable « nonobstant » the 100 000 DT threshold. A grocery that sells beer is liable **whatever its turnover**. | DGELF consolidation | ✅ (DGELF) |
+| Art. 7 rates: **19 %** by default; **7 %** for Tableau B; **13 %** for a list that includes butane in bottles of 13 kg or less and low-voltage electricity. **There is no 0 % rate.** Upgrades the ⚠️ rates row in the VAT table below (as of 1/1/2023; LF 2024–2026 not checked). | DGELF consolidation | ✅ (DGELF) |
+| **Exempt ≠ 0 %:** art. 9 allows deduction only for VAT on purchases used for taxable operations; art. 9 II applies a pro-rata when a business has both, and exempt receipts reduce it; art. 2 bars persons with exempt operations from opting for VAT on them. An exempt sale is outside VAT, with no deduction; a "0 %" sale would be taxable at a nil rate, which the Code does not provide at retail. **Confirms the product owner's 2026-12-06 decision to keep `EXEMPT` as its own VAT code** ([[ADR-010 Money VAT rounding and Z report]] §5 note). | DGELF consolidation | ✅ (DGELF) |
+| Tableau A (exempt at every stage) includes flour, semolina, bread, couscous, ordinary pasta (n° 41), olive oil and edible vegetable oils (n° 43–44), fresh milk (n° 1). Tableau B (7 %) includes tomato paste, harissa, sardines (n° 5), **ordinary soap (n° 6)**, sugar (n° 9 bis), finished pharmaceutical products (n° 4). At retail, the food items of Tableau B are exempt under §II 11; **non-food items such as ordinary soap stay at 7 %**. | DGELF consolidation | ✅ (DGELF), as of 1/1/2023 |
+| **What a grocery's VAT codes look like** (reading): food → Exonéré; non-food → 19 % (most), 7 % (e.g. ordinary soap), 13 % (butane bottles, if the shop sells them and they aren't price-homologated); alcohol → 19 %. A shop below 100 000 DT that sells no alcohol is **not VAT-liable for resale** under §II 11. | Reading of the rows above | inference; Q24, Q25, Q30 |
+| Art. 10 3): no deduction of VAT on purchases of 5 000 DT HT or more paid in cash. Concerns the shop's purchases, not the till. | DGELF consolidation | ✅ (DGELF), context |
+
+### R4. Decree 2019-1126 art. 4, 6 and 7 (NACEF tills only)
+| Finding | Source (date) | Status |
+|---|---|---|
+| Art. 4: the till must not allow anyone to modify or erase recorded operations (« modifier ou d'effacer les opérations effectuées »). | Decree, DGI copy (above) | ✅ (DGI copy) |
+| Art. 6: the till produces « un rapport électronique quotidien de clôture de compte, un rapport électronique financier des recettes et des ventes ayant eu lieu au cours de la journée ». Contents not listed in the decree (probably in the *cahier des charges*). | Same | ✅ (DGI copy) |
+| Art. 7, ticket mentions: numéro de ticket; identifiant du module des données fiscales; date de l'opération; raison sociale, nom commercial et matricule fiscal; type de l'opération (achat, remboursement, formation); « type de ticket (normal, copie avec un numéro différent, pro-forma) »; liste des achats, quantité et **prix hors taxes**; montant total; « montant et taux des taxes »; mode de paiement; « montant payé par le client et montant rendu, code QR ». | Same | ✅ (DGI copy) |
+| **Scope:** NACEF tills only. For a grocery it is **not a legal requirement**, but it is the only official ticket model in Tunisia. Two points differ from our current ticket: prices **HT** per line, and a reprint is a "copie" **with a different number** (not the same number marked DUPLICATA). | Reading | ✅ (scope); use as a model: decision for the product owner |
+| No official ticket-mentions list for **non-NACEF** retailers was found by any of the three reports or by this round. The shop 02 field sample (no matricule fiscal, no VAT rate) fits that. | All sources above | ⚠️ (absence) |
+
+### R5. Stamp duties
+| Finding | Source (date) | Status |
+|---|---|---|
+| CDET art. 117-I-10°: « Les tickets de vente délivrés aux clients par les grandes surfaces commerciales … et les magasins à rayons multiples relevant de la direction des grandes entreprises ou de la direction des moyennes entreprises ou … sous franchise d'une marque ou d'une enseigne commerciale étrangère » : **« 100 millimes sur chaque ticket de vente »**. Added by LF 2022 art. 54 (décret-loi n° 2021-21 du 28/12/2021), from 1/2/2022. Upgrades the "amount ⚠️" row in the stamp table below. | lois.tn, CDET art. 117 (updated 1/1/2025): https://lois.tn/code/det/art/117?ed=fr&lang=fr ; LF 2022 art. 54: https://lois.tn/doc/38627 | ✅ (copy) |
+| **Scope:** large stores (as defined by the town-planning code), multi-department stores **under the DGE or DME** (large/medium-business tax offices), and foreign-brand franchisees. A neighbourhood grocery or ordinary supérette is not in it. A supérette chain under the DME, or a foreign-brand franchise, would be. Claude's report placed it in "art. 135 bis" (from the press): wrong article. | Same | ✅ (copy) scope; whether a given client is "DME" is a per-shop fact |
+| Who bears the 100 millimes (added to the customer's total or paid by the shop), and whether it must be printed: not found. | — | ⚠️ (Q6) |
+| LF 2026 art. 20: 50 % of this ticket duty goes to social security; new n° 6 bis for invoices of large stores (1.500 / 2.000 DT). Already ✅ in the stamp table below. | LF 2026, JORT n° 148 | ✅ |
+| General invoice stamp (art. 117-I n° 6): 1 DT in the text read, but **amended by LF 2023 art. 69**; the current amount was not read. The "grande surface = more than 1 500 m²" definition is press only. | lois.tn (above); press via Claude's report | ⚠️ (Q7) |
+
+### R6. Retention
+| Finding | Source (date) | Status |
+|---|---|---|
+| Law 96-112 (accounting system of companies) art. 25: « Les états financiers relatifs à un exercice comptable ainsi que les documents, les livres, les balances et les pièces justificatives y afférentes sont conservés pendant dix ans au moins. » (The Arabic text is the authentic one.) Upgrades the "believed to be 10 years" row below. | JORT n° 105 (31/12/1996), p. 2578: https://jort.tn/view/journal-officiel/fr/1996/105/loi-96-112/ | ✅ |
+| Ministry FAQ: « Les registres et les documents comptables doivent être conservés pendant une période qui ne peut être inférieure à dix ans. » | finances.gov.tn, « Quelle est la durée de conservation de la comptabilité ? » (no date; read 2026-12-06): https://www.finances.gov.tn/ar/node/940 | 🟡 |
+| Whether tickets, Z reports and the till journal count as « pièces justificatives » (so 10 years), and whether electronic-only storage is accepted: not stated. | — | ⚠️ (Q12) |
+
+### R7. Coins of 1, 2 and 5 millimes: discharging power
+| Finding | Source (date) | Status |
+|---|---|---|
+| ChatGPT quotes law 58-109 (18/10/1958) art. 2 from the BCT's 2024 compilation: « Le pouvoir libératoire des pièces de monnaie est limité à : cent … millimes pour les pièces de un et deux … millimes, un demi-dinar pour les pièces de cinq … millimes … ». A search-engine summary of another BCT compilation gives the same limits (1 and 2 millimes: 100 millimes; 5: ½ DT; 10: 1 DT; 20: 2 DT; 50: 5 DT; 100: 10 DT). | BCT, « Réglementation bancaire » 2024: https://www.bct.gov.tn/bct/siteprod/documents/2024_Reglementation_Bancaire.pdf (over 10 MB, could not be fetched); https://www.bct.gov.tn/bct/siteprod/documents/reg_bancaire.pdf (fetched, 6 MB, no text extracted) | ⚠️ (not opened; plausible, two consistent summaries) |
+| If confirmed: these coins are legal tender **within a limit per payment**. A customer could pay 17,427 exactly with up to 100 millimes of 1- and 2-millime coins or up to 500 millimes of 5-millime coins. It strengthens the ADR-014 point that an **exact cash payment** must stay possible (Q16e). It changes nothing else. | Reading | inference |
+
+### R8. Daily global invoice and VAT on retail sales (VAT Code art. 18 and art. 6)
+| Finding | Source (date) | Status |
+|---|---|---|
+| Art. 18 II: « Les assujettis à la taxe sur la valeur ajoutée autres que ceux soumis au régime forfaitaire sont tenus, sauf dans le cas où le contrat fait foi, d'établir une facture pour chacune des opérations qu'ils effectuent. » | DGELF consolidation; same wording on lois.tn (updated 1/1/2023): https://www.lois.tn/code/tva/art/18 | ✅ (DGELF), ✅ (copy) |
+| Invoice mentions (art. 18 II): date; client identity and address, and his tax ID card number if he must file a déclaration d'existence; the seller's VAT tax ID card number; designation and price HT; VAT rates and amounts. Upgrades the ⚠️ invoice-mentions row below. | Same | ✅ (DGELF) |
+| Retailers: invoices are due for sales to the State and public bodies, VAT-liable persons, companies and BIC/BNC individuals, « ainsi qu'aux autres ventes réalisées par les commerçants détaillants chaque fois que le client demande la facture. Pour les ventes réalisées à des personnes, autres que celles visées au présent paragraphe, le commerçant détaillant est tenu quotidiennement d'établir une facture globale. » | Same (both copies) | ✅ (DGELF), ✅ (copy) |
+| Retailers without accounting that complies with the accounting law must record, day by day, purchases, invoiced turnover, and the turnover under global invoices « sur la base de l'arrêté de caisse », and their stock once a year. | DGELF consolidation | ✅ (DGELF) |
+| Art. 18 III: « d'utiliser des factures numérotées dans une série ininterrompue ». Invoices only; nothing on tickets. | DGELF consolidation | ✅ (DGELF) |
+| Art. 6 I 11): for retail VAT payers, VAT per rate is computed « sur la base du chiffre d'affaires mensuel provenant des ventes pour lesquelles des factures ont été délivrées » and, for global-invoice sales, « sur la base d'une assiette résultant de l'application de pourcentages au chiffre d'affaires mensuel relatif aux ventes pour lesquelles il a été délivré des factures globales … Ces pourcentages sont fixés sur la base des achats soumis à chaque taux par rapport au montant global des achats mensuels. » Whether this method is compulsory or optional was not settled in this reading. | DGELF consolidation | ✅ (DGELF) wording; reach ⚠️ (Q27) |
+| **What it means:** (1) the shop's daily closing has a legal role: it is the basis for the daily global invoice; (2) the declared VAT on non-invoiced sales may come **from purchases**, not from the VAT the till printed, so ADR-010's per-rate VAT on tickets matters less for the declaration than for invoices; (3) the till must tell apart **sales invoiced individually** from **sales under the global invoice**, or the same sale is counted twice. Gemini had this right. | Reading | inference; Q26, Q27 |
+
+### R9. "Order of 20 February 2020 prohibits rounding" (Gemini)
+| Finding | Source (date) | Status |
+|---|---|---|
+| The order is the « Arrêté du ministre des finances du 20 février 2020, portant organisation de la comptabilité générale de l'Etat ». Art. 1: it sets « les principes et règles relatifs à l'organisation et la tenue de la comptabilité générale de l'Etat ». Annex A §38: « La comptabilité est tenue en dinars Tunisiens et en millimes. L'arrondi n'est pas admis dans l'enregistrement des opérations. L'arrondi n'est admis que pour la présentation des états financiers. » In force from 1/1/2022. | JORT n° 18 (3/3/2020), p. 608–616, copy on gbo.commerce.gov.tn: https://gbo.commerce.gov.tn/storage/downloads/July2021/V7imjbituJUzi9XzHa5O.pdf | ✅ |
+| **Verdict: refuted as applied.** The order governs **the State's own accounts**, not a retailer's, and its rule is about **recording** in millimes, not about cash payments. Gemini cited it for both. | Reading | ✅ |
+| Even if the private accounting standards hold a similar rule (not checked), ADR-014 is compatible: the ticket total and VAT stay exact to the millime, and the cash difference is its own recorded line, so nothing is rounded **in the records**. | Reading | inference |
+
+### R10. E-invoicing scope
+| Finding | Source (date) | Status |
+|---|---|---|
+| Mandatory for operations with the State, collectivités and public companies by firms under the DGE, and « pour la vente de médicaments et de produits pétroliers entre professionnels, sauf les détaillants. »; LF 2026 art. 53 adds services (already ✅ below). **Retail sales of goods to consumers are not in the list.** | idaraty.tn, « Utilisation de la facture électronique » (last update 2026-11-09; read 2026-12-06): https://idaraty.tn/fr/procedures/utilisation-de-la-facture-electronique | 🟡 |
+| VAT Code art. 18 II ter (as of 1/1/2023): medicines and hydrocarbons between professionals « à l'exception des commerçants détaillants ». | DGELF consolidation | ✅ (DGELF) |
+| A grocery invoicing **goods** to a VAT-liable professional buyer: not in the mandatory list read. | Reading | 🟡 (Q9) |
+
+### R11. Other claims in the reports
+| Claim (report) | What was found | Status |
+|---|---|---|
+| Forfaitaires are outside the art. 18 II invoice duty (all three). | Confirmed by the art. 18 II wording (R8). | ✅ (DGELF) |
+| Cash payments of 5 000 DT or more: 20 % fine, minimum 2 000 DT (CDPF art. 83 ter, LF 2023 art. 60; ChatGPT); plus an 8 % seller fine (Gemini). Claude instead reports LF 2026 repealing LF 2019 art. 45, a different rule on property and vehicle sales. | Not read (lois.tn page not found). Rarely relevant to a grocery till. | ⚠️ (Q31) |
+| Penalties for NACEF breaches: CDPF art. 94 (Gemini, press). | Not read. | ⚠️ (unchanged) |
+| Matricule fiscal format `1234567/A/M/000` (Gemini, Claude). | Vendor and consultancy pages only. | ⚠️ |
+| Credit notes must carry the original invoice's number and date (Gemini). | Professional and vendor pages only; no official text read. | ⚠️ |
+| 10-year retention under the Code de commerce (Claude, Gemini). | Not opened; law 96-112 art. 25 now covers the point (R6). | ⚠️ (superseded by ✅) |
+| A Tunisian 0 % VAT rate for groceries (Gemini's "0 % for exports", Claude's "tea and coffee to zero rate"). | No 0 % rate in art. 7 (R3). Exports fall under other regimes, not a domestic rate. | ✅ (DGELF) as of 1/1/2023 |
+| Real Tunisian receipt photos (all three). | None verified by any report. Our own field sample (shop 02) remains the only one. | — |
+
+### Reliability of the three reports
+- **ChatGPT:** most precise. Quotes matched the texts wherever checked (law 2015-36, law 96-112, CDET 117, decree art. 7). One **material error**: it read price-homologated products as excluded from the retail exemption. It flagged its own unverified points honestly.
+- **Gemini:** right on the two most useful points (the exemption reading, the daily global invoice and the purchase-ratio VAT), but gave no quotes at all, labelled vendor and blog pages "Grade A", and **misapplied** the 20/02/2020 order (State accounting) to retail rounding. Its "in practice" paragraphs (VAT summary on receipts, per-till prefixes, 1-DT stamp on requested invoices) are vendor practice, not law.
+- **Claude:** careful and honest about its limits, short quotes that matched the decree. Did not read the VAT Code, so it missed the exemption and the global invoice. Wrong article (135 bis) for the ticket duty, from the press.
+- **Overall:** none is a source. Each found something the others missed; each had at least one error that would have reached the code.
+
+### What this changes for the product
+1. **[[ADR-006 First business type - grocery and superette]]:** confirmed, with a sharper condition. The no-go is **on-site consumption**, not food. A supérette with a coffee corner and a standing table could be inside NACEF. The onboarding of a shop must ask that question.
+2. **[[ADR-010 Money VAT rounding and Z report]]:** A1 is now law (art. 29). The `EXEMPT` code is the **main** code of a grocery, and there is no legal 0 % rate, so the "true 0 %" code is unused at retail (harmless). §8 ticket duty: still off by default; amount (100 millimes) and scope now known; who bears it is open. A3 (per-rate VAT) matters less for the declaration if art. 6 I 11) applies (purchase ratios), but stays the rule for invoices.
+3. **[[ADR-014 Cash rounding]]:** nothing found forbids it; the 2020 order does not apply. Art. 29 (« prix au comptant TTC ») is the text the accountant should weigh against rounding **up** (Q16f). Limited discharging power of 1–5 millime coins (⚠️) supports keeping an exact-payment path (Q16e).
+4. **Z report:** it now has a legal anchor for retailers: the **daily global invoice** « sur la base de l'arrêté de caisse ». It should separate sales invoiced individually from the rest, and show turnover per VAT code including Exonéré. Whether the Z can **be** the global invoice (numbering, mentions) is Q26.
+5. **Receipt spec:** no legal ticket schema for non-NACEF retail. Decree art. 7 is the only official model (it wants prices HT per line, a different number on a copy, a QR code). **Invoice on request is mandatory** (art. 29), so an "invoice from a ticket" feature is a legal need for any shop, not only for B2B.
+6. **Backups:** plan for **10 years** of fiscal records (law 96-112 art. 25).
 
 ## Currency
 - **Tunisian dinar (TND) = 1000 millimes**: amounts have **3 decimals**. Stored as integer millimes ([[Business Rules]] BR-003).
@@ -63,6 +194,8 @@ updated: 2026-12-06
 - **Direction of rounding.** The press and the consumer organisation criticise rounding that always favours the shop. No text found forbids it, but **price regulation was not researched**, so collecting up to 9 millimes above the displayed price is still open (Q16f). A till whose default always rounds up would build that practice in (decision for the product owner).
 
 ## Fiscal cash registers: NACEF (*Système NAtional de Caisses Enregistreuses Fiscales*)
+> *Note 2026-12-06:* the decree's articles 1, 4, 6 and 7, the arrêté's scope and its phases are now read in the texts: see R1 and R4 of the research round above. The rows below are kept as they were.
+
 | Finding | Source (date) | Status |
 |---|---|---|
 | Legal basis: **art. 48 of the Finance Law 2016** (law n° 2015-53). Penalties under **art. 94 of the Code des droits et procédures fiscaux**. | Ministry of Finance page on jibaya.tn, "NACEF" (no date shown; cites the arrêté of 14/10/2025) | 🟡 |
@@ -86,6 +219,8 @@ updated: 2026-12-06
 | Transitional rule (DGI *note commune* 02/2026): paper invoices allowed until the TTN registration is approved | Hesabi, Gastevo (vendor sites) | ⚠️ |
 
 ## Stamp duty (*droit de timbre*)
+> *Note 2026-12-06:* the ticket duty's amount (100 millimes) and scope are now read: R5.
+
 | Finding | Source (date) | Status |
 |---|---|---|
 | **Invoices of large stores** (*grandes surfaces commerciales*, as defined by the town-planning code): **1.500 DT** if the invoice is 50–100 DT, **2.000 DT** if above 100 DT. Added as n° 6 bis of art. 117-I of the stamp duty code (CDET). | LF 2026 art. 20(6), JORT n° 148 | ✅ |
@@ -93,6 +228,8 @@ updated: 2026-12-06
 | General stamp duty of **1 DT per invoice** | Vendor and advisory sites | ⚠️ |
 
 ## VAT (TVA)
+> *Note 2026-12-06:* rates 19 / 13 / 7 %, the absence of a 0 % rate, and the retail food exemption are now read in the DGELF consolidation of the VAT Code (as of 1/1/2023): see R3. The "Exonéré or 0 %" question (Q5c) now has a legal answer: exempt and 0 % are different, and a grocery's main code is Exonéré.
+
 | Finding | Source | Status |
 |---|---|---|
 | Rates **19 %** (standard), **13 %**, **7 %**. LF 2026 changes the product lists but not the rates. | Vendor sites; LF 2026 applies 7 % to specific items | ⚠️ (rates not read in the VAT Code) |
@@ -108,6 +245,8 @@ updated: 2026-12-06
 | When a change of regime takes effect, and whether a refund follows the original ticket's regime | Not found | ⚠️ (Q20, Q21) |
 
 ## Receipts, invoices, numbering, retention
+> *Note 2026-12-06:* art. 18 of the VAT Code (invoice mentions, numbering, the retailer's daily global invoice) is now read: R8. Retention is now ✅ 10 years: R6. Invoice on request is ✅ mandatory: R2. The ticket rows marked "Not found" stay not found.
+
 | Finding | Source | Status |
 |---|---|---|
 | **Invoice mentions (VAT Code art. 18):** date, number, seller's *matricule fiscal*, customer identity and address, customer tax ID (retailers have an exception), description, price excluding VAT, VAT rate and amount | copeps.fr, Tuniscope (01/2026) | ⚠️ |
@@ -158,3 +297,16 @@ updated: 2026-12-06
 - webdo (29/05/2026), 10, 20, 50 millimes scarce: https://www.webdo.tn/fr/actualite/national/tunisie-10-20-et-50-millimes-la-petite-monnaie-en-voie-de-disparition/398778/
 - La Presse (17/09/2026), millimes not returned: https://www.lapresse.tn/2026/09/17/consommation-ces-10-et-20-millimes-jamais-rendus-dans-les-supermarches/
 - Webmanager Center (12/03/2020), INC study on bread change: https://www.webmanagercenter.com/2020/03/12/446072/12-milliards-de-millimes-total-des-10-millimes-non-rendus-sur-le-prix-de-la-baguette/
+
+*Research round 2026-12-06 (read 2026-12-06):*
+- Décret gouvernemental n° 2019-1126 du 26/11/2019, DGI copy: https://jibaya.tn/wp-content/uploads/2025/10/1126%20trait%C3%A9%20fr.pdf
+- Arrêté du ministre des finances du 14/10/2025, JORT n° 125, p. 2664: https://jort.tn/view/journal-officiel/fr/2025/125/arrete-2025-10-14-fixant-criteres-classification-entreprises-prestataires-services/ ; DGI copy: https://jibaya.tn/wp-content/uploads/2025/10/arrete-14Oct25.pdf
+- Loi n° 2015-36 du 15/09/2015 (concurrence et prix), JORT n° 77: https://jort.tn/view/journal-officiel/fr/2015/77/loi-2015-36/
+- Code de la TVA, DGELF consolidation « à jour au 1er janvier 2023 »: https://jibaya.tn/wp-content/uploads/2024/02/Code-de-la-taxe-sur-la-valeur-ajoutee-2023_compressed.pdf
+- Code de la TVA art. 18, lois.tn (updated 1/1/2023): https://www.lois.tn/code/tva/art/18
+- Ministère des Finances, « Quels sont les secteurs soumis à la TVA ? » (no date): https://www.finances.gov.tn/fr/node/890
+- CDET art. 117, lois.tn (updated 1/1/2025): https://lois.tn/code/det/art/117?ed=fr&lang=fr ; LF 2022 (décret-loi n° 2021-21) art. 54: https://lois.tn/doc/38627
+- Loi n° 96-112 du 30/12/1996, art. 25, JORT n° 105: https://jort.tn/view/journal-officiel/fr/1996/105/loi-96-112/
+- Ministère des Finances, durée de conservation (no date): https://www.finances.gov.tn/ar/node/940
+- Arrêté du ministre des finances du 20/02/2020 (comptabilité générale de l'Etat), JORT n° 18 (3/3/2020), copy: https://gbo.commerce.gov.tn/storage/downloads/July2021/V7imjbituJUzi9XzHa5O.pdf
+- BCT compilations (not readable with our tools): https://www.bct.gov.tn/bct/siteprod/documents/2024_Reglementation_Bancaire.pdf ; https://www.bct.gov.tn/bct/siteprod/documents/reg_bancaire.pdf

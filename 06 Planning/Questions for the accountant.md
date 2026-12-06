@@ -18,12 +18,15 @@ lang: fr
 3. **Plus tard** : Q20 (Sprint 3, paramètres du magasin), Q23 (Sprint 5, paiement), Q17 (Sprint 6, rapport Z), Q12 (Sprint 8, sauvegardes).
 4. **Avant le pilote** : Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, Q7, Q11, et Q16 si elle n'a pas encore de réponse.
 5. **Hors première version** : Q2, Q3 (seulement si Q1 = oui), Q8 à Q10 (factures), Q13 (fidélité).
+6. *Ajout 2026-12-06 :* **Q24 et Q25 dès le Sprint 1** (codes TVA du catalogue : l'exonération alimentaire au détail en fait le cas principal) ; **Q26 et Q27 avant de figer le rapport Z** (facture globale quotidienne) ; **Q28 avant le pilote** (la facture sur demande est obligatoire pour tout client, art. 29 loi 2015-36, ce qui la sort de « hors première version ») ; Q29 avec Q5 (Sprint 2) ; Q30 avec Q11 ; Q31 plus tard.
 
 ## A. Caisse enregistreuse fiscale (NACEF)
 1. Un commerce de détail **sans espace de consommation sur place** (supérette, épicerie, boucherie, primeur, boulangerie sans salon) est-il soumis, aujourd'hui ou dans un calendrier annoncé, à l'obligation de caisse enregistreuse homologuée (art. 48 LF 2016, décret 2019-1126, arrêté du 14/10/2025) ?
    *Pourquoi :* si oui, la caisse doit être homologuée avant toute vente à une épicerie ; c'est le seul point qui peut bloquer le type de commerce choisi.
+   *Trouvé le 2026-12-06 (réduit la question) :* l'arrêté du 14/10/2025 (JORT n° 125, p. 2664, ✅) vise les entreprises qui exercent « à titre principale ou secondaire, de vente de nourriture et/ou de boissons préparés ou prêts à la consommation et fournissent à leurs clients des services de consommation sur place ». Le décret 2019-1126, art. 1, dit la même chose (copie DGI, ✅). Une épicerie sans consommation sur place n'entre donc pas dans la définition. **Reste à confirmer :** (a) aucun autre texte n'impose une caisse au commerce de détail ; (b) une supérette qui vend du café ou des plats prêts à consommer **avec** un coin pour les consommer est-elle couverte par « à titre … secondaire » ?
 2. Une boulangerie-pâtisserie qui vend **à emporter** mais a deux ou trois tables est-elle concernée ? Quel est le critère exact ?
    *Pourquoi :* fixe la limite des commerces qu'on peut équiper sans homologation.
+   *Trouvé le 2026-12-06 :* le critère de l'arrêté est double : vendre de la nourriture ou des boissons préparées ou prêtes à consommer, **et** fournir des « services de consommation sur place », même à titre secondaire (✅, voir Q1). Les textes ne disent pas à partir de quoi il y a « consommation sur place » (deux tables ? une tablette debout ?). C'est ce point précis qu'il faut faire trancher.
 3. Pour devenir **fournisseur accrédité** et faire **homologuer** un logiciel de caisse :
    - Faut-il une société (forme juridique, capital minimum) ?
    - Quels sont les frais et les délais ?
@@ -31,33 +34,41 @@ lang: fr
    *Pourquoi :* coût et délai de l'homologation, si Q1 ou un futur métier l'exige.
 4. Un commerçant non soumis à NACEF peut-il utiliser librement un logiciel de caisse non homologué ? Y a-t-il des conditions (inaltérabilité, journal, rapport Z) ?
    *Pourquoi :* dit si notre journal non modifiable et notre rapport Z suffisent.
+   *Trouvé le 2026-12-06 :* aucun texte ne fixe de règle technique pour une caisse hors NACEF. En revanche, le Code de la TVA (art. 18 II, consolidation officielle DGELF au 01/01/2023, ✅) oblige le détaillant assujetti à établir **chaque jour une facture globale** pour les ventes sans facture, et le détaillant sans comptabilité conforme à tenir au jour le jour le chiffre d'affaires de ces ventes « sur la base de l'arrêté de caisse ». La clôture de caisse a donc un rôle légal. Voir les nouvelles questions Q26 et Q27.
 
 ## B. Tickets de caisse et factures
 5. Quelles **mentions obligatoires** sur un **ticket de caisse** remis à un particulier : matricule fiscal, détail de la TVA par taux, numéro, date et heure ?
    *Pourquoi :* fixe la liste des champs obligatoires du ticket (hypothèse A8 aujourd'hui : nom, adresse, matricule fiscal).
    *Déjà trouvé :* les mentions d'une **facture** (art. 18 du Code de la TVA), citées par la presse (Tuniscope, 23/01/2026, ⚠️). Rien sur le ticket de caisse.
+   *Trouvé le 2026-12-06 :* les mentions de la **facture** sont maintenant lues dans le Code (art. 18 II, ✅ DGELF) : date ; identité et adresse du client (et son identifiant fiscal s'il doit déposer une déclaration d'existence) ; numéro de la carte d'identification fiscale du vendeur ; désignation et prix hors taxe ; taux et montants de la TVA. Pour le **ticket**, le seul modèle officiel est l'art. 7 du décret 2019-1126 (caisses NACEF seulement, ✅ copie DGI) : numéro de ticket, identifiant du module fiscal, date, raison sociale, nom commercial et matricule fiscal, type d'opération (achat, remboursement, formation), type de ticket (normal, copie avec un numéro différent, pro-forma), articles avec quantité et **prix hors taxes**, total, montant et taux des taxes, mode de paiement, montant payé et rendu, code QR. Toujours rien pour un ticket hors NACEF. Voir Q29.
    - **5a. Réimpression** *(ajout 2026-12-05)* : un ticket réimprimé doit-il porter la mention « DUPLICATA » ? Faut-il aussi la date de réimpression ?
      *Pourquoi :* le logiciel marque déjà toute réimpression « DUPLICATA », pour qu'une copie ne passe jamais pour une deuxième vente.
      *Déjà trouvé :* rien pour les tickets. La seule règle officielle voisine vise la **facture électronique** : sa copie papier porte « Copie de la facture électronique enregistrée auprès de l'organisme agréé sous le numéro de référence unique… » (idaraty.tn, mis à jour le 2026-11-09, 🟡).
+     *Trouvé le 2026-12-06 :* pour les caisses NACEF, le décret 2019-1126 (art. 7, ✅ copie DGI) prévoit un « type de ticket (normal, copie avec un numéro différent, pro-forma) » : la copie y porte **un autre numéro**, et non le même numéro marqué « DUPLICATA ». Ce n'est pas obligatoire hors NACEF ; la question devient : quelle pratique préférez-vous pour une épicerie ?
    - **5b.** Si le premier ticket n'est pas sorti (plus de papier, ou imprimante qui n'indique pas si elle a imprimé), le client peut-il ne recevoir **qu'un duplicata** ? Est-ce acceptable lors d'un contrôle ?
      *Pourquoi :* avec certaines imprimantes, le logiciel ne sait pas si l'original est sorti ; il imprime donc toute nouvelle copie comme duplicata.
    - **5c. Produits exonérés** : dans le détail de la TVA du ticket, faut-il écrire « Exonéré » plutôt que « 0 % » ? Une épicerie vend-elle des produits à 0 % qui **ne sont pas** exonérés ?
      *Pourquoi :* le ticket affiche aujourd'hui « 0 % » ; si les deux cas existent, il faut deux lignes séparées sur le ticket et sur le rapport Z.
      *Déjà trouvé :* le Ministère des Finances cite comme exonérés « certains produits alimentaires de base (couscous, pâtes alimentaires de qualité ordinaire, farine, semoules, …) » (finances.gov.tn, « Aperçu général sur la fiscalité », non daté, 🟡, page en partie périmée). Rien sur la mention à imprimer.
+     *Trouvé le 2026-12-06 (répond à la 2e partie) :* le Code de la TVA ne prévoit **aucun taux de 0 %** (art. 7 : 19 %, 7 %, 13 %, ✅ DGELF au 01/01/2023), et une opération exonérée n'ouvre pas droit à déduction (art. 9), contrairement à une opération taxable. Une épicerie ne vend donc pas de produits « à 0 % » au sens propre ; elle vend des produits **exonérés**, et ce sont la majorité de ses produits alimentaires (art. 1 §II 11, voir Q24). Reste la 1re partie : quelle mention imprimer (« Exonéré », « Exo. », autre) ?
 6. Le **droit sur les tickets de vente** (art. 117-I n° 10 du Code des droits d'enregistrement et de timbre) :
    - Quel montant ?
    - Quels commerces sont concernés (seulement les grandes surfaces ?) ?
    - Doit-il figurer sur le ticket ?
    *Pourquoi :* ce droit est désactivé par défaut dans le logiciel ; il faut son montant et son champ pour l'imprimer et le compter au rapport Z.
+   *Trouvé le 2026-12-06 (réduit la question) :* art. 117-I-10° du CDET (lois.tn, à jour au 01/01/2025, ✅ copie ; ajouté par l'art. 54 de la LF 2022, en vigueur depuis le 01/02/2022) : « 100 millimes sur chaque ticket de vente » délivré par les grandes surfaces commerciales, les magasins à rayons multiples relevant de la direction des grandes entreprises ou de la direction des moyennes entreprises, et les exploitants sous franchise d'une marque ou enseigne étrangère. Une épicerie de quartier n'est pas visée. **Restent :** (a) une supérette à plusieurs rayons rattachée à la DME est-elle un « magasin à rayons multiples » ? (b) les 100 millimes s'ajoutent-ils au total payé par le client, ou sont-ils à la charge du magasin ? (c) faut-il les imprimer sur le ticket ?
 7. Le **timbre de 1 dinar par facture** : s'applique-t-il à toute facture, y compris pour un particulier qui demande une facture ? Le nouveau barème des grandes surfaces (1,500 / 2,000 DT, art. 20 LF 2026) vise-t-il aussi les tickets ?
    *Pourquoi :* décide si une facture ou un ticket émis par la caisse porte un timbre, et lequel.
+   *Trouvé le 2026-12-06 :* le timbre sur factures (art. 117-I n° 6 du CDET) était de 1 dinar dans la version lue, mais il a été **modifié par l'art. 69 de la LF 2023** ; le montant actuel n'a pas été lu (⚠️). Le barème 1,500 / 2,000 DT (n° 6 bis) vise les **factures** des grandes surfaces ; les **tickets** des grandes surfaces relèvent du droit de 100 millimes (n° 10, voir Q6). La définition « plus de 1 500 m² » ne vient que de la presse (⚠️).
 8. Quand un client professionnel demande une **facture**, quelles mentions sont exigées (art. 18 du Code de la TVA), et la numérotation doit-elle être continue et séparée de celle des tickets ?
    *Pourquoi :* la facture tirée d'un ticket est prévue plus tard ; il faut ses mentions et sa numérotation.
    *Déjà trouvé :* le Ministère cite parmi les obligations des assujettis « l'utilisation des factures ou des notes d'honoraires numérotées dans une série ininterrompue » (finances.gov.tn, non daté, 🟡).
+   *Trouvé le 2026-12-06 :* même règle dans le Code (art. 18 III : « d'utiliser des factures numérotées dans une série ininterrompue », ✅ DGELF). La loi 2015-36 (art. 29, JORT n° 77, ✅) oblige aussi le détaillant à « délivrer la facture à tout consommateur qui en fait la demande » : la facture sur demande concerne **aussi les particuliers**, pas seulement les professionnels. Voir Q28.
 
 ## C. Facture électronique (El Fatoora / TTN)
 9. Après l'art. 53 de la LF 2026, une **vente de marchandises** d'un commerce de détail à un **client professionnel** assujetti doit-elle passer par une facture électronique TEIF ? Et la vente à un **particulier** ?
    *Pourquoi :* si oui, les ventes aux professionnels demandent une connexion TTN, hors première version aujourd'hui.
+   *Trouvé le 2026-12-06 (réduit la question) :* le portail idaraty.tn (mis à jour le 2026-11-09, 🟡) limite l'obligation aux opérations avec l'État, les collectivités et les entreprises publiques par les entreprises relevant de la DGE, « pour la vente de médicaments et de produits pétroliers entre professionnels, sauf les détaillants », et aux prestations de services (art. 53 LF 2026, ✅). La vente de marchandises au particulier n'y figure pas. **Reste :** la vente de **marchandises** d'une épicerie à un professionnel assujetti est-elle hors obligation ?
 10. Que dit exactement la **note commune DGI n° 02/2026** (période transitoire, adhésion TTN) ?
     *Pourquoi :* même raison que Q9 ; nous n'avons lu que des sites d'éditeurs.
 
@@ -65,16 +76,20 @@ lang: fr
 11. Confirmer les **taux de TVA en vigueur** (19 %, 13 %, 7 %) et où trouver la liste à jour des produits à taux réduit et exonérés (alimentation de base, produits subventionnés).
     *Pourquoi :* les taux livrés avec le logiciel sont marqués « non vérifiés ».
     *Déjà trouvé :* la page du Ministère des Finances lue le 2026-12-05 donne encore 18 %, 12 % et 6 % (finances.gov.tn, non daté, 🟡) : elle est périmée et ne confirme pas les taux actuels.
+    *Trouvé le 2026-12-06 :* la consolidation officielle du Code de la TVA (DGELF, à jour au 01/01/2023, ✅) donne 19 % (taux général), 7 % (tableau B) et 13 % (liste qui comprend le gaz butane en bouteilles de 13 kg ou moins et l'électricité basse tension). Pas de 0 %. **Reste :** les LF 2024, 2025 et 2026 ont-elles modifié les taux ou les listes utiles à une épicerie (tableaux A et B) ? Où trouver une version consolidée à jour ?
 12. **Durée de conservation** des tickets, des rapports Z et du journal de caisse, et forme acceptée (électronique seulement ?).
     *Pourquoi :* fixe la durée des sauvegardes et ce qu'on peut archiver.
+    *Trouvé le 2026-12-06 (réduit la question) :* loi 96-112, art. 25 (JORT n° 105, 31/12/1996, ✅) : « Les états financiers … ainsi que les documents, les livres, les balances et les pièces justificatives y afférentes sont conservés pendant dix ans au moins. » Le Ministère dit aussi dix ans (finances.gov.tn, FAQ non datée, 🟡). La loi 2015-36 (art. 33, ✅) impose au moins trois ans pour les factures. **Reste :** les tickets, les rapports Z et le journal de caisse sont-ils des « pièces justificatives » (donc dix ans) ? Une conservation **uniquement électronique** est-elle acceptée ?
 13. Fichier clients et fidélité : faut-il une **déclaration à l'INPDP** ?
     *Pourquoi :* à régler avant le module fidélité (hors première version).
 
 ## E. Calcul de la TVA et arrondis (pour [[ADR-010 Money VAT rounding and Z report]])
 14. En épicerie, les prix affichés en rayon sont-ils toujours **TTC** ? La TVA est-elle donc extraite du prix TTC ?
     *Pourquoi :* tout le calcul de la TVA part du prix TTC (hypothèse A1).
+    *Trouvé le 2026-12-06 (répond à la 1re partie) :* loi 2015-36, art. 29 (JORT n° 77, ✅) : « Le prix affiché est le prix au comptant toutes taxes comprises et en monnaie nationale. » Le prix affiché est donc TTC par la loi. **Reste à confirmer :** la TVA s'extrait bien de ce prix TTC (et non s'ajoute).
 15. Sur un ticket, la TVA peut-elle être calculée **par taux sur le total du ticket** (une seule fois par taux), ou faut-il la calculer **ligne par ligne** ? Quel arrondi est admis (au millime le plus proche) ?
     *Pourquoi :* hypothèse A3 ; elle change chaque montant de TVA imprimé et le rapport Z.
+    *Trouvé le 2026-12-06 :* toujours aucun texte sur le calcul ligne par ligne ou par taux, ni sur l'arrondi. L'arrêté du 20/02/2020 cité par un rapport (« l'arrondi n'est pas admis dans l'enregistrement des opérations ») vise la **comptabilité générale de l'État**, pas un commerçant (JORT n° 18, 03/03/2020, ✅). Un point nouveau : pour les ventes sous facture globale, l'art. 6 I 11) du Code de la TVA calcule la TVA due à partir de **pourcentages d'achats** par taux (✅ DGELF). Si cette méthode s'applique, la TVA du ticket sert moins pour la déclaration. Voir Q27.
 16. **Arrondi en espèces** *(réécrite le 2026-12-06, hypothèse A4, [[ADR-010 Money VAT rounding and Z report]] §8, ADR-014 en projet)*
     **La pratique au comptoir :** la plus petite pièce qu'on utilise en magasin est celle de 10 millimes. En pratique, un total comme **17,427 DT** ne se paie donc pas exactement en espèces (voir 16e pour les pièces de 1, 2 et 5 millimes). L'arrondi se règle au comptoir, **dans les deux sens** :
     - certains clients donnent 17,500 DT et reprennent 0,070 DT : le magasin encaisse 17,430 DT, soit **3 millimes de plus** que le total ;
@@ -94,6 +109,10 @@ lang: fr
     - **16f.** Encaisser jusqu'à 9 millimes de plus que le total affiché (arrondi en faveur du magasin) est-il permis au regard de la réglementation des prix ? Sinon, à qui poser la question ?
     *Pourquoi :* le logiciel doit savoir s'il enregistre l'arrondi, et comment (hypothèse A4). Sans arrondi enregistré, chaque vente en espèces laisse quelques millimes d'écart entre la caisse et le tiroir, qui s'additionnent en écart de caisse au rapport Z. Et la ligne « Arrondi » fait partie de l'enregistrement de la vente, qui ne se modifie plus une fois écrit : la changer après les premières ventes coûte cher.
     *Déjà trouvé :* **aucun texte tunisien** sur l'arrondi des paiements en espèces, ni sur la façon de l'enregistrer (recherche du 2026-12-06, ⚠️). La presse décrit un arrondi surtout en faveur du commerçant, faute de petite monnaie (La Presse, 17/09/2026, ⚠️). Les pièces de 1, 2 et 5 millimes restent officiellement en circulation mais ne sont plus utilisées (presse citant la BCT, 2019 à 2026, ⚠️).
+    *Trouvé le 2026-12-06 (deuxième recherche) :*
+    - **16e :** la loi n° 58-109 du 18/10/1958, art. 2, limiterait le pouvoir libératoire des pièces : 100 millimes pour les pièces de 1 et 2 millimes, un demi-dinar pour celles de 5 millimes (cité par un rapport et par un résumé de recherche du recueil de la BCT ; le PDF de la BCT n'a pas pu être lu, ⚠️). Si c'est exact, un paiement exact de 17,427 DT avec ces pièces est valable dans ces limites.
+    - **16f :** la loi 2015-36, art. 29 (✅) dit que « le prix affiché est le prix au comptant toutes taxes comprises ». C'est le texte à mettre en face d'un arrondi **vers le haut** : encaisser 17,430 DT pour un prix au comptant de 17,427 DT. Aucun texte lu n'interdit ni n'autorise cet écart. La loi ne dit rien sur l'arrondi.
+    - **16a / 16c :** l'arrêté du 20/02/2020 (« L'arrondi n'est pas admis dans l'enregistrement des opérations ») vise la comptabilité de l'État (✅), pas un commerçant. De toute façon, le logiciel n'arrondit pas l'enregistrement : le total et la TVA restent exacts au millime, et l'écart est une ligne à part.
 17. **Rapport Z :** quelles informations l'expert-comptable attend-il ? Proposition :
     - ventes TTC, remises, retours;
     - HT / TVA / TTC par taux;
@@ -103,11 +122,13 @@ lang: fr
     - grand total cumulé.
     Faut-il autre chose ?
     *Pourquoi :* le contenu du Z est fixé dans le logiciel (hypothèse A6) ; un ajout demande une nouvelle version.
+    *Trouvé le 2026-12-06 :* le Code de la TVA (art. 18 II, ✅ DGELF) demande au détaillant assujetti une **facture globale quotidienne** pour les ventes sans facture, et au détaillant sans comptabilité conforme un relevé quotidien du chiffre d'affaires « sur la base de l'arrêté de caisse ». L'art. 6 I 11) distingue le chiffre d'affaires **facturé** de celui **sous facture globale**. Le Z devrait donc peut-être séparer les ventes ayant fait l'objet d'une facture des autres, et montrer une ligne « Exonéré ». Voir Q26 et Q27.
 18. **TVA sur un retour partiel :** un retour est un nouveau ticket, dont la TVA est calculée par taux sur son propre total. Si on rend une ligne à la fois, la TVA rendue peut différer d'au plus 1 millime par taux de la TVA facturée (exemple : deux lignes de 1,000 DT à 19 % → 0,319 DT facturés ; rendues séparément → 0,160 + 0,160 = 0,320 DT). Est-ce accepté ? *(hypothèse A7, [[ADR-011 Ticket lifecycle numbering refunds and data folder]])*
     *Pourquoi :* décide si un retour partiel peut rendre 1 millime de TVA de plus que facturé.
 19. **Assujettissement à la TVA :** une épicerie ou une supérette est-elle en général assujettie à la TVA, ou au régime forfaitaire (art. 91 LF 2026, chiffre d'affaires ≤ 100 000 DT) ? Un commerçant non assujetti doit-il imprimer un ticket **sans** détail de TVA, **et avec quelle mention (par exemple « TVA non applicable ») ?** *(complété le 2026-12-05, [[ADR-013 Shop fiscal settings]], suivi 11)*
     *Pourquoi :* décide ce que le ticket et le Z affichent pour un magasin non assujetti ; aujourd'hui, rien n'est imprimé à la place du détail de la TVA.
     *Déjà trouvé :* le régime forfaitaire vise les entreprises individuelles « non soumises à la taxe sur la valeur ajoutée selon le régime réel », avec un chiffre d'affaires d'au plus 100 000 DT, et l'impôt forfaitaire remplace « la taxe sur la valeur ajoutée en régime réel » (finances.gov.tn, non daté, 🟡, page en partie périmée). Rien sur la mention à imprimer.
+    *Trouvé le 2026-12-06 (réduit la question) :* le Code de la TVA (art. 1 §II 11, ✅ DGELF au 01/01/2023) soumet à la TVA « la vente des produits en l'état par les commerçants détaillants qui réalisent un chiffre d'affaires annuel global égal ou supérieur à 100000 dinars », seuil qui « couvre toutes les ventes quel que soit leur régime fiscal ». Le détaillant qui vend de l'alcool est assujetti quel que soit son chiffre d'affaires (art. 2 III). L'art. 18 II exclut les forfaitaires de l'obligation de facture (✅). **Restent :** la mention à imprimer, et Q25.
 20. *(ajout 2026-12-05, [[ADR-013 Shop fiscal settings]], suivi 11)* Le passage de non assujetti à assujetti à la TVA (ou l'inverse) prend effet à quelle date, et faut-il le signaler sur les tickets ou le rapport Z ?
     *Pourquoi :* le logiciel applique un changement de régime à la session qui suit un rapport Z ; si la loi impose une date (1er janvier, 1er du mois), il faut la saisir à l'avance.
 21. *(ajout 2026-12-05, [[ADR-013 Shop fiscal settings]], suivi 11, hypothèse A10)* Un retour d'un ticket émis avant un changement d'assujettissement à la TVA doit-il reprendre la TVA du ticket d'origine, ou suivre le régime en vigueur au moment du retour ?
@@ -120,6 +141,45 @@ lang: fr
 23. **Erreur de mode de paiement** : le caissier enregistre « Carte » alors que le client a payé en espèces. Corriger par un **retour du ticket entier** suivi d'une **nouvelle vente** avec le bon mode vous convient-il ? Ou voulez-vous une **écriture de correction** dédiée, qui fait passer le montant d'un mode de paiement à l'autre sans retour ? Et si l'erreur n'est vue qu'au rapport Z, après le départ du client ?
     *Pourquoi :* le retour gonfle le total des retours du Z pour des marchandises jamais rendues, et ne marche que si le client est encore là ; votre réponse décide quand on développe la correction dédiée.
     *Déjà trouvé :* rien (question de pratique comptable).
+
+## G. TVA de l'épicerie, facture globale, factures sur demande (ajout 2026-12-06)
+> Questions issues de la recherche du 2026-12-06 (voir [[Legal & Fiscal Compliance]], « Research round 2026-12-06 »). Sources : Code de la TVA, consolidation officielle DGELF « à jour au 1er janvier 2023 » (jibaya.tn) ; les LF 2024 à 2026 n'y sont pas.
+
+24. **Exonération des produits alimentaires au détail** (art. 1 §II 11 du Code de la TVA) : « Sont exonérés de la taxe sur la valeur ajoutée lors de la vente par les commerçants détaillants, les produits alimentaires à l'exclusion des boissons alcoolisées, vins et bière et les produits soumis au régime de l'homologation administrative des prix et les médicaments et les produits pharmaceutiques ».
+    - **24a.** Confirmez-vous notre lecture : sont exonérés au détail (1) les produits alimentaires sauf l'alcool, (2) les produits à prix homologués, (3) les médicaments ? Autrement dit, « l'exclusion » ne vise que l'alcool ? (Un des rapports lisait l'inverse pour les produits homologués.)
+    - **24b.** Une épicerie assujettie vend-elle donc la plupart de ses produits alimentaires **exonérés**, et ne facture-t-elle la TVA que sur le non-alimentaire (droguerie, hygiène, etc.) et l'alcool ?
+    - **24c.** Où trouver la liste des « produits soumis au régime de l'homologation administrative des prix » ? Comprend-elle des produits non alimentaires vendus en épicerie (gaz butane, par exemple) ?
+    - **24d.** Ce paragraphe a-t-il changé depuis le 01/01/2023 (LF 2024, 2025, 2026) ?
+    *Pourquoi :* décide le code TVA de chaque article du catalogue. Si notre lecture est juste, « Exonéré » est le code principal d'une épicerie, pas un cas rare.
+    *Déjà trouvé :* texte cité ci-dessus (✅ DGELF). La page du Ministère « Quels sont les secteurs soumis à la TVA ? » place aussi hors TVA au détail « les produits alimentaires, … les médicaments et produits pharmaceutiques … et les produits soumis à l'homologation administrative des prix » (finances.gov.tn, non daté, 🟡).
+25. **Épicerie sous le seuil de 100 000 DT :** un commerçant détaillant dont le chiffre d'affaires annuel global est inférieur à 100 000 DT, et qui ne vend pas d'alcool, est-il hors TVA pour la revente en l'état ? Peut-il **opter** pour la TVA ? S'il vend de la bière, est-il assujetti dès le premier dinar (art. 2 III) et sur quelles ventes ?
+    *Pourquoi :* décide si le ticket d'une petite épicerie affiche un détail de TVA (voir Q19).
+    *Déjà trouvé :* art. 1 §II 11 et art. 2 III (✅ DGELF). Le seuil « couvre toutes les ventes quel que soit leur régime fiscal », donc aussi les ventes exonérées.
+26. **Facture globale quotidienne** (art. 18 II : « le commerçant détaillant est tenu quotidiennement d'établir une facture globale ») :
+    - **26a.** Quelles mentions doit-elle porter ? Les mêmes que toute facture (date, matricule du vendeur, désignation, prix HT, taux et montants de TVA) ?
+    - **26b.** Prend-elle un numéro dans la **même série ininterrompue** que les factures individuelles (art. 18 III) ?
+    - **26c.** Le rapport Z du logiciel, s'il porte ces mentions et un numéro, peut-il **tenir lieu** de facture globale, ou faut-il imprimer un document séparé ?
+    - **26d.** Les ventes pour lesquelles une facture individuelle a été remise doivent-elles être **exclues** de la facture globale du jour ?
+    - **26e.** Les commerçants au régime forfaitaire en sont-ils dispensés ?
+    *Pourquoi :* si le Z peut servir de facture globale, il faut le prévoir dans son contenu et sa numérotation avant la première version, car les Z ne se modifient plus une fois écrits.
+    *Déjà trouvé :* l'obligation (art. 18 II, ✅ DGELF). Le détaillant sans comptabilité conforme tient aussi au jour le jour le chiffre d'affaires des ventes sous facture globale « sur la base de l'arrêté de caisse » (✅ DGELF). Rien sur la forme.
+27. **Calcul de la TVA due sur les ventes au détail** (art. 6 I 11) : pour les ventes sous facture globale, la TVA serait calculée « sur la base d'une assiette résultant de l'application de pourcentages au chiffre d'affaires mensuel … Ces pourcentages sont fixés sur la base des achats soumis à chaque taux par rapport au montant global des achats mensuels. »
+    - **27a.** Cette méthode est-elle **obligatoire** ou **facultative** pour un détaillant assujetti ? Pouvez-vous déclarer à la place la TVA réelle par taux, calculée par la caisse ?
+    - **27b.** Que doit vous fournir le logiciel chaque mois : le chiffre d'affaires TTC des ventes **facturées** (par taux) et celui des ventes **sous facture globale** (total seulement, ou par taux) ? Faut-il aussi les achats par taux (hors première version) ?
+    *Pourquoi :* décide ce que le rapport Z et l'export mensuel doivent séparer, et si la TVA par taux calculée sur chaque ticket (hypothèse A3) sert à la déclaration ou seulement à l'affichage.
+    *Déjà trouvé :* le texte cité (✅ DGELF, au 01/01/2023). Rien sur son caractère obligatoire.
+28. **Facture sur demande d'un particulier** (loi 2015-36, art. 29 : « Le détaillant … est tenu de délivrer la facture à tout consommateur qui en fait la demande », ✅) :
+    - **28a.** Quelles mentions pour une facture remise à un particulier (nom et adresse du client obligatoires ? prix HT par ligne ?) ?
+    - **28b.** Porte-t-elle un timbre fiscal (voir Q7) ?
+    - **28c.** L'art. 29 renvoie à un arrêté du ministre du commerce qui rend la facture obligatoire pour certains secteurs ou au-delà d'un montant. Connaissez-vous cet arrêté, et vise-t-il l'alimentation de détail ?
+    *Pourquoi :* la facture sur demande devient une obligation pour tout magasin, pas une option B2B ; elle doit entrer plus tôt dans le plan.
+29. **Mentions du ticket hors NACEF :** l'art. 7 du décret 2019-1126 donne la seule liste officielle (voir Q5). Pour une épicerie hors NACEF, conseillez-vous de s'en rapprocher ? En particulier : (a) le matricule fiscal ; (b) le **prix hors taxes** par ligne, alors que le rayon affiche des prix TTC (un ticket avec des prix TTC par ligne et la TVA par taux en bas vous convient-il ?) ; (c) le type d'opération (vente, remboursement) ; (d) le montant payé et le montant rendu.
+    *Pourquoi :* fixe le modèle du ticket ; s'aligner sur l'art. 7 faciliterait un passage futur à NACEF si le commerce de détail y entrait un jour.
+30. **Taux non alimentaires dans une épicerie :** confirmez-vous que, vendus au détail par une épicerie assujettie, (a) le savon ordinaire reste à **7 %** (tableau B n° 6) ; (b) les bouteilles de gaz butane de 13 kg ou moins sont à **13 %**, sauf si elles relèvent des prix homologués (alors exonérées, Q24c) ; (c) les autres produits d'entretien et d'hygiène sont à **19 %** ?
+    *Pourquoi :* ce sont les cas où le catalogue livré risque d'avoir un mauvais taux par défaut.
+    *Déjà trouvé :* art. 7 et tableau B (✅ DGELF, au 01/01/2023).
+31. **Paiements en espèces de 5 000 DT ou plus** (art. 83 ter du CDPF, ajouté par l'art. 60 de la LF 2023, selon un rapport, ⚠️ non lu) : une amende vise-t-elle le **vendeur** qui encaisse en espèces (un rapport parle de 8 % si l'identité du client n'est pas déclarée) ? Le logiciel doit-il signaler ces ventes ou noter l'identité du client ?
+    *Pourquoi :* rare en épicerie, mais si une obligation pèse sur le vendeur, la caisse doit au moins le signaler.
 
 ## Réponses
 | N° | Réponse | Source | Date |

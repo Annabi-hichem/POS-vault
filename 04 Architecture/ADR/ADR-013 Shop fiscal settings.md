@@ -84,6 +84,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 
 ### 4. VAT rate values are dated data
 - This confirms [[ADR-010 Money VAT rounding and Z report]] §1 and the [[Data Model]]: `VatRate` rows (`Code`, `RateBp`, `ValidFrom`) are insert-only. A change is a new row; products keep their `VatCode`.
+- **The set of VAT codes is fixed and ships with the release** (product owner, 2026-12-06): `STD`, `R13`, `R7`, `EXEMPT`, plus `ZERO` if accountant Q5c confirms a true 0 %. A Manager adds dated rates to an existing code, never a new code. Why: a new VAT category comes from a Finance Law, and its receipt and Z label must be in the FR + EN resource files and reviewed; a Manager-typed label would print untranslated, unreviewed text on fiscal documents.
 - **A Finance Law change is entered in advance** by a Manager with its effective date. An offline till switches on that date, with no release.
 - **Why a Manager screen, not a release** (product owner, 2026-12-05): a Finance Law is often published in late December for 1 January. That is too short to wait for a release and an update. **Guardrails on rate entry:**
   - **Manager screen only** (`Settings`), never a Cashier.
