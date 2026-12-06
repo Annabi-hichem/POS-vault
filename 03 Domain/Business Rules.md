@@ -1,6 +1,7 @@
 # Business Rules
 
 > Each rule gets an ID so code, tests and ADRs can reference it.
+> This note is the **single owner of BR numbers**: an ADR that needs a rule reserves its number here first (a "Reserved" row), and the rule's text is written here when the ADR is accepted.
 
 | ID | Rule | Module | Source |
 |---|---|---|---|
@@ -15,4 +16,7 @@
 | BR-009 | A ticket discount is spread over the lines in proportion to their amounts (largest remainder), so the parts sum exactly. | Sales | ADR-010 |
 | BR-010 | Each Z report has a **per-till sequence number** and two **perpetual totals per till**, each positive and never decreasing: the **sales total** (sum of sale ticket totals, TTC after discounts) and the **refunds total** (sum of refund ticket totals). **Net = sales − refunds**, shown on each Z. *(2026-12-06, ADR-011 §3 accepted; replaces the single grand total, which could decrease.)* | Cash Register | ADR-010, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] |
 | BR-011 | **A refund is its own ticket**, never mixed with sales (an exchange = a refund + a new sale). v1 refunds **whole lines only, each line at most once**, from a sale ticket of the same till. A refund line **mirrors the original line, negated** (quantity and every amount negated; unit price and `VatRateBp` copied). The refund ticket's totals, VAT lines and payments are negative; its stock movement is positive. **VAT is computed on the refund ticket with BR-007**, not copied (it can differ from the VAT charged by at most 1 millime per rate; assumption A7, accountant Q18). The Z and the perpetual totals (BR-010) hold refunds as positive numbers. *(2026-12-06, ADR-011 §4 accepted.)* *Note 2026-12-06 (product owner decision): a refund line also copies `VatCode`; "per rate" reads per VAT code. [[Data Model]] v3.* | Sales | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] |
+| BR-012 | *Reserved by ADR-013 (proposed); text written at acceptance.* Subject: a receipt's mandatory fields must be filled before a session opens (ADR-013 §6). *(Reserved 2026-12-06.)* | Cash Register | [[ADR-013 Shop fiscal settings]] |
+| BR-013 | *Reserved by ADR-013 (proposed); text written at acceptance.* Subject: each session records the shop fiscal profile in force when it opens; a change is never retroactive (ADR-013 §6). *(Reserved 2026-12-06.)* | Cash Register | [[ADR-013 Shop fiscal settings]] |
+| BR-014 | *Reserved by ADR-014 (proposed); text written at acceptance.* Subject: cash settlement to 10 millimes, with the difference on its own rounding payment row (ADR-014 §11). *(Reserved 2026-12-06.)* | Sales | [[ADR-014 Cash rounding]] |
 |  |  |  |  |
