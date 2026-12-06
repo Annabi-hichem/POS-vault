@@ -106,7 +106,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - **Printed, on the receipt and on the Z: −`Amount`**, the money received minus the amount sold. One rule, so the printed column always reads as a sum: **amount sold + Arrondi = money received.**
 - **Always printed with its sign, `+` or `-`** (product owner decision N, 2026-12-06): rounding goes either way, so an unsigned amount doesn't say which. Same convention as the discount rows (« Remise d'origine (part) +0,233 »).
   - Receipt, sale: TOTAL 17,427 + Arrondi +0,003 = Espèces 17,500 − Rendu 0,070. A sale rounded down prints e.g. « Arrondi -0,002 ».
-  - Receipt, refund: TOTAL −8,114 + Arrondi +0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup, Layout rules, "Signs on a refund").
+  - Receipt, refund: TOTAL -8,114 + Arrondi +0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup, Layout rules, "Signs on a refund").
   - Z: net sales 49,854 + Arrondi -0,004 = cash 49,850 (session example below). **The Z line « Arrondi espèces » (`Z.Payment.Rounding`) is signed the same way**, for the same reason: a session's rounding sum can also go either way.
 - **Why not labels such as « en faveur du client / du magasin »:** « Arrondi en faveur du magasin » is 28 characters before the amount, so it wraps at 32 columns, and the Z would need two lines for one figure. A signed number in one convention is shorter and adds up.
 
@@ -302,6 +302,7 @@ proposed (2026-12-06; revised the same day after each review, the last one the f
 **Product-owner choices made (2026-12-06):**
 1. §12 is written now, with the ADR still proposed, so an answer to Q16f needs no new design.
 2. §12, refunds under the fallback: the cash due is given back rounded **away from zero** to 10 (−2,421 gives back 2,430).
+3. §8, decision N: « Arrondi » prints with its sign, as its effect on the total (« Arrondi +0,003 », « Arrondi -0,002 »), like the discount rows; the Z line « Arrondi espèces » the same way.
 
 A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Decided before or together with ADR-013 ("Sequencing"). Pilot gate: Q16 answered before the first real sale (§6).
 *Revised 2026-12-06 (architect):* §12 added, the fallback if Q16f says rounding up is not allowed (product owner decision: the ADR stays proposed with the fallback written in). The decision of §1–§11 is unchanged.

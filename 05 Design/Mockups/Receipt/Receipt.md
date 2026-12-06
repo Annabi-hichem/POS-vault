@@ -106,7 +106,7 @@ Other assumptions:
 
 ## Decisions
 **Decided 2026-12-06 by the product owner, as recommended (K–N):**
-- **K. Subtotal rows print only when the ticket has a ticket discount.** Why: the « Remise » row under the line already explains a line discount, and a subtotal equal to the total explains nothing (RCPT-030 said « any discount », which would print « Remise sur le ticket -0,000 »). Follow-up for the product-analyst: reword RCPT-030's first bullet and RCPT-022's criterion (« the subtotal includes −0,200 »).
+- **K. Subtotal rows print only when the ticket has a ticket discount.** Why: the « Remise » row under the line already explains a line discount, and a subtotal equal to the total explains nothing (RCPT-030 said « any discount », which would print « Remise sur le ticket 0,000 », since −0 formats as 0,000 under RCPT-002). Follow-up for the product-analyst: reword RCPT-030's first bullet and RCPT-022's criterion (« the subtotal includes −0,200 »).
 - **L. No header word over the VAT label column.** Why: « Taux » is false on the « Exonéré » row (M6), the title « Détail de la TVA » names the block, and every label reads on its own; a word costs width at 32 columns.
 - **M. A wrapped cashier name continues indented under the value** (refinement of decision 10a). Why: the row stays one field to the eye, and the value keeps its 20 columns at 32. Follow-up: RCPT-012's new criterion names it.
 - **N. « Arrondi » prints with its sign, « Arrondi +0,003 ».** Why: the same convention as the discount rows (« Remise d'origine (part) +0,233 »), so every effect-on-total row reads alike (ADR-014 §8). ADR-014 is still proposed: the « en attente ADR-014 » tags stay.

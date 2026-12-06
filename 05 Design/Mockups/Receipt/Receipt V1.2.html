@@ -402,7 +402,7 @@ function layout(doc, regime, W) {
     else { add(l, 'dwh'); add(r.padStart(W2), 'dwh', [], 2 * r.length); }
   };
   // ticket-block row « label : value » (decision 9); a long value wraps at word boundaries (decision 10a);
-  // continuing under the value, not at column 0, is our proposal (tag prop.)
+  // it continues indented under the value, not at column 0 (decision M, 2026-12-06)
   const kv = (label, value, tags = []) => {
     const p = label + ' : ';
     if (p.length + value.length <= W) return add(p + value, '', tags);
@@ -438,7 +438,7 @@ function layout(doc, regime, W) {
     if (l.lineDisc) lr('  Remise', signed(-l.lineDisc));   // RCPT-022, RCPT-051: −stored
   }
   const total = doc.lines.reduce((s, l) => s + l.net, 0);
-  if (doc.ticketDisc) {   // subtotal rows only with a ticket discount (design reading of RCPT-030)
+  if (doc.ticketDisc) {   // subtotal rows only with a ticket discount (decision K, 2026-12-06)
     rule('-');
     const sub = doc.lines.reduce((s, l) => s + l.gross - l.lineDisc, 0);
     lr('Sous-total', money(sub));
@@ -475,7 +475,7 @@ function layout(doc, regime, W) {
       v: [money(c.ht), money(c.vat), money(c.ttc)],
       tags: c.code === 'EXEMPT' ? ['Q5c'] : shared(c.bp) ? ['prop.'] : []
     }));
-    const HEAD = ['HT', 'TVA', 'TTC'];   // Receipt.Vat.Column.*; no word over the label column (proposal)
+    const HEAD = ['HT', 'TVA', 'TTC'];   // Receipt.Vat.Column.*; no word over the label column (decision L, 2026-12-06)
     const sum = k => codes.reduce((s, c) => s + c[k], 0);
     rows.push({ label: 'Total', v: [money(sum('ht')), money(sum('vat')), money(sum('ttc'))], tags: [] });
     const aw = Math.max(3, ...rows.flatMap(r => r.v.map(s => s.length)));
