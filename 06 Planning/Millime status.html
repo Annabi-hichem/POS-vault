@@ -134,16 +134,19 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Sprint 0","item":"Till window « Millime » (task 7)","status":"done","owner":"Lead","note":"PR #7"},
 {"area":"Sprint 0","item":"GitHub settings: squash only, auto-delete branches (task 8)","status":"done","owner":"You","note":"2026-12-06; Dependabot alerts to confirm"},
 {"area":"Sprint 0","item":"Learning notes (task 9)","status":"done","owner":"Lead","note":"5 notes in 10 Learning"},
-{"area":"Sprint 0","item":"Gate 2 manual checks","status":"in progress","owner":"You","note":"push to main refused, bad format, bad PR title, till FR/EN, MinVer tag"},
-{"area":"Sprint 0","item":"Bilan and retro","status":"in progress","owner":"Lead","note":"≈ 15 h actual vs 14.25 estimated; written after Gate 2"},
+{"area":"Sprint 0","item":"Gate 2 manual checks","status":"done","owner":"You","note":"all six passed 2026-12-06"},
+{"area":"Sprint 0","item":"Bilan and retro","status":"done","owner":"Lead","note":"≈ 15 h vs 14.25 estimated; Sprint 0 closed 2026-12-06"},
+{"area":"Sprint 0","item":"Confirm Dependabot alerts are on","status":"waiting on you","owner":"You","note":"Settings › Advanced Security"},
 {"area":"Decisions","item":"ADR-001 to ADR-010","status":"done","owner":"You","note":"accepted"},
 {"area":"Decisions","item":"Accept ADR-011","status":"done","owner":"You","note":"accepted 2026-12-06; BR-004, BR-010, BR-011"},
 {"area":"Decisions","item":"Accept ADR-012","status":"done","owner":"You","note":"accepted 2026-12-06"},
 {"area":"Decisions","item":"VAT code on ticket and Z VAT lines","status":"done","owner":"You","note":"yes 2026-12-06; Data Model v3; review fixes running"},
 {"area":"Decisions","item":"Fixed set of VAT codes","status":"done","owner":"You","note":"yes 2026-12-06; in ADR-013 §4 (proposed)"},
 {"area":"Decisions","item":"6 research decisions (invoice, receipt, rounding, VAT default, scope)","status":"done","owner":"You","note":"all yes 2026-12-06"},
-{"area":"Decisions","item":"ADR-014 cash rounding (10-millime coins)","status":"in progress","owner":"Reviewer","note":"customer-favour fallback (§12) added; reviewer check, then yours from 2026-12-07"},
-{"area":"Decisions","item":"Accept ADR-013","status":"in progress","owner":"Reviewer","note":"§4 review fixes in; reviewer check, then yours from 2026-12-07 with 014; blocks Sprint 1"},
+{"area":"Decisions","item":"Second-review decisions A–G","status":"done","owner":"You","note":"all yes 2026-12-06; teams applying them"},
+{"area":"Decisions","item":"Confirm the paper invoice book for the pilot","status":"waiting on you","owner":"You","note":"fiscal scope: after the overnight wait, 2026-12-07"},
+{"area":"Decisions","item":"ADR-014 cash rounding (10-millime coins)","status":"in progress","owner":"Reviewer","note":"fixes in; last review 2026-12-07 morning, then yours with 013"},
+{"area":"Decisions","item":"Accept ADR-013","status":"in progress","owner":"Reviewer","note":"fixes in; last review 2026-12-07 morning, then yours with 014; blocks Sprint 1"},
 {"area":"Design","item":"Visual directions A–H, G2, G3","status":"done","owner":"Designer","note":"G3 chosen 2026-12-06"},
 {"area":"Design","item":"Checkout and Payment V2.3 in G3","status":"done","owner":"Designer","note":"validated 2026-12-06"},
 {"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
@@ -152,11 +155,12 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Product","item":"Receipts & Printing spec v0.2","status":"done","owner":"Product analyst","note":"30 requirements, reviewed"},
 {"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
 {"area":"Product","item":"3 flow decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
-{"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"in progress","owner":"Product analyst","note":"from the research decisions"},
+{"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"done","owner":"Product analyst","note":"Receipts & Printing v0.4, PROD-001, sign-up checklist, interview guide"},
+{"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"waiting on you","owner":"You","note":"recommended: keep code until changed; one colon style"},
 {"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
 {"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
-{"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"in progress","owner":"Reviewer","note":"fixes in; reviewer check next"},
-{"area":"Outside","item":"Call the accountant","status":"waiting on you","owner":"You","note":"after the Q24 fixes; Q14, Q15, Q18 first; Q24–Q31 new"},
+{"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"done","owner":"Compliance","note":"2026-12-06; question list ready for the call"},
+{"area":"Outside","item":"Call the accountant","status":"waiting on you","owner":"You","note":"list ready; pilot gates Q16, Q11, Q2; call order in the note"},
 {"area":"Outside","item":"Return visit to shop 01","status":"to do","owner":"You","note":"before Sprint 2 (printer)"},
 {"area":"Outside","item":"Collect 3–4 real receipts","status":"to do","owner":"You","note":"decimal comma or point"},
 {"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
@@ -174,7 +178,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "6 December 2026, 14:01";
+  const STAMP = "6 December 2026, 14:20";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };

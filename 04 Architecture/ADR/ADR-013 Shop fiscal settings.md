@@ -69,11 +69,13 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 
 **c. Printer profile, including paper width.**
 - It is a **till device setting** ([[ADR-008 Hardware abstraction]] §5).
-- Its fields are to be defined in the Sprint 2 v0.1 spec ([[Hardware market options (Tunisia)]] l.146): columns per line, code page and its `ESC t` value, cutter. There are no drawer fields, because the drawer is out of the MVP ([[MVP Scope]] l.39).
+- Its fields are to be defined in the Sprint 2 v0.1 spec ([[Hardware market options (Tunisia)]], "Gaps for sprint kickoffs"): columns per line, code page and its `ESC t` value, cutter. There are no drawer fields, because the drawer is out of the MVP ([[MVP Scope]], "Out of scope (later)", cash drawer).
 - It is not fiscal, so it has no lock and no versioning. A change applies at once; it is audited like other `TillSettings`.
 - A reprint uses the current profile for **layout**, and the original's data for **content**.
 
-**Unchanged:** the ticket stamp and cash-rounding opt-ins stay in `StoreSettings` ([[Data Model]], `StoreSettings`), as today, until Q6 and Q16 are answered. This ADR adds no new setting for them. The stamp amount stays a free value until Q6, against the §1 rule: compromise C5.
+**Unchanged:** the ticket stamp opt-in stays in `StoreSettings` ([[Data Model]], `StoreSettings`), as today, until Q6 is answered. This ADR adds no new setting for it. The stamp amount stays a free value until Q6, against the §1 rule: compromise C5.
+- **Cash rounding is not a setting.** It is a rule in code, always on, with a 10-millime step ([[ADR-014 Cash rounding]] §6, proposed), which follows this ADR's §1 rule. *(Amended 2026-12-06 to match ADR-014: it read "the ticket stamp and cash-rounding opt-ins stay in `StoreSettings` … until Q6 and Q16 are answered".)*
+- **If ADR-014 is rejected,** cash rounding stays the `StoreSettings` opt-in of [[ADR-010 Money VAT rounding and Z report]] §8, off by default, until Q16 is answered, and follow-up 4 keeps it.
 
 ### 3. Not a setting: the VAT calculation method
 - The method (TTC extraction per rate on the ticket total, A1/A3) is law, and the same for every shop.
@@ -87,8 +89,11 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - **The set of VAT codes is fixed and ships with the release** (product owner, 2026-12-06): `STD`, `R13`, `R7`, `EXEMPT`. No 0 % rate exists (VAT Code art. 7, [[Legal & Fiscal Compliance]] R3). A Manager adds dated rates to an existing code, never a new code. Why: a new VAT category comes from a Finance Law, and its receipt and Z label must be in the FR + EN resource files and reviewed; a Manager-typed label would print untranslated, unreviewed text on fiscal documents.
   - **Rules of the set** (added 2026-12-06 after the review; the product owner validates them at acceptance):
     - **A release never removes a code.** A code that leaves the law is only hidden from product editing: refunds and reprints of old tickets still need the code and its FR + EN labels.
+    - **A rollback below the release that introduced a code is blocked** (added 2026-12-06 after the second review). The older release has no labels for that code, and the seed has already given it a row, so its reprints, refunds and Z lines would print an unknown code. The check (the target release's code set must hold every code in the `VatRate` table) belongs to the installer and update ADR (follow-up 14).
     - **`EXEMPT` is fixed at 0 bp.** The rate entry refuses any row for it. A product that becomes taxable changes code (a `ProductEdit`, audited); exempt never becomes a taxed code.
     - **A code outside the shipped set is refused**, on a product and on a rate entry.
+    - **Each code has two texts in the FR + EN resource files, shipped and reviewed with the release:** a **label** (the code's name wherever it is shown or chosen) and a **short tag**. The tag prints only when two VAT rows of one ticket share a bp, so the reader can tell them apart ([[Receipts & Printing]] RCPT-040). *(Added 2026-12-06 after the second review, from RCPT-040.)*
+    - **The codes have a fixed display order: `STD`, `R13`, `R7`, `EXEMPT`.** It sorts VAT rows that share a rate, on the receipt and on the Z; the rows themselves follow RCPT-040's rule (`EXEMPT` first, then ascending rate). A code added by a later release gets its place in this order in that release. Why: a fixed order, not the insert order, prints the same ticket the same way on every reprint. *(Added 2026-12-06 after the second review, from RCPT-040.)*
     - **No default code** (product owner, 2026-12-06). A product's VAT code is a required choice when the product is created; nothing is pre-filled. Why: the MVP has no categories to derive it from, and where "food" (exempt at retail) ends is open ([[Legal & Fiscal Compliance]] R3, Q24). A pre-filled code would be a silent guess on a fiscal field.
 - **A Finance Law change is entered in advance** by a Manager with its effective date. An offline till switches on that date, with no release.
 - **Why a Manager screen, not a release** (product owner, 2026-12-05): a Finance Law is often published in late December for 1 January. That is too short to wait for a release and an update. **Guardrails on rate entry:**
@@ -112,17 +117,18 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - **Tickets keep their snapshot `VatRateBp`** (ADR-005).
 - **Edge case: a session open across the effective date.** Tickets committed before midnight carry the old rate and tickets after carry the new one. The Z groups by the snapshot `VatCode` and `RateBp` ([[Data Model]], `ZReportVatLine`), so it shows one line per code and rate actually charged. It never recomputes. The same holds for a refund of a ticket sold before the change.
   - **One rate per code on a ticket** follows from resolving the rate once, at commit: the [[Data Model]] makes `TicketVatLine` unique on `(TicketId, VatCode)`. If commit-time resolution is not accepted, the Data Model's named fallback applies (`TicketVatLine`: unique on `(TicketId, VatCode, RateBp)`, like the Z).
-- **Seed:** the release ships a first row for each of its codes: `STD` 1900, `R13` 1300, `R7` 700, `EXEMPT` 0, each with its `ValidFrom`.
+- **Seed:** the release ships a first row for each of its codes: `STD` 1900, `R13` 1300, `R7` 700, `EXEMPT` 0, each with **`ValidFrom` = 2023-01-01**, the date the rates were read as of (below). A code added by a later release ships with the effective date of the law that created it.
   - It runs at startup, after the migrations, and inserts a code's first row **only if that code has no row yet**. First-run setup gets all four; a release that adds a code gives that code to an existing till without touching the others. *(Changed 2026-12-06: it ran only when the `VatRate` table was empty, which would have left a code added by a later release with no rate on existing tills.)*
   - It never adds a row to a code that already has one: a Finance Law rate on an existing code is the Manager's dated entry (above).
   - The seed is **the only path that bypasses the entry guardrails**: past dates, no Manager confirmation, and `LawReference` = "seed vX, unverified (Q11)", where vX is the release version.
   - These values are ⚠️ **read as of 1/1/2023** (VAT Code art. 7, DGELF consolidation, [[Legal & Fiscal Compliance]] R3); LF 2024–2026 unchecked (Q11).
   - 13 % may be phased out (Team review #28).
+  - **Pilot gate (product owner, 2026-12-06): Q11 is answered before the first real sale**, like Q16 ([[ADR-014 Cash rounding]] §6). Why: **a wrong seed rate can't be corrected on an installed till.** The seed never adds a row to a code that already has one, and a Manager's entry takes effect only from a future date (C4), so every ticket sold until then keeps the wrong rate in its append-only VAT lines. If Q11 finds a change, the release before the pilot corrects the seed's values and `ValidFrom`; no till has made a real sale by then, and a till installed before the correction starts again from an empty database (the seed doesn't touch a code that has rows).
 - **Gap: no screen holds this today.** The [[UI-UX Principles]] screen inventory has no place to enter a rate, the receipt details or the regime. **Proposal:** a **Shop settings** screen (« Paramètres du magasin »), Manager, **Sprint 3**, next to Product management. A product's VAT code needs its rates, and the same screen holds the receipt details and the regime. First-run setup reuses its form. Follow-up for the ux-designer and the product-analyst.
 
 ### 5. Guardrails
-- **Who:** Manager only, never a Cashier. The action is **`Settings`** ([[ADR-012 Users roles and permissions]] §2). Its scope in [[Users & Roles]] l.91 already reads "Store, VAT, receipt, device and backup settings", so **no new action is needed**.
-  - "Installer" means the first Manager during first-run setup. There is no hidden technician account ([[Users & Roles]] l.189).
+- **Who:** Manager only, never a Cashier. The action is **`Settings`** ([[ADR-012 Users roles and permissions]] §2). Its scope in [[Users & Roles]] (Permission matrix, `Settings` row) already reads "Store, VAT, receipt, device and backup settings", so **no new action is needed**.
+  - "Installer" means the first Manager during first-run setup. There is no hidden technician account ([[Users & Roles]], Open questions, item 1).
   - Follow-up on ADR-012: state the `Settings` scope in the ADR text, not only in the spec.
 - **Receipt details can change** (a shop moves, a typo in the matricule). A lock would be wrong.
   - A change inserts a new profile version and its `Settings` audit entry in one transaction, with the old and new values (ADR-012 §6).
@@ -146,7 +152,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - **Backup and restore:** profile rows live in the same database as the tickets, so a restore stays consistent. Restoring an older backup can lose profile versions created after it. That is the same gap as ADR-011's restore guard, and it is fixed with it.
 
 ### 6. Business rules and tests
-**Business rules to add on acceptance** (follow-up; the lead checks the numbers are free, since ADR-011 proposes BR-011):
+**Business rules to add on acceptance** (follow-up 9; BR-012 and BR-013 are reserved for this ADR in [[Business Rules]] since 2026-12-06):
 | ID | Rule |
 |---|---|
 | BR-012 | A receipt's mandatory fields (A8) must be filled; no session opens without them. |
@@ -167,11 +173,11 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 | A cart paid after midnight on a change date uses the new rate | `BR007_Cart_started_before_change_paid_after_uses_new_rate` |
 | A VAT code missing at add time is still refused | `BR007_Line_with_unknown_vat_code_refused_at_add` |
 | A refund after a rate change reverses VAT at the original line's rate | `BR007_Refund_after_rate_change_keeps_original_rate` |
-| The seed inserts past-dated rows tagged "seed vX, unverified (Q11)", only for a code with no row yet | `ADR013_VatRate_seed_is_only_guardrail_exception` |
+| The seed inserts rows with `ValidFrom` 2023-01-01, tagged "seed vX, unverified (Q11)", only for a code with no row yet | `ADR013_VatRate_seed_is_only_guardrail_exception` |
 | A release that adds a code seeds it on an existing till; codes that have rows are untouched | `ADR013_VatRate_seed_inserts_new_release_code_on_existing_till` |
 | A rate entry or a product with a code outside the shipped set is refused | `ADR013_VatRate_unknown_code_refused` |
 | A rate entry for `EXEMPT` is refused (fixed at 0 bp) | `ADR013_VatRate_exempt_rate_fixed_at_zero` |
-| A product can't be saved without an explicit VAT code; none is pre-filled | `ADR013_Product_vat_code_required_no_default` |
+| A product can't be saved without an explicit VAT code; none is pre-filled (one domain test for both IDs; the same name in [[Products & Inventory]] PROD-001) | `PROD001_ADR013_Product_requires_explicit_vat_code` |
 | Same code and date: the later row wins | `ADR013_VatRate_same_code_and_date_later_row_wins` |
 | A past or same-day `ValidFrom` is refused | `ADR013_VatRate_past_or_today_ValidFrom_refused` |
 | A rate without a law reference is refused | `ADR013_VatRate_law_reference_required` |
@@ -196,7 +202,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 4. **[[Data Model]] `StoreSettings`:**
    - drop the "VAT-registered flag waits" line (the regime now lives in the profile) and close Open point 2;
    - **the ticket stamp field stays as today** (off by default) until Q6 is answered (C5). Then it becomes an on/off opt-in, and the amount moves to dated data like `VatRate`;
-   - the cash-rounding step stays as today until Q16 is answered.
+   - cash rounding: removed from `StoreSettings` under [[ADR-014 Cash rounding]] (its Changes, item 5); it stays only if ADR-014 is rejected (§2). *(Amended 2026-12-06: it read "the cash-rounding step stays as today until Q16 is answered".)*
 5. **[[Data Model]] `TillSettings`:** replace "paper width" with the printer-profile fields from the Sprint 2 spec.
 6. **[[Sale finalisation]]:**
    - diagram, step "add line with snapshot": snapshot only the VAT **code** at add time;
@@ -206,7 +212,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
    - **[[Refund]]:** refund lines copy the original line's bp (ADR-011 §4) and are never re-resolved.
 7. **[[ADR-010 Money VAT rounding and Z report]] §8, narrow dated note:** the stamp amount stays a free value in `StoreSettings` until Q6 is answered (ADR-013 C5). It then becomes dated data (ADR-013 §1), and only the opt-in stays per shop. This matches follow-up 4.
 8. **[[ADR-012 Users roles and permissions]]:** state the `Settings` scope (store, VAT rates, receipt details, regime, device, backup) in the ADR text.
-9. **[[Business Rules]]:** add BR-012 and BR-013 on acceptance.
+9. **[[Business Rules]]:** on acceptance, write the text of the reserved BR-012 and BR-013 rows (§6).
 10. **[[UI-UX Principles]]:** add a Shop settings screen (Sprint 3) and a first-run setup screen (ux-designer and product-analyst). The rate entry on the Shop settings screen carries the §4 guardrails:
     - Manager only;
     - future effective date only;
@@ -220,12 +226,14 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
     - add **Q21**: « Un retour d'un ticket émis avant un changement d'assujettissement à la TVA doit-il reprendre la TVA du ticket d'origine, ou suivre le régime en vigueur au moment du retour ? » (A10).
 12. **[[Feature Backlog]]:** the items named in the compromises below.
 13. **Product editing** (product-analyst, ux-designer; added 2026-12-06): the VAT code is a required field with no pre-filled value, offering only the shipped codes not hidden by the release (§4, "Rules of the set" and "No default code"); each code shows its FR + EN label.
+14. **Installer and update ADR** (architect, before the first install on another PC; added 2026-12-06): refuse a rollback to a release whose VAT code set lacks a code present in the `VatRate` table (§4, "Rules of the set").
+15. **Pilot gate** (lead: [[Roadmap]] or the pilot checklist; compliance-researcher: [[Questions for the accountant]] priorities): Q11 answered before the first real sale, next to Q16 (§4, seed).
 
 ## Compromises (each with its real fix)
 | # | Compromise | Why accepted now | Real fix → Feature Backlog (lead to add) | Trigger |
 |---|---|---|---|---|
 | C1 | **A law change other than a dated value needs a release:** mandatory fields, VAT method. A till that is never updated keeps the old rule. | Rules of law in code are tested and identical for every shop | The installer and update ADR (Team review #11, #12), with an update check visible to the Manager | Before the first install on another PC (already planned) |
-| C2 | **Profile versions are till-owned in the MVP.** ADR-005 l.14 makes store settings server-owned in multi-store. | No server in the MVP; the till plays the server (ADR-005 l.24) | **"Store fiscal profile ownership in multi-store":** the server creates versions; the till's existing versions are uploaded once | The sync phase starts |
+| C2 | **Profile versions are till-owned in the MVP.** ADR-005 (Decision, "Catalogue & prices" row) makes store settings server-owned in multi-store. | No server in the MVP; the till plays the server (ADR-005, Rules that follow, "Single shop with no server") | **"Store fiscal profile ownership in multi-store":** the server creates versions; the till's existing versions are uploaded once | The sync phase starts |
 | C3 | **The receipt language stays a mutable setting.** A reprint after a language change has the same figures, in the other language. | Language is not a fiscal fact; versioning it adds rows for nothing | Move the language into the profile | The accountant or a shop says a reprint must match the language |
 | C4 | **No back-dated or same-day rates.** A Finance Law published after its effective date (e.g. after 1 January) leaves the tickets of the gap at the old rate, and they can't be changed (append-only). A law learned **on** its effective day, or a wrong row found on that day, can't take effect or be fixed until the next day. | Rewriting or re-reporting past tickets is an accounting decision we can't make alone. A same-day row would claim a rate for tickets already sold that day at the old rate. | **"Back-dated VAT rate report":** the Manager enters the law's real date; a report lists, for the gap, the VAT difference per rate for the accountant, without touching any ticket | A Finance Law changes a rate after its effective date, or the accountant asks how to handle it |
 | C5 | **The ticket stamp amount stays a free value in `StoreSettings`** (off by default) until Q6 is answered. This goes against §1, which makes legal amounts dated data. | Its amount, scope and printing are unknown (Q6); designing a dated table for an unknown rule would guess its shape | **"Ticket stamp as dated data":** an on/off opt-in per shop, with the amount in dated rows (`ValidFrom`, `LawReference`) and the same guardrails as `VatRate` | Q6 is answered |
@@ -249,4 +257,14 @@ proposed (2026-12-05; revised the same day after the review). Direction chosen b
 - §6 tests: four added (seed of a new code, unknown code, `EXEMPT` fixed, no default code); the Z test renamed to `ADR010_…` (BR-010 is the Z sequence and totals, not its VAT lines).
 - Cross-note references now cite sections, not line numbers.
 All §4 changes fall under the restarted overnight wait above.
-**Depends on ADR-011 (session model) and ADR-012 (`Settings` action); accept after both; revisit if the ADR-011 session model changes.**
+*Revised 2026-12-06, after the second review (architect):*
+- **Decided with or after [[ADR-014 Cash rounding]].** §2 "Unchanged" and follow-up 4 (the cash-rounding opt-in in `StoreSettings`) are amended to match ADR-014 first: cash rounding is code; if ADR-014 is rejected, the opt-in stays (§2).
+- §4 "Rules of the set": a rollback below the release that introduced a code is blocked; the installer ADR checks it (follow-up 14). **New proposed text; the product owner validates it at acceptance, with the other rules of the set.**
+- §4 "Rules of the set", from [[Receipts & Printing]] RCPT-040 (v0.4, product analyst): each code has a label and a short tag in the FR + EN resource files (the tag prints only when two rows on one ticket share a bp); the codes have a fixed display order, `STD`, `R13`, `R7`, `EXEMPT`, which sorts VAT rows sharing a rate on the receipt and the Z. **Both new proposed text, validated at acceptance.**
+- §4 seed: `ValidFrom` = 2023-01-01, the date the rates were read as of.
+- **§4 seed, pilot gate: Q11 (LF 2024–2026 rate changes) is answered before the first real sale, like Q16** (product owner decision, 2026-12-06; follow-up 15). Reason: a wrong seed rate can't be corrected on an installed till.
+- §6: BR-012 and BR-013 are reserved in [[Business Rules]]; the test for a product without a VAT code is `PROD001_ADR013_Product_requires_explicit_vat_code`, shared with PROD-001; the seed test names its `ValidFrom`.
+- Follow-ups 9 (reserved rows), 14 (rollback check) and 15 (pilot gate) added or reworded.
+- References to [[Users & Roles]], [[MVP Scope]], [[Hardware market options (Tunisia)]] and ADR-005 now cite sections.
+These changes restart nothing beyond the §4 overnight wait above (earliest acceptance 2026-12-07); the reviewer checks them before acceptance.
+**Depends on ADR-011 (session model) and ADR-012 (`Settings` action), both accepted 2026-12-06. Revisit if the ADR-011 session model changes.**

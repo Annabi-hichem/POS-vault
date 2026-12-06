@@ -9,7 +9,7 @@ updated: 2026-12-03
 > Decisions live in the ADRs ([[ADR Index]]); this note only puts them together. Flows: `04 Architecture/Flows/`.
 
 ## MVP assumptions
-- **One shop, one till, no server.** The back-office screens (products, prices, users, stock, Z history, backups, settings) run **inside the till** ([[ADR-002 Single and multi-store]] l.22, [[ADR-005 Data ownership and sync]] l.22).
+- **One shop, one till, no server.** The back-office screens (products, prices, users, stock, Z history, backups, settings) run **inside the till** ([[ADR-002 Single and multi-store]], Consequences, the single-shop note; [[ADR-005 Data ownership and sync]], Rules that follow, "Single shop with no server").
 - **One till per shop.** Each till has its own database ([[ADR-009 Local database and backup]] §1). A second till in the same shop would have its own catalogue and could not find the first till's tickets for a refund. Two tills in one shop need the server (local or remote), which is the sync phase. **Decided by the product owner on 2026-12-03 as a named compromise**, recorded in [[MVP Scope]]; its real fix is the sync phase.
 - **Works fully offline.** Nothing in the MVP needs the Internet.
 

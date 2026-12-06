@@ -117,7 +117,7 @@ sequenceDiagram
 - **"Belongs to the original" is checked twice:** the builder only offers the original's lines, and `TicketFinalisation` refuses a refund line whose original line is not on `OriginalTicketId`. The database can't express this as a CHECK (it spans two rows), so a domain test covers it.
 - **"At most once" is guarded twice:** the domain hides refunded lines, and a unique index on `TicketLine.OriginalLineId` makes a second refund of the same line fail inside the transaction, even with two screens open.
 - **The open session is read inside the write transaction**, as for a sale ([[Sale finalisation]]).
-- **Stock:** refunded goods go back into stock (movement kind `Refund`, as listed in ADR-005 l.16). Damaged goods are then written off by a stock adjustment.
+- **Stock:** refunded goods go back into stock (movement kind `Refund`, as listed in ADR-005, Decision, Stock row). Damaged goods are then written off by a stock adjustment.
 - **VAT difference:** a partial refund can differ from the VAT charged by up to 1 millime per VAT code (ADR-011 §4, assumption A7, accountant Q18).
 
 ## Failure cases

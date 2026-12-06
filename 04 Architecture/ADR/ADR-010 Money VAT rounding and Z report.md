@@ -45,10 +45,10 @@ Example: TTC 12.350 DT at 19 % gives VAT 1.972 DT and HT 10.378 DT.
 
 **Why per rate, not per line:** one rounding per rate rather than one per line, so the ticket's VAT can't drift by several millimes on a long ticket, and the Z report sums the same figures the tickets show.
 - 🅰️ A3: VAT per rate on the ticket total is accepted (rather than per line).
-- *Note 2026-12-06 (product owner decision; reworded the same day after the review):* read "per rate" in this section as **per VAT code**. Each code has one rate on a ticket (rate resolved at commit under [[ADR-013 Shop fiscal settings]] §4, proposed), so the formula is unchanged; but two codes are never merged, even at the same rate. The code is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine` ([[Data Model]] v3, change line and "VAT code tests"). Why:
+- *Note 2026-12-06 (product owner decision; reworded the same day after the review, and again after the second review):* read "per rate" in this section as **per VAT code**. Each code has one rate on a ticket (rate resolved at commit under [[ADR-013 Shop fiscal settings]] §4, proposed), unless the [[Data Model]] fallback key applies (`TicketVatLine`, "Fallback if ADR-013 §4 is not accepted": one VAT line per code and rate). Either way the formula is unchanged; but two codes are never merged, even at the same rate. The code is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine` ([[Data Model]] v3, change line and "VAT code tests"). Why:
   1. exempt is a legal category of its own, with its own label; it is not a 0 % rate, and the VAT Code has no 0 % rate (art. 7, [[Legal & Fiscal Compliance]] R3);
   2. two codes can reach the same bp after a dated change (e.g. `R13` raised to 1900, Team review #28) and must stay separate. `RateBp` alone can't tell them apart: this is the case that needs the column;
-  3. the daily global invoice and VAT Code art. 6 I 11) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27).
+  3. the daily global invoice (VAT Code art. 18 II) and the purchase-ratio method (art. 6 I 11)) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27).
   These rows are append-only, so the column can't be added later without migrating fiscal history.
 
 ### 6. Ticket discount

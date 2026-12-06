@@ -57,7 +57,7 @@ lang: fr
 4. « Un client vous a-t-il déjà payé avec des pièces de 1, 2 ou 5 millimes ? Qu'avez-vous fait ? »
 
 **Tickets**
-5. « Donnez-vous un ticket à chaque client ? Et quand le client ne le demande pas ? »
+5. « Le dernier client avant moi : lui avez-vous donné un ticket ? » *(modifié le 2026-12-06 : l'ancienne question, « Donnez-vous un ticket à chaque client ? », était fermée et appelait un « oui ». Si possible, observer aussi les ventes suivantes et noter ce qui est **vu** : ticket imprimé ou non, remis ou non.)*
 6. « Dans votre logiciel, les noms des produits sont-ils écrits en français, en arabe, ou les deux ? » *(photo d'un écran de la liste des produits)*
 
 **Factures**

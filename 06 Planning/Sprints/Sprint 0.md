@@ -1,8 +1,8 @@
 ---
 type: sprint
-status: in-progress
+status: done
 start: 2026-12-03
-end: 
+end: 2026-12-06
 ---
 # Sprint 0: walking skeleton
 
@@ -27,7 +27,7 @@ Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These ar
 | 5 | **Failing tests first**, named after their rules: `Money` in millimes (BR-003), `Weight` in grams (BR-006), integer `DivRound` half away from zero, with negatives and no overflow (BR-008, #17), VAT extracted per rate (BR-007, ADR-010 examples, assumptions A1/A3 named in the tests) | `feat/fiscal-value-types` | test-engineer | 2.5 |  |
 | 6 | **Domain code** until the tests are green: `Money`, `Weight`, `VatRate` (basis points), `DivRound`, VAT extraction. No `decimal` or `double` in fiscal code. | same PR as 5 | lead | 2.5 |  |
 | 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title **"Millime"** from FR + EN resource files (product name only where users see it; code names stay `Pos.*`); repo `README.md` with the product name and build steps; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
-| 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | done 2026-12-06 (Dependabot alerts: to confirm) | product owner | 0.25 |  |
+| 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | done 2026-12-06 (Dependabot alerts and security updates on, checked by the product owner) | product owner | 0.25 |  |
 | 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
 |  | **Total** |  |  | **14.25** | **≈ 15** (product owner, 2026-12-06; total only, not split per task) |
 
@@ -87,6 +87,7 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 - 2026-12-06: review fixes pushed to PR 2 (`eb5eb1c`); CLAUDE.md no-violet rule as `docs/no-violet` (`075193c`), merged as `1ea2012`, **again a merge commit, not a squash**: task 8 is still open. PR 1 and PR 2 test-merge cleanly onto the new `main`.
 - 2026-12-06: **task 7 merged** (PR #7, `5d9fb61`) and the CLAUDE.md team model (PR #6, `35d4bea`), both as merge commits. Branches deleted locally and on GitHub; `main` = `35d4bea`.
 - 2026-12-06: **task 9 done**: five notes in `10 Learning/` ([[GitHub Actions]], [[MinVer]], [[NuGet Audit]], [[dotnet format]], [[Microsoft Testing Platform]]), each command run on this repo first. Found while writing: `MinVerVerbosity` takes `normal`, not `info`; the repo's `docs/README.md` still says `Strings.fr.resx` and `net10.0-windows` (fix on a `docs/` branch).
+- 2026-12-06: **Gate 2 passed**, all six checks (table in §4). Check 1 left an empty local commit on `main`; the lead's `git reset --hard` was refused by a permission check, so the product owner ran it. Checks 2–3 used test PR "update stuff" on `chore/gate2-check`, closed unmerged and the branch deleted. **Sprint 0 closed.**
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
@@ -112,14 +113,33 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 | 6 | Local tag `v0.0.1` (never pushed), build, then delete the tag | the build reports version 0.0.1 (MinVer) | ✅ 2026-12-06: « MinVer: Calculated version 0.0.1 », tag deleted |
 
 ## 5. Bilan
-- **Done:**
+*Written 2026-12-06 by the lead; your corrections welcome.*
+- **Goal met:** the « Millime » window starts in FR and EN from a repo whose CI (restore, build, format, 312 tests with coverage) runs on a Windows runner, and the fiscal value types were tested first (304 failing tests before any domain code).
+- **Done:** tasks 1–9 (PR #1–#7); Gate 2 passed, all six checks (2026-12-06).
 - **Carried over:**
-- **Estimate vs actual (h):**
+  - `docs/README.md` still says `Strings.fr.resx` and `net10.0-windows` (a `docs/` branch);
+  - named compromises moved to Sprint 1: `till.json` replaces `--culture`; logging and a crash log.
+- **Estimate vs actual (h):** 14.25 estimated, **≈ 15 actual** (+5 %, product owner's total; not split per task). Hour estimates held for the first sprint, so Sprint 1 keeps 14 h planned of 20 h capacity. Not counted: the design and decision work that ran beside the sprint (ADR-011 to 014, research, mockups). If it continues during Sprint 1 it eats the same 20 h; that is the first thing to measure at Sprint 1's end.
+- **What went wrong:**
+  - PRs #1–#7 went in as **merge commits**, because task 8 (squash only) came last. It should have been first: a repo setting costs minutes and every PR before it is a permanent exception in `main`'s history.
+  - PR #4 was merged before its review fixes reached it (they went in with PR #5). Fixed since by the rule "the PR's last commit is the one the lead announced".
+  - A `/code-review` on a branch moved the working tree while devops was writing (log 2026-12-03). Rule since: no branch review while an agent writes in the repo.
+  - No `gh` CLI: the product owner opens every PR by hand. Cheap to fix if wanted (backlog, not urgent).
+- **What went well:**
+  - tests first caught real issues (a `with` expression on `VatRate`, `Money` comparison);
+  - running the till found the WebView2 target framework problem that no build or test showed;
+  - two "important" review findings were checked by reproduction first and not changed when they didn't reproduce.
 
 ## 6. Team retro
+*Sprint 0 used devops and the test-engineer for code; the other agents worked on the design block beside it. Full team retros are due at the end of Sprints 1 and 2 (CLAUDE.md).*
+
 | Agent | Got wrong | Did well | Instruction to adjust |
 |---|---|---|---|
-|  |  |  |  |
+| devops | LF line endings in written files failed the local format check (log 2026-12-03) | CI, MinVer, MTP move found and documented; all checks green first time on CI | Run `dotnet format` before handing over (already in its brief) |
+| test-engineer | — | 304 failing tests named after BR IDs, red checked against a stub | — |
+| lead | merge order (task 8 last); wrote in other teams' folders on 2026-12-06 (ADR-013 line, BR notes), caught by the reviewer | reproduction before fixing review findings | ADR and Domain edits go through their owning agent, even one line |
+| architect, compliance, product analyst (design work) | cited other notes by line number, which went stale after each round; wrote some recommendations as decisions (caught by the reviewer twice on 2026-12-06) | complete deliveries in one round; honest grading of sources | Briefs now say "cite sections, never lines" and "a recommendation is marked as one until the product owner decides" |
+| reviewer | — | found real gaps every round (seed rate, BR collision, decisions written as made) | — |
 
 ## 7. Retro
 - 👍 

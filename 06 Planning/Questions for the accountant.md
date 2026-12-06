@@ -13,19 +13,23 @@ lang: fr
 **Contexte à donner :** je développe un logiciel de caisse (point de vente) pour les commerces en Tunisie. Il fonctionne hors ligne, avec une imprimante de tickets, un lecteur de codes-barres et une balance électronique. La première version vise l'alimentation de détail (épicerie, supérette, vente au poids), **sans espace de consommation sur place**.
 
 ## Ordre de l'appel (mis à jour le 2026-12-06)
-1. **Utiles dès le Sprint 1** (calcul et enregistrement des ventes et retours ; sans réponse, on code sur l'hypothèse nommée) : Q14, Q15, **Q16** (arrondi en espèces : touche toute vente en espèces dont le total ne finit pas par 0), Q18. **Q16 doit avoir sa réponse avant la première vente réelle** (condition du pilote), même si le code est écrit avant sur l'hypothèse A4.
-2. **Sprint 2** (impression du ticket) : Q5 (avec 5a, 5b, 5c), Q19, Q21, Q22.
-3. **Plus tard** : Q20 (Sprint 3, paramètres du magasin), Q23 (Sprint 5, paiement), Q17 (Sprint 6, rapport Z), Q12 (Sprint 8, sauvegardes).
-4. **Avant le pilote** : Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, **Q7, Q8 et Q28** (factures : la facture sur demande est obligatoire pour tout client, art. 29 loi 2015-36 ; pendant le pilote, elle sera faite sur le carnet de factures papier du magasin, voir Q28d), Q11, et Q16 si elle n'a pas encore de réponse.
-5. **Hors première version** : Q2, Q3 (seulement si Q1 = oui), Q9 et Q10 (facture électronique), Q13 (fidélité).
-6. *Ajout 2026-12-06 :* **Q24 et Q25 dès le Sprint 1** (codes TVA du catalogue : l'exonération alimentaire au détail en fait le cas principal) ; **Q26 et Q27 avant de figer le rapport Z** (facture globale quotidienne) ; Q28 avant le pilote, avec Q7 et Q8 (point 4) ; Q29 avec Q5 (Sprint 2) ; Q30 avec Q11 ; Q31 plus tard.
+1. **Utiles dès le Sprint 1** (calcul et enregistrement des ventes et retours ; sans réponse, on code sur l'hypothèse nommée) : Q14, Q15, **Q16** (arrondi en espèces : touche toute vente en espèces dont le total ne finit pas par 0), Q18, **Q24 et Q25** (codes TVA du catalogue : l'exonération alimentaire au détail en fait le cas principal).
+2. **Sprint 2** (impression du ticket) : Q5 (avec 5a, 5b, 5c), Q19, Q21, Q22, Q29.
+3. **Plus tard** : Q20 (Sprint 3, paramètres du magasin), Q23 (Sprint 5, paiement), Q17 avec **Q26 et Q27** (Sprint 6 ; à poser avant de figer le contenu du rapport Z, à cause de la facture globale quotidienne), Q12 (Sprint 8, sauvegardes), Q31.
+4. **Avant le pilote.**
+   - **Conditions du pilote : réponse obligatoire avant la première vente réelle**, même si le code est écrit avant sur une hypothèse :
+     - **Q16** (arrondi en espèces, hypothèse A4) ;
+     - **Q11** (taux et listes de TVA après les LF 2024 à 2026) : les taux livrés avec la caisse ne pourront plus être corrigés pour les tickets déjà émis ; poser Q30 en même temps ;
+     - **Q2** (à partir de quoi il y a consommation sur place) : la liste des contrôles à l'inscription d'un magasin en dépend.
+   - **À poser aussi avant le pilote :** Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, **Q7, Q8 et Q28** (factures : la facture sur demande est obligatoire pour tout client, art. 29 loi 2015-36 ; pendant le pilote, elle sera faite sur le carnet de factures papier du magasin, voir Q28d).
+5. **Hors première version** : Q3 (seulement si Q1 = oui), Q9 et Q10 (facture électronique), Q13 (fidélité).
 
 ## A. Caisse enregistreuse fiscale (NACEF)
 1. Un commerce de détail **sans espace de consommation sur place** (supérette, épicerie, boucherie, primeur, boulangerie sans salon) est-il soumis, aujourd'hui ou dans un calendrier annoncé, à l'obligation de caisse enregistreuse homologuée (art. 48 LF 2016, décret 2019-1126, arrêté du 14/10/2025) ?
    *Pourquoi :* si oui, la caisse doit être homologuée avant toute vente à une épicerie ; c'est le seul point qui peut bloquer le type de commerce choisi.
-   *Trouvé le 2026-12-06 (réduit la question) :* l'arrêté du 14/10/2025 (JORT n° 125, p. 2664, ✅) vise les entreprises qui exercent « à titre principale ou secondaire, de vente de nourriture et/ou de boissons préparés ou prêts à la consommation et fournissent à leurs clients des services de consommation sur place ». Le décret 2019-1126, art. 1, dit la même chose (copie DGI, ✅). À notre lecture, une épicerie sans consommation sur place n'entre pas dans la définition. **Reste à confirmer :** (a) aucun autre texte n'impose une caisse au commerce de détail ; (b) une supérette qui vend du café ou des plats prêts à consommer **avec** un coin pour les consommer est-elle couverte par « à titre … secondaire » ?
-2. Une boulangerie-pâtisserie qui vend **à emporter** mais a deux ou trois tables est-elle concernée ? Quel est le critère exact ?
-   *Pourquoi :* fixe la limite des commerces qu'on peut équiper sans homologation.
+   *Trouvé le 2026-12-06 (réduit la question) :* l'arrêté du 14/10/2025 (JORT n° 125, p. 2664, ✅) vise les entreprises qui exercent « à titre principale ou secondaire, de vente de nourriture et/ou de boissons préparés ou prêts à la consommation et fournissent à leurs clients des services de consommation sur place ». Le décret 2019-1126, art. 1, dit la même chose (copie DGI, ✅). À notre lecture, une épicerie sans consommation sur place n'entre pas dans la définition. **Reste à confirmer :** (a) aucun autre texte n'impose une caisse au commerce de détail ; (b) une supérette qui vend du café ou des plats prêts à consommer **avec** un coin pour les consommer est-elle couverte par « à titre … secondaire » ? (Où commence ce « coin » : Q2.)
+2. *(reformulée le 2026-12-06, à poser avant le pilote)* Une supérette vend à emporter. Elle a aussi l'un ou plusieurs des éléments suivants : (a) une machine à café, sans endroit pour consommer ; (b) un comptoir ou une tablette où l'on peut boire debout ; (c) deux chaises ou une petite table. À partir duquel de ces cas fournit-elle des « services de consommation sur place » au sens de l'arrêté du 14/10/2025 ? Le critère est-il l'aménagement du magasin, ou le fait que des clients consomment sur place ? Un aménagement seulement prévu compte-t-il ?
+   *Pourquoi :* fixe la limite des commerces qu'on peut équiper sans homologation. Les contrôles à l'inscription d'un magasin en dépendent : en attendant la réponse, un magasin avec un tel coin, existant ou prévu, n'est pas équipé.
    *Trouvé le 2026-12-06 :* le critère de l'arrêté est double : vendre de la nourriture ou des boissons préparées ou prêtes à consommer, **et** fournir des « services de consommation sur place », même à titre secondaire (✅, voir Q1). Les textes ne disent pas à partir de quoi il y a « consommation sur place » (deux tables ? une tablette debout ?). C'est ce point précis qu'il faut faire trancher.
 3. Pour devenir **fournisseur accrédité** et faire **homologuer** un logiciel de caisse :
    - Faut-il une société (forme juridique, capital minimum) ?
@@ -48,7 +52,7 @@ lang: fr
    - **5b.** Si le premier ticket n'est pas sorti (plus de papier, ou imprimante qui n'indique pas si elle a imprimé), le client peut-il ne recevoir **qu'un duplicata** ? Est-ce acceptable lors d'un contrôle ?
      *Pourquoi :* avec certaines imprimantes, le logiciel ne sait pas si l'original est sorti ; il imprime donc toute nouvelle copie comme duplicata.
    - **5c. Produits exonérés** : dans le détail de la TVA du ticket, faut-il écrire « Exonéré » plutôt que « 0 % » ? Une épicerie vend-elle des produits à 0 % qui **ne sont pas** exonérés ?
-     *Pourquoi :* le ticket affiche aujourd'hui « 0 % » ; si les deux cas existent, il faut deux lignes séparées sur le ticket et sur le rapport Z.
+     *Pourquoi :* dans le logiciel, chaque code TVA s'imprime sous son propre libellé (par exemple « Exonéré ») et a sa propre ligne sur le ticket et sur le rapport Z ; il faut savoir quel libellé imprimer, et s'il existe un autre cas que l'exonération.
      *Déjà trouvé :* le Ministère des Finances cite comme exonérés « certains produits alimentaires de base (couscous, pâtes alimentaires de qualité ordinaire, farine, semoules, …) » (finances.gov.tn, « Aperçu général sur la fiscalité », non daté, 🟡, page en partie périmée). Rien sur la mention à imprimer.
      *Trouvé le 2026-12-06 (répond à la 2e partie) :* le Code de la TVA ne prévoit **aucun taux de 0 %** (art. 7 : 19 %, 7 %, 13 %, ✅ DGELF au 01/01/2023), et une opération exonérée n'ouvre pas droit à déduction (art. 9), contrairement à une opération taxable. À notre lecture, une épicerie ne vend pas de produits « à 0 % » au sens propre, mais des produits **exonérés** ; selon l'art. 1 §II 11 (voir Q24, lecture à confirmer), ce seraient la plupart de ses produits alimentaires. Reste la 1re partie : quelle mention imprimer (« Exonéré », « Exo. », autre) ?
 6. Le **droit sur les tickets de vente** (art. 117-I n° 10 du Code des droits d'enregistrement et de timbre) :
@@ -74,7 +78,7 @@ lang: fr
 
 ## D. TVA, conservation, données
 11. Confirmer les **taux de TVA en vigueur** (19 %, 13 %, 7 %) et où trouver la liste à jour des produits à taux réduit et exonérés (alimentation de base, produits subventionnés).
-    *Pourquoi :* les taux livrés avec le logiciel sont marqués « non vérifiés ».
+    *Pourquoi :* les taux livrés avec le logiciel sont marqués « non vérifiés ». **Réponse nécessaire avant la première vente réelle** : un ticket émis à un mauvais taux ne se corrige plus une fois enregistré.
     *Déjà trouvé :* la page du Ministère des Finances lue le 2026-12-05 donne encore 18 %, 12 % et 6 % (finances.gov.tn, non daté, 🟡) : elle est périmée et ne confirme pas les taux actuels.
     *Trouvé le 2026-12-06 :* la consolidation officielle du Code de la TVA (DGELF, à jour au 01/01/2023, ✅) donne 19 % (taux général), 7 % (tableau B) et 13 % (liste qui comprend le gaz butane en bouteilles de 13 kg ou moins et l'électricité basse tension). Pas de 0 %. **Reste :** les LF 2024, 2025 et 2026 ont-elles modifié les taux ou les listes utiles à une épicerie (tableaux A et B) ? Où trouver une version consolidée à jour ?
 12. **Durée de conservation** des tickets, des rapports Z et du journal de caisse, et forme acceptée (électronique seulement ?).
@@ -101,7 +105,7 @@ lang: fr
     - l'écart, **au plus 9 millimes dans un sens ou dans l'autre**, est enregistré automatiquement comme une **ligne de paiement distincte « Arrondi »** sur le ticket (ici 3 millimes en faveur du magasin, ou 7 millimes en faveur du client) ; il n'est ni une remise ni un supplément de prix ;
     - le **rapport Z** affiche le **total des arrondis de la journée**, avec les montants par mode de paiement.
     **Questions :**
-    - **16a.** Cet enregistrement vous convient-il ? Sinon, comment voulez-vous que l'écart soit enregistré ?
+    - **16a.** Comment l'écart doit-il être enregistré ? Cet enregistrement pose-t-il un problème comptable ou fiscal ?
     - **16b.** La ligne « Arrondi » doit-elle être **imprimée sur le ticket** remis au client, ou suffit-il qu'elle figure dans le journal de caisse et au rapport Z ?
     - **16c.** L'arrondi change-t-il la **base de la TVA** ? Nous supposons que **non** : la TVA reste calculée sur le total exact du ticket (17,427 DT), et non sur le montant encaissé.
     - **16d.** Pour un **retour remboursé en espèces**, même règle : remboursement arrondi aux 10 millimes, et écart sur une ligne « Arrondi » du ticket de retour ?
@@ -115,7 +119,7 @@ lang: fr
     - **16a / 16c :** l'arrêté du 20/02/2020 (« L'arrondi n'est pas admis dans l'enregistrement des opérations ») vise la comptabilité de l'État (✅), pas un commerçant. De toute façon, le logiciel n'arrondit pas l'enregistrement : le total et la TVA restent exacts au millime, et l'écart est une ligne à part.
 17. **Rapport Z :** quelles informations l'expert-comptable attend-il ? Proposition :
     - ventes TTC, remises, retours;
-    - HT / TVA / TTC par taux;
+    - HT / TVA / TTC par code TVA (dont Exonéré) ;
     - montants par mode de paiement;
     - écart de caisse;
     - numéros du premier et du dernier ticket;
@@ -140,7 +144,7 @@ lang: fr
 22. Le commerçant doit-il **remettre un ticket à chaque client**, même si le client ne le demande pas ? La réponse change-t-elle entre le **régime forfaitaire** et le **régime réel** ?
     *Pourquoi :* si ce n'est pas obligatoire, on peut proposer une option « ne pas imprimer le ticket » ; si ça l'est, une vente sans ticket (panne d'imprimante) doit rester rare et tracée.
     *Déjà trouvé :* rien d'officiel sur le ticket. Le Ministère ne cite que les factures numérotées (voir Q8, 🟡).
-23. **Erreur de mode de paiement** : le caissier enregistre « Carte » alors que le client a payé en espèces. Corriger par un **retour du ticket entier** suivi d'une **nouvelle vente** avec le bon mode vous convient-il ? Ou voulez-vous une **écriture de correction** dédiée, qui fait passer le montant d'un mode de paiement à l'autre sans retour ? Et si l'erreur n'est vue qu'au rapport Z, après le départ du client ?
+23. **Erreur de mode de paiement** : le caissier enregistre « Carte » alors que le client a payé en espèces. Comment doit-on corriger : par un **retour du ticket entier** suivi d'une **nouvelle vente** avec le bon mode, ou par une **écriture de correction** dédiée, qui fait passer le montant d'un mode de paiement à l'autre sans retour ? Et si l'erreur n'est vue qu'au rapport Z, après le départ du client ?
     *Pourquoi :* le retour gonfle le total des retours du Z pour des marchandises jamais rendues, et ne marche que si le client est encore là ; votre réponse décide quand on développe la correction dédiée.
     *Déjà trouvé :* rien (question de pratique comptable).
 
@@ -175,11 +179,11 @@ lang: fr
     - **28a.** Quelles mentions pour une facture remise à un particulier (nom et adresse du client obligatoires ? prix HT par ligne ?) ?
     - **28b.** Porte-t-elle un timbre fiscal (voir Q7) ?
     - **28c.** L'art. 29 renvoie à un arrêté du ministre du commerce qui rend la facture obligatoire pour certains secteurs ou au-delà d'un montant. Connaissez-vous cet arrêté, et vise-t-il l'alimentation de détail ?
-    - **28d.** *(ajout 2026-12-06)* Pendant le pilote, la caisse n'émettra pas encore de facture. Le magasin utilisera son **carnet de factures papier numérotées** ; chaque facture citera le numéro du ticket de caisse. Vous retirerez ces tickets du chiffre d'affaires global du jour (en attendant la réponse à Q26d). Cette façon de faire vous convient-elle ? Sinon, que faut-il changer ?
+    - **28d.** *(ajout 2026-12-06)* Pendant le pilote, la caisse n'émettra pas encore de facture. Le magasin utilisera son **carnet de factures papier numérotées** ; chaque facture citera le numéro du ticket de caisse. En attendant la réponse à Q26d, faut-il retirer ces tickets du chiffre d'affaires global du jour ? Si oui, qui le fait (le commerçant, le cabinet) et sur quel document ? Ce carnet papier répond-il aux exigences de l'art. 18 III (série ininterrompue) ?
     *Pourquoi :* la facture sur demande devient une obligation pour tout magasin, pas une option B2B ; elle doit entrer plus tôt dans le plan.
     *Déjà trouvé :* l'art. 29 renvoie bien à un arrêté : « La liste des secteurs et le seuil du montant sont fixés par arrêté du ministre chargé du commerce. » L'art. 46 punit d'une amende de 50 à 2 000 dinars les manquements, entre autres, à l'art. 29 (JORT, texte français, ✅). L'arrêté lui-même n'a pas été trouvé.
-29. **Mentions du ticket hors NACEF :** l'art. 7 du décret 2019-1126 donne la seule liste officielle (voir Q5). Pour une épicerie hors NACEF, conseillez-vous de s'en rapprocher ? En particulier : (a) le matricule fiscal ; (b) le **prix hors taxes** par ligne, alors que le rayon affiche des prix TTC (un ticket avec des prix TTC par ligne et la TVA par taux en bas vous convient-il ?) ; (c) le type d'opération (vente, remboursement) ; (d) le montant payé et le montant rendu.
-    *Pourquoi :* fixe le modèle du ticket ; s'aligner sur l'art. 7 faciliterait un passage futur à NACEF si le commerce de détail y entrait un jour.
+29. **Mentions du ticket hors NACEF :** l'art. 7 du décret 2019-1126 donne la seule liste officielle (voir Q5). Pour une épicerie hors NACEF, conseillez-vous de s'en rapprocher ? En particulier : (a) le matricule fiscal ; (b) le **prix hors taxes** par ligne, alors que le rayon affiche des prix TTC : faut-il des prix HT par ligne, ou des prix TTC par ligne avec la TVA par code TVA en bas du ticket ? (c) le type d'opération (vente, remboursement) ; (d) le montant payé et le montant rendu ; (e) *(ajout 2026-12-06)* faut-il imprimer **à la fois** la « raison sociale » et le « nom commercial » (l'art. 7 cite les deux), ou l'un des deux suffit-il ?
+    *Pourquoi :* fixe le modèle du ticket ; s'aligner sur l'art. 7 faciliterait un passage futur à NACEF si le commerce de détail y entrait un jour. Pour (e) : les coordonnées fiscales du magasin sont conservées en historique et ne se modifient jamais après coup (un changement crée une nouvelle version) ; il faut donc savoir avant la première vente combien de noms le ticket imprime.
 30. **Taux non alimentaires dans une épicerie :** vendus au détail par une épicerie assujettie, à quel taux sont (a) le savon ordinaire ; (b) les bouteilles de gaz butane de 13 kg ou moins ; (c) les autres produits d'entretien et d'hygiène ?
     *Pourquoi :* ce sont les cas où le commerçant risque de choisir un mauvais taux pour un article.
     *Déjà trouvé :* art. 7 (✅, au 01/01/2023) : 19 % pour les opérations sans autre taux ; 7 % pour le tableau B ; 13 % notamment pour le « Gaz de pétrole, propane et butane conditionné dans des bouteilles d'un poids net n'excédant pas treize kilogrammes ». Le tableau B lu le 2026-12-06 semblait citer le savon ordinaire (n° 6), mais nous n'avons pas pu en garder le texte exact (⚠️). Pour le butane, voir aussi Q24c (prix homologués).

@@ -7,7 +7,7 @@ updated: 2026-12-06
 
 > Aligned with [[ADR-005 Data ownership and sync]], [[ADR-009 Local database and backup]], [[ADR-010 Money VAT rounding and Z report]], [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06) and [[ADR-012 Users roles and permissions]] (accepted 2026-12-06). Replaces the first draft (Team review #16).
 > Scope: the MVP till, one shop, one till, no server ([[Architecture Overview]]). Flows that write these tables: [[Sale finalisation]], [[Refund]].
-> *Change 2026-12-06 (v3), product owner decision ("item 4"; reasons reworded after the review):* the **VAT code** is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine`, so two codes never merge, even at the same rate. Why: (1) exempt is a legal category of its own, with its own label, and likely the main code of a grocery (VAT Code art. 1 §II 11, reading 🟡, Q24); it is not a 0 % rate, and the Code has none (art. 7) ([[Legal & Fiscal Compliance]] R3); (2) two codes can reach the same bp after a dated change (e.g. `R13` raised to 1900, Team review #28) and must stay separate, which `RateBp` alone can't do; (3) the daily global invoice and VAT Code art. 6 I 11) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27). These rows are append-only (ADR-005, ADR-009 §3), so adding the column later would mean migrating fiscal history that can't change. Dated notes: [[ADR-010 Money VAT rounding and Z report]] §5 and §9, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4. Tests: "VAT code tests" under `VatRate`.
+> *Change 2026-12-06 (v3), product owner decision ("item 4"; reasons reworded after the review):* the **VAT code** is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine`, so two codes never merge, even at the same rate. Why: (1) exempt is a legal category of its own, with its own label, and likely the main code of a grocery (VAT Code art. 1 §II 11, reading 🟡, Q24); it is not a 0 % rate, and the Code has none (art. 7) ([[Legal & Fiscal Compliance]] R3); (2) two codes can reach the same bp after a dated change (e.g. `R13` raised to 1900, Team review #28) and must stay separate, which `RateBp` alone can't do; (3) the daily global invoice (VAT Code art. 18 II) and the purchase-ratio method (art. 6 I 11)) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27). These rows are append-only (ADR-005, ADR-009 §3), so adding the column later would mean migrating fiscal history that can't change. Dated notes: [[ADR-010 Money VAT rounding and Z report]] §5 and §9, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4. Tests: "VAT code tests" under `VatRate`.
 
 ## Conventions
 | Topic | Rule | Why |
@@ -21,7 +21,7 @@ updated: 2026-12-06
 | Enums | Stored as text (`Sale`, `Refund`, `Cash`…) | Readable in a DB viewer; reordering an enum can't silently change history |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`. **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
 | Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers | D1 review m8; a bug can't store a refund with a positive total |
-| Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002 l.20 |
+| Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002, Consequences ("Every record … carries its store/till") |
 | Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
 ## Append-only or mutable
@@ -286,7 +286,7 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 | Field | Type | Notes |
 |---|---|---|
 | Id, TillId, ProductId | guid | |
-| Kind | text | `Sale`, `Refund`, `Receipt`, `Adjustment` (ADR-005 l.16; transfer comes with multi-store) |
+| Kind | text | `Sale`, `Refund`, `Receipt`, `Adjustment` (ADR-005, Decision, Stock row; transfer comes with multi-store) |
 | Quantity | long | signed: sale −, refund +, receipt +, adjustment ±. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR (Kind = 'Adjustment' AND Quantity <> 0)` |
 | TicketLineId | guid? | sale and refund |
 | GoodsReceiptLineId | guid? | receipt |
@@ -324,7 +324,7 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 | Removed | Why |
 |---|---|
 | Variant | Grocery has no size/colour variants (ADR-006) |
-| Category | Not in the MVP product fields ([[MVP Scope]] l.11) |
+| Category | Not in the MVP product fields ([[MVP Scope]], In scope, "Products") |
 | Price (separate table) | Price on Product; history in audit entries (old and new values) |
 | Discount (separate table) | Discount fields on the ticket and lines |
 | Shift / Session (open → close) | Replaced by `SessionOpened` + `ZReport`, never updated (ADR-011 §1) |
@@ -337,7 +337,9 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 2. VAT-registered flag on StoreSettings: after the accountant (Q19).
 3. Session left open from a past business day, and the end of the business day past midnight: Sprint 6 (ADR-011 §1).
 4. Restore onto a new PC (till Id taken from the backup): Sprint 8, with the restore flow (ADR-012 §8).
-5. *Note 2026-12-06 (product owner decision):* **no "invoiced" flag on `Ticket` or Z rows now.** Why: an invoice asked for after payment can't be set on an append-only ticket, and the need to split individually invoiced sales from global-invoice sales is an inference ([[Legal & Fiscal Compliance]] R8; Q26d open). Later, when Q26 is answered: an append-only `Invoice` table with `InvoiceTicket` links; the Z computes the invoiced and global splits at close from those links, as additive Z lines (see "Other Z content" under `ZReportPaymentLine`). An invoice made for a ticket whose Z is already closed can't change that Z; how it is reported is part of Q26.
+5. *Note 2026-12-06 (product owner decision):* **no "invoiced" flag on `Ticket` or Z rows now.** Why: an invoice asked for after payment can't be set on an append-only ticket, and the need to split individually invoiced sales from global-invoice sales is an inference ([[Legal & Fiscal Compliance]] R8; Q26d open).
+   - **Sketch for the future invoice ADR, not a decision:** an append-only `Invoice` table with `InvoiceTicket` links; the Z computes the invoiced and global splits at close from those links, as additive Z lines (see "Other Z content" under `ZReportPaymentLine`). An invoice made for a ticket whose Z is already closed can't change that Z; how it is reported is part of Q26.
+   - **When:** with the [[Feature Backlog]] item "Invoice from a ticket", which needs its own fiscal ADR. Trigger: **before the first shop after the pilot**; Q26 is an input to that ADR. *(Reworded 2026-12-06 after the second review: it read "Later, when Q26 is answered", which didn't match the backlog trigger.)*
 6. *Note 2026-12-06:* a net `ZReportVatLine` mixes sales VAT and refund VAT (see the note under `ZReportVatLine`); the question is added to Q17 (compliance-researcher).
 
 *Settled 2026-12-03:* refund sign (ADR-011 §4); `ScaleLabelFormat` is per store (dated note on ADR-008 §5).

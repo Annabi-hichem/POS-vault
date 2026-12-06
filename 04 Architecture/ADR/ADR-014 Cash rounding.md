@@ -5,14 +5,14 @@ date: 2026-12-06
 # ADR-014 Cash rounding
 
 ## Context
-- **The fact (product owner, 2026-12-06, [[Payments]] item 6, l.22):** customers pay with coins of 1 DT, 2 DT, 100, 50, 20 and 10 millimes. In practice the smallest coin is **10 millimes**. A total such as « 17,427 DT » can't be paid exactly with the coins in use.
+- **The fact (product owner, 2026-12-06, [[Payments]], "To specify", item 6):** customers pay with coins of 1 DT, 2 DT, 100, 50, 20 and 10 millimes. In practice the smallest coin is **10 millimes**. A total such as « 17,427 DT » can't be paid exactly with the coins in use.
 - **Practice today, on 17,427:** some customers hand over 17,500 and get 70 millimes back; others pay 17,420 straight. The rounding goes either way and is settled at the counter. The press describes rounding as mostly in the seller's favour ([[Legal & Fiscal Compliance]], "Rounding of cash payments", ⚠️ press).
 - **What the accepted text says:** [[ADR-010 Money VAT rounding and Z report]] §8 makes cash rounding a store setting, **off by default**, until the accountant answers (🅰️ A4, [[Questions for the accountant]] Q16). The [[Data Model]] carries it as "cash rounding step (off by default)" in `StoreSettings` and already lists the payment method `CashRounding` (`Payment`).
 - **Why "off" is now wrong.** With rounding off, a 17,427 cash sale records 17,427 of cash while 17,420 or 17,430 enters the drawer. That is false data on **every cash sale whose total doesn't end in 0** (typically one with a weighed item), and a Z that never balances. How many sales that is: n = 0, no shop measured. ADR-010 treated rounding as an edge case; the product owner's fact makes it a routine one.
 - **Legal tender is wider than practice.** The 1, 2 and 5-millime coins are still legal tender, but not in practical use ([[Legal & Fiscal Compliance]], "Cash denominations and cash rounding", "Banknotes and coins in circulation", graded ⚠️: press citing the Banque Centrale, 2019–2026, no BCT text read; R7 adds a limited discharging power, ⚠️). So "can't be paid exactly" is true at the counter, not in law. This is why A4 stays an assumption (Q16, sub-question 16e), and why §2 still accepts an exact payment.
 - **No Tunisian rule found** either forbidding cash rounding or saying how to record it ([[Legal & Fiscal Compliance]], Summary item 5 and "Rounding of cash payments"; the 2026-12-06 round adds R2, nothing on rounding in law 2015-36, and R9, the 20/02/2020 order applies to State accounts only).
 - **Rejected input.** The product owner first proposed typing what was received and what was given back on every cash sale. The lead advised against it and the product owner agreed: it breaks the one-tap rule ([[Sale finalisation]], "One-tap tenders and mis-taps"; [[Checkout]] decisions 1 and 4), doubles the typing at 20–50 customers a day, and the change is computable.
-- **Settings or code.** [[ADR-013 Shop fiscal settings]] §1 (proposed): a setting only for what differs per shop; rules are code. Its §2 "Unchanged" paragraph and follow-up 4 still keep the cash-rounding opt-in in `StoreSettings` until Q16. This ADR settles that point (§6).
+- **Settings or code.** [[ADR-013 Shop fiscal settings]] §1 (proposed): a setting only for what differs per shop; rules are code. Its §2 "Unchanged" paragraph and follow-up 4 kept the cash-rounding opt-in in `StoreSettings` until Q16; they were amended on 2026-12-06 to point here. This ADR settles that point (§6).
 
 The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Four points inside it are still the product owner's to choose (listed in Status); each is marked **« choix du product owner en attente »** with the recommended option written in.
 
@@ -65,7 +65,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
   - **Negative:** the shop kept more than the total.
 - **The payments still sum exactly to the ticket total.** This is today's `Finalise` check, unchanged.
 - **The ticket total stays exact. VAT is unchanged:** computed on the ticket total by BR-007, as for any ticket. The rounding settles the payment; it doesn't change a price.
-- **A gap of 10 millimes or more is not rounding.** It is a ticket discount, with its permission (`TicketDiscount`: override for a Cashier, [[Users & Roles]] l.74; [[ADR-012 Users roles and permissions]] §2). §3 and §4 enforce this: nothing settles below the lower payable amount.
+- **A gap of 10 millimes or more is not rounding.** It is a ticket discount, with its permission (`TicketDiscount`: override for a Cashier, [[Users & Roles]], Permission matrix, `TicketDiscount` row; [[ADR-012 Users roles and permissions]] §2). §3 and §4 enforce this: nothing settles below the lower payable amount.
 - **Who computes it:** a pure function in Pos.Domain (`CashSettlement`), called by the cart for the screen. The cashier never types a rounding amount.
 - **`TicketFinalisation` re-checks the settlement** before writing, with d = ticket total − Σ card.
   - **Sales:**
@@ -78,7 +78,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
     - `Tendered` and `Change` are null.
   - **Both:** at most one `CashRounding` row, only with a `Cash` row, between −9 and +9, never 0; Σ payments = ticket total.
   - **On any failure it refuses: nothing is written and no number is used**, like the other `Finalise` validations ([[Sale finalisation]], diagram, "validate" step).
-- **No audit entry, no new permission.** Settling cash is part of the `Sale` action (yes for every role, audited "record"). The `CashRounding` row on a ticket that carries `CashierId` is the record (ADR-012 §6). The [[Users & Roles]] `Sale` row must say so (Changes), because its l.93 makes any unlisted action Manager-only.
+- **No audit entry, no new permission.** Settling cash is part of the `Sale` action (yes for every role, audited "record"). The `CashRounding` row on a ticket that carries `CashierId` is the record (ADR-012 §6). The [[Users & Roles]] `Sale` row must say so (Changes, item 8), because the rule under its Permission matrix makes any action not in the table Manager-only.
 
 ### 6. A rule in code, always on; no store setting
 - **The step, 10 millimes, is a constant in Pos.Domain.** It describes the coins in use across the country, not one shop.
@@ -98,14 +98,14 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
   - A refund of −1 to −4 millimes gives back 10 (§1).
 - **The original's rounding is not copied.** Refund lines mirror the original lines (BR-011); payments are computed on the refund ticket, like its VAT.
 - **A card refund is exact,** with no rounding.
-- **A `CashRounding` row takes either sign, on a sale or a refund.** The refund sign rule ([[Data Model]] Conventions, "Refund sign"; [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4, l.59; BR-011) covers lines, totals and the `Cash` and `Card` rows; it needs a dated note saying so.
-- This answers [[Refund]] open point 2 (l.134).
+- **A `CashRounding` row takes either sign, on a sale or a refund.** The refund sign rule ([[Data Model]] Conventions, "Refund sign"; [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4, "Sign" bullet; BR-011) covers lines, totals and the `Cash` and `Card` rows; it needs a dated note saying so.
+- This answers [[Refund]] open point 2 (cash rounding on a refund).
 
 ### 8. One sign convention for print: « Arrondi » = money received − amount sold
 - **Stored:** `CashRounding.Amount` = total − other payments, so the payments sum to the total (§5).
 - **Printed, on the receipt and on the Z: −`Amount`**, the money received minus the amount sold. One rule, so the printed column always reads as a sum: **amount sold + Arrondi = money received.**
   - Receipt, sale: TOTAL 17,427 + Arrondi 0,003 = Espèces 17,500 − Rendu 0,070.
-  - Receipt, refund: TOTAL −8,114 + Arrondi 0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup l.36).
+  - Receipt, refund: TOTAL −8,114 + Arrondi 0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup, Layout rules, "Signs on a refund").
   - Z: net sales 49,854 + Arrondi −0,004 = cash 49,850 (session example below).
 - **Why not labels such as « en faveur du client / du magasin »:** « Arrondi en faveur du magasin » is 28 characters before the amount, so it wraps at 32 columns, and the Z would need two lines for one figure. A signed number in one convention is shorter and adds up.
 
@@ -130,7 +130,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
   - the upper « Compte juste » key goes; one key remains, the lower payable amount (or the cash due itself when it ends in 0);
   - every cash tender of a sale settles at the **lower payable amount**: a banknote or typed amount settles once the cash handed over reaches it, keeps it and gives the rest as change. 17,427 paid with 20 DT keeps 17,420 and gives back 2,580; `CashRounding` +7;
   - the exact typed amount (§2) stays;
-  - a refund gives back the cash due rounded **away from zero** to 10, the customer's favour: −2,421 gives back 2,430, `CashRounding` +9 (§7's −2,427 → 2,430 is unchanged);
+  - a refund gives back the cash due rounded **away from zero** to 10, the customer's favour: −2,421 gives back 2,430, `CashRounding` +9 (§7's −2,427 → 2,430 is unchanged). **Product owner's choice, 2026-12-06** (Status). Why: the customer's favour on a refund as on a sale, so the rounding has one sign (next bullet);
   - so `CashRounding` is always +1 to +9: the shop never keeps more than the price;
   - a sale whose whole cash due is under 10 millimes has no lower payable amount above 0; it is paid exactly (§2) or by card;
   - open points 1 (midpoint) and 3 (M5) and compromise C1 (the cashier's choice between two keys) fall away.
@@ -145,7 +145,7 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | 1 | 17,427 DT, customer hands 17,500 (typed, « Valider ») | 17,430 / 17,500 / 70 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 17,500 · Rendu 0,070 |
 | 2 | 17,427 DT, lower key « 17,420 » | 17,420 / 17,420 / 0 | `CashRounding` +7 | 17,427 | Arrondi -0,007 · Espèces 17,420 |
 | 3 | 17,427 DT, upper key « 17,430 » | 17,430 / 17,430 / 0 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 17,430 |
-| 4 | **Reference sale** ([[Receipts & Printing]] l.91): 17,427 DT, « 20 DT » key | 17,430 / 20,000 / 2,570 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 20,000 · Rendu 2,570 |
+| 4 | **Reference sale** ([[Receipts & Printing]], Requirements, "Reference tickets"): 17,427 DT, « 20 DT » key | 17,430 / 20,000 / 2,570 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 20,000 · Rendu 2,570 |
 | 5 | 17,423 DT, « 20 DT » key | 17,420 / 20,000 / 2,580 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 20,000 · Rendu 2,580 |
 | 6 | 17,425 DT, « 20 DT » key (exactly 5) | 17,430 / 20,000 / 2,570 | `CashRounding` −5 | 17,425 | Arrondi 0,005 · Espèces 20,000 · Rendu 2,570 |
 | 7 | 17,423 DT, customer hands 17,430 (typed) | 17,420 / 17,430 / 10 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 17,430 · Rendu 0,010 |
@@ -154,7 +154,7 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | 9 | 17,427 DT, customer pays exactly, 17,427 typed (Point 1) | 17,427 / 17,427 / 0 | none | 17,427 | Espèces 17,427 |
 | 10 | Mixed, 17,427 DT: « 10 DT » key (partial; keys now « 7,420 » / « 7,430 »), then « Carte » | 10,000 / 10,000 / 0 | `Card` 7,427 | 17,427 | Espèces 10,000 · Carte 7,427 |
 | 11 | Refund of one cash-paid line of 2,427 DT | −2,430 / — / — | `CashRounding` +3 | −2,427 | Arrondi -0,003 · Espèces rendues 2,430 |
-| 12 | **Reference refund** (Receipts & Printing l.92): total −8,114 DT, cash | −8,110 / — / — | `CashRounding` −4 | −8,114 | Arrondi 0,004 · Espèces rendues 8,110 |
+| 12 | **Reference refund** (Receipts & Printing, Requirements, "Reference tickets"): total −8,114 DT, cash | −8,110 / — / — | `CashRounding` −4 | −8,114 | Arrondi 0,004 · Espèces rendues 8,110 |
 
 - **Example 7** is deliberate: the customer handed 17,430, so the till gives 10 millimes back and keeps the nearest payable amount. If the customer means "keep it", the cashier taps the upper « Compte juste » key instead.
 - **Example 10, other order:** today « Carte » always covers the rest ([[Sale finalisation]], "One-tap tenders and mis-taps", the « Carte » bullet), so card is the last tender and no rounding happens. If the Payment spec ever allows a typed partial card amount (card 7,000 first), the cash due becomes 10,427 and the keys show « 10,420 » and « 10,430 ».
@@ -189,21 +189,19 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 - **[[ADR Index]]:** add `014 | [[ADR-014 Cash rounding]] | proposed | 2026-12-06`.
 - **[[ADR-010 Money VAT rounding and Z report]] §8:** a dated note pointing here was added with this ADR (architect, 2026-12-06).
 
-**Sequencing.** ADR-014 is decided **before or together with ADR-013**. ADR-013 is proposed text, so its two cash-rounding passages (item 4 below) are amended before ADR-013 is accepted; there is no "ADR-013 accepted first" path. If ADR-014 is rejected, ADR-013 stays as written.
+**Sequencing.** ADR-014 is decided **before or together with ADR-013**; ADR-013's Status says it is decided with or after ADR-014. ADR-013's two cash-rounding passages were amended on 2026-12-06 (item 4), so there is no "ADR-013 accepted first" path. If ADR-014 is rejected, ADR-013 §2 already says the opt-in stays.
 
 **On acceptance:**
 1. **[[Business Rules]]:**
-   - add **BR-014** (text in §11);
-   - BR-008 (l.14), dated note: "to the millime" covers every fiscal computation; settling cash to 10 millimes is BR-014, which uses the same half-away-from-zero rule with a step of 10;
-   - BR-011 (l.17), dated note: "payments are negative" covers `Cash` and `Card`; a `CashRounding` row takes either sign, on a sale or a refund.
+   - write the text of the reserved **BR-014** row (text in §11);
+   - BR-008 row, dated note: "to the millime" covers every fiscal computation; settling cash to 10 millimes is BR-014, which uses the same half-away-from-zero rule with a step of 10;
+   - BR-011 row, dated note: "payments are negative" covers `Cash` and `Card`; a `CashRounding` row takes either sign, on a sale or a refund.
 2. **[[ADR-010 Money VAT rounding and Z report]]:**
    - mark the §8 note as resolved: the cash-rounding bullet is superseded by ADR-014, the stamp bullet stands; §9 "cash rounding total if on" reads as ADR-014 §9;
-   - §4 (l.35), dated note: settling cash to 10 millimes is BR-014, not a second rounding mode of fiscal amounts;
+   - §4, first bullet ("One rounding mode everywhere"), dated note: settling cash to 10 millimes is BR-014, not a second rounding mode of fiscal amounts;
    - §10, BR-008 row, the same dated note.
-3. **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4 (l.59)**, dated note: "payments are negative" covers `Cash` and `Card`; a `CashRounding` row takes either sign, on a sale or a refund (ADR-014 §7).
-4. **[[ADR-013 Shop fiscal settings]]** (architect, before ADR-013's acceptance):
-   - §2, "Unchanged" paragraph: "the ticket stamp and cash-rounding opt-ins stay in `StoreSettings`" → only the stamp stays; cash rounding is code (ADR-014 §6);
-   - follow-up 4: delete "the cash-rounding step stays as today until Q16 is answered".
+3. **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4, "Sign" bullet**, dated note: "payments are negative" covers `Cash` and `Card`; a `CashRounding` row takes either sign, on a sale or a refund (ADR-014 §7).
+4. **[[ADR-013 Shop fiscal settings]]**: **done 2026-12-06** (architect, while both are proposed): §2 "Unchanged" keeps only the stamp in `StoreSettings` (cash rounding is code, ADR-014 §6); follow-up 4 no longer keeps the cash-rounding step.
 5. **[[Data Model]]:**
    - `StoreSettings`: remove "cash rounding step (off by default)";
    - `Payment`, `Method`: source becomes ADR-014 / BR-014;
@@ -223,8 +221,8 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
    - "The rule", cash-row bullet: `Amount` = cash kept, `Tendered` and `Change` multiples of 10 (or the exact due);
    - mis-tap table: new row "wrong « Compte juste » key": records right except the rounding split; drawer off by 10 millimes; nothing to recover;
    - "Rules this flow relies on": add BR-014; the ADR-010 §8 entry becomes ADR-014.
-7. **[[Refund]]:** close open point 2 (l.134) per §7; diagram, `RefundBuilder` step "refund payment = the negative total, cash by default" → the cash part rounded to the nearest 10 (BR-014), with a `CashRounding` row; step "insert Payments" may include `CashRounding`.
-8. **[[Users & Roles]] l.70** (product-analyst): the `Sale` row's "Covers" gains "settle cash to 10 millimes (BR-014)". Without it, l.93 makes cash settlement Manager-only.
+7. **[[Refund]]:** close open point 2 (cash rounding on a refund) per §7; diagram, `RefundBuilder` step "refund payment = the negative total, cash by default" → the cash part rounded to the nearest 10 (BR-014), with a `CashRounding` row; step "insert Payments" may include `CashRounding`.
+8. **[[Users & Roles]], Permission matrix, `Sale` row** (product-analyst): "Covers" gains "settle cash to 10 millimes (BR-014)". Without it, the rule under the matrix ("Any action not in this table is Manager only") makes cash settlement Manager-only.
 9. **[[Payments]]** (product-analyst):
    - item 1: the one-tap rule reworded as in item 6;
    - item 6: the rules of §2–§5 and §7; 1, 2 and 5-millime coins are legal tender but not in use (C2), and an exact typed amount is accepted (Point 1).
@@ -237,23 +235,23 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
    | Receipt.Payment.Rounding | Arrondi | Rounding |
    | Z.Payment.Rounding | Arrondi espèces | Cash rounding |
 10. **[[Receipts & Printing]]** (product-analyst):
-    - l.91, reference sale: add "cash kept 17,430, change 2,570, `CashRounding` −3";
-    - l.92, reference refund: add "cash given back 8,110, `CashRounding` −4";
-    - l.121, RCPT-031: « Arrondi » prints −`Amount`, first row of the payments block, only when the row exists; drop "(off by default, A4)"; acceptance « Espèces 20,000 » and « Rendu 2,573 » → « Arrondi 0,003 », « Espèces 20,000 », « Rendu 2,570 »;
-    - l.135: « Espèces rendues 8,114 » → « Arrondi 0,004 », « Espèces rendues 8,110 » (the refund total, −8,114, is unchanged at l.134, l.136, l.179, l.209);
-    - RCPT-001's negation list gains « Arrondi »; mismatch M3 (l.180) stays until drawn.
+    - Requirements, "Reference tickets": the reference sale gains "cash kept 17,430, change 2,570, `CashRounding` −3"; the reference refund gains "cash given back 8,110, `CashRounding` −4";
+    - RCPT-031 (D. Totals, payments, footer): « Arrondi » prints −`Amount`, first row of the payments block, only when the row exists; drop "(off by default, A4)"; acceptance « Espèces 20,000 » and « Rendu 2,573 » → « Arrondi 0,003 », « Espèces 20,000 », « Rendu 2,570 »; source ADR-010 §8 → ADR-014 / BR-014;
+    - Receipt content proposal, row « Montant payé par le client et montant rendu »: « Rendu 2,573 » → « Rendu 2,570 »;
+    - RCPT-052 (F. Refund receipt): « Espèces rendues 8,114 » → « Arrondi 0,004 », « Espèces rendues 8,110 ». The refund total, −8,114, is unchanged (RCPT-051, RCPT-053, mismatch M2, decision 3);
+    - RCPT-001's negation list gains « Arrondi »; mismatch M3 (Mismatches, "With Receipt V1.1") stays until drawn.
 11. **[[Receipt]] mockup** (ux-designer):
-    - l.68: drop "cash rounding (Q16, off, A4)" from "Not printed";
-    - l.25, l.36, l.75: « Espèces rendues 8,114 » → 8,110, with « Arrondi 0,004 »;
-    - Receipt V1.1.html l.149 (the "not drawn" note) and l.288 (`paid - total` computes the change: it must use the cash kept and print the « Arrondi » row). The history row (l.115) and Receipt V1.html stay as history.
-12. **[[Checkout]] and Directions** (ux-designer):
-    - « Compte juste » as two keys, each with its accessible name (`Payment.Exact.A11y`); Directions.md l.103 (one-tap rule, reworded as in item 6), l.111, l.131 (`Payment.Exact`);
-    - **`Payment.OneTapHint`** (Directions.md l.130), « Un appui enregistre la vente dès que le total est couvert. »: with rounding, the total is never "covered" by the lower key. Proposed (the designer's, Checkout V2): « Un appui enregistre la vente, sauf « Autre montant ». » / "One tap saves the sale, except "Other amount"." Not « … dès que le montant est réglé »: whether the amount is settled is exactly what the cashier is trying to judge (reviewer). **True only with covering-only notes** (Checkout V2 decision 1): a note that left something due would be a tap that saves nothing. **A change to a product-owner decision's wording: needs the product owner's OK;**
-    - banknote preview (Directions.md l.104, « rendu 2,573 »): the rounded change, « rendu 2,570 »; a note below the nearest payable amount is not shown (conditional on Checkout V2 decision 1);
-    - Directions.md l.286: « Rendu 2,573 DT » → « Rendu 2,570 DT », and the singular « Compte juste » → the two keys;
-    - `Payment.Banknote.A11y` example (Directions.md l.334): « 20 DT, rendu 2,570 DT »;
-    - Checkout.md l.49 « Rendu 2,573 DT » → « Rendu 2,570 DT »; Checkout V1.1.html l.481 `2,573` → `2,570` (Checkout V1.html stays as history).
-13. **[[Questions for the accountant]] Q16** (compliance-researcher): the rewording already covers sub-questions 16b–16e. Left: the "Pourquoi" (l.94) still says « l'arrondi est aujourd'hui désactivé par défaut »; with ADR-014 it reads « le logiciel arrondit par défaut (hypothèse A4) ; aucun magasin ne vend avant votre réponse ».
+    - Other assumptions, "Not printed": drop "cash rounding (Q16, off, A4)";
+    - What the page shows (Refund row), Layout rules ("Signs on a refund") and Open questions item 5: « Espèces rendues 8,114 » → 8,110, with « Arrondi 0,004 »;
+    - Receipt V1.1.html: the « Arrondi » item of "Not printed in V1.1, on purpose", and the script's « Rendu » row (`paid - total`), which must use the cash kept and print the « Arrondi » row. The Versions row V1.1 and Receipt V1.html stay as history.
+12. **[[Checkout]] and [[Directions]]** (ux-designer). Checkout V2 already draws the two keys, the reworded hint and covering-only notes (Checkout, V2, "Cash rounding"); what is left is the older text:
+    - « Compte juste » as two keys, each with its accessible name (`Payment.Exact.A11y`): Directions, "Payment, first draft", the one-tap bullet (reworded as in item 6) and the "Not drawn yet" bullet (« cash rounding line when ADR-010 §8 is on »); Directions, "Texts (resource files, new for Payment)", `Payment.Exact`;
+    - **`Payment.OneTapHint`** (Directions, "Texts (resource files, new for Payment)"), « Un appui enregistre la vente dès que le total est couvert. »: with rounding, the total is never "covered" by the lower key. Proposed (the designer's, Checkout V2): « Un appui enregistre la vente, sauf « Autre montant ». » / "One tap saves the sale, except "Other amount"." Not « … dès que le montant est réglé »: whether the amount is settled is exactly what the cashier is trying to judge (reviewer). **True only with covering-only notes** (Checkout V2 decision 1): a note that left something due would be a tap that saves nothing. **A change to a product-owner decision's wording: needs the product owner's OK;**
+    - banknote preview (Directions, "Payment, first draft", banknote bullet, « rendu 2,573 »): the rounded change, « rendu 2,570 »; a note below the nearest payable amount is not shown (conditional on Checkout V2 decision 1);
+    - Directions, Direction G2, "What changed from G", item 5: « Rendu 2,573 DT » → « Rendu 2,570 DT », and the singular « Compte juste » → the two keys;
+    - Directions, Direction G2, texts table, `Payment.Banknote.A11y` example: « 20 DT, rendu 2,570 DT »;
+    - Checkout, "Flows", item 8: « Rendu 2,573 DT » → « Rendu 2,570 DT »; Checkout V1.1.html, the after-sale view (`doneBody`): `2,573` → `2,570` (Checkout V1.html stays as history).
+13. **[[Questions for the accountant]] Q16** (compliance-researcher): **done 2026-12-06.** The "Pourquoi" no longer says the rounding is off by default, and the priorities list makes Q16 a pilot gate.
 14. **[[Feature Backlog]]:** add "Cash rounding per cashier" (C1) and "Cash below 10 millimes" (C2).
 15. **Cash Register spec, Sprint 6:** the « Arrondi espèces » Z line, printed per §8, and the identity of §9.
 16. **Pilot gate:** Q16 answered before the first real sale (lead: [[Roadmap]] or the pilot checklist).
@@ -298,7 +296,19 @@ proposed (2026-12-06; revised twice the same day after the reviews). Direction a
 3. The decision-4 rewording of the one-tap rule (§4, "The one-tap rule changes with this"; Changes item 6).
 4. The `Payment.OneTapHint` text, « Un appui enregistre la vente, sauf « Autre montant ». » (Changes item 12), which depends on Checkout V2 decision 1 (covering-only notes).
 
- A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Decided before or together with ADR-013 ("Sequencing"). Pilot gate: Q16 answered before the first real sale (§6).
-*Revised 2026-12-06 (architect):* §12 added, the fallback if Q16f says rounding up is not allowed (product owner decision: the ADR stays proposed with the fallback written in). The decision of §1–§11 is unchanged. Cross-note references now cite sections, not line numbers.
+**Product-owner choices made (2026-12-06):**
+1. §12 is written now, with the ADR still proposed, so an answer to Q16f needs no new design.
+2. §12, refunds under the fallback: the cash due is given back rounded **away from zero** to 10 (−2,421 gives back 2,430).
+
+A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Decided before or together with ADR-013 ("Sequencing"). Pilot gate: Q16 answered before the first real sale (§6).
+*Revised 2026-12-06 (architect):* §12 added, the fallback if Q16f says rounding up is not allowed (product owner decision: the ADR stays proposed with the fallback written in). The decision of §1–§11 is unchanged.
+*Revised 2026-12-06, after the second review (architect):*
+- §12, refund bullet: recorded as the product owner's choice (above); it was written as decided without saying who decided.
+- "Sequencing" and Changes item 4: ADR-013's cash-rounding passages are amended (done); ADR-013's Status says it is decided with or after this ADR.
+- Changes item 1: BR-014 is reserved in [[Business Rules]]; the BR-008 and BR-011 rows are cited by ID.
+- Changes item 10: the Receipt content proposal row « Rendu 2,573 » added (it was missing).
+- Changes items 12 and 13: Checkout V2 already draws the rounding (item 12 lists only the older text); Q16 « Pourquoi » is done.
+- Every cross-note reference (Context, §5, §7, §8, worked examples 4 and 12, Changes items 1–3 and 7–12) now cites a section, row or item, not a line number. The HTML files are cited by their visible section or function.
+None of these changes the decision of §1–§12; the overnight wait is unchanged (earliest acceptance 2026-12-07).
 
 Sources: [[Legal & Fiscal Compliance]], "Cash denominations and cash rounding (added 2026-12-06)" (all ⚠️: press citing the Banque Centrale, no BCT text read), and the research round of 2026-12-06, R2, R7 and R9. Main article: [Tunisie Numérique, 06/05/2026](https://www.tunisienumerique.com/tunisie-les-pieces-de-1-2-et-5-millimes-toujours-en-circulation-malgre-leur-quasi-disparition/), whose 2025 table by denomination the compliance note extracted ("Banknotes and coins in circulation").

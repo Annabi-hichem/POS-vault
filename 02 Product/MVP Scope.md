@@ -33,13 +33,13 @@ updated: 2026-12-06
 - [ ] Card terminal integration
 - [ ] Customer credit book (*carnet*) and loyalty: **ask in interviews**, it may move into the MVP
 - [ ] Supplier orders and purchase invoices
-- [ ] Invoices from the till (any customer who asks) and e-invoicing (El Fatoora). *2026-12-06:* the pilot uses a **numbered paper invoice book**, a named compromise: see "Invoice on request (2026-12-06)" below
+- [ ] Invoices from the till (any customer who asks) and e-invoicing (El Fatoora). *2026-12-06:* the pilot uses a **numbered paper invoice book**, a named compromise (decided 2026-12-06, confirmed after the overnight wait): see "Invoice on request (2026-12-06)" below
 - [ ] **Network label scale (Wi-Fi) PLU push**: after the first pilot *(moved 2026-12-03, Team review decision 5: n = 0, protocol risk)*
 - [ ] Customer display
 - [ ] Cash drawer and catalogue CSV import: **decide after interviews 02–03** (Team review decision 12)
 - [ ] Training mode *(Team review decision 11)*
 - [ ] Arabic UI (ADR-004)
-- [ ] NACEF fiscal module, cafés and restaurants (phase 2)
+- [ ] NACEF fiscal module, cafés and restaurants (phase 2). *2026-12-06 (product owner):* until the accountant answers, a shop with on-site consumption, present or planned (Q1b, Q2), or attached to the DGE or a DME, or a foreign-brand franchisee (ticket duty, Q6), is not signed up: [[Shop sign-up checklist]], rows 2 and 4
 
 ## Changes from interviews
 | Change | Why (evidence) | Status |
@@ -122,7 +122,7 @@ The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03,
 **Open point for the product owner:** should a **cash refund** and a **cash in/out** also open the drawer, as part of their own audited action (like the cash payment)? Recommendation: yes; otherwise each one needs a second, separate "open drawer" override.
 
 ## Invoice on request (2026-12-06)
-**Decided by the product owner on 2026-12-06** (recorded here; a scope boundary, not a new MVP item).
+**Decided 2026-12-06; confirmed after the overnight wait (2026-12-07 at the earliest).** A fiscal scope choice, so under CLAUDE.md it is confirmed only after an overnight wait and the reviewer's second opinion; until then it stands as decided, not confirmed. A scope boundary, not a new MVP item.
 - **The law:** « Le détaillant ou prestataire de service est tenu de délivrer la facture à tout consommateur qui en fait la demande » (law 2015-36 art. 29, ✅; [[Legal & Fiscal Compliance]], Research round 2026-12-06, R2). So every shop needs an answer when a customer asks, not only shops with professional customers.
 - **Named compromise for the pilot:** the shop uses its **numbered paper invoice book**. Each paper invoice cites the **ticket number** printed on the receipt (RCPT-011). The till prints no invoice in the MVP.
 - **What the compromise costs:**
