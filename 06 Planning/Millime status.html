@@ -152,8 +152,9 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
 {"area":"Design","item":"Receipt mockup V1.2","status":"done","owner":"Designer","note":"validated 2026-12-06 with its texts; ADR-014 rows count once ADR-014 is accepted"},
 {"area":"Design","item":"Decisions K–N on the receipt (subtotal, VAT header, name wrap, signed « Arrondi »)","status":"done","owner":"You","note":"all yes 2026-12-06; N added to ADR-014 (acceptance item 14.7)"},
-{"area":"Compliance","item":"VAT code labels checked against the VAT Code","status":"done","owner":"Compliance","note":"2026-12-06, reviewed, grade fixes applied: art. 7 names no rate category; labels from the law proposed; 2026 rates 🟡, Q11 stays a pilot gate"},
-{"area":"Decisions","item":"VAT labels from the law and receipt VAT block by rate (V.1, V.2)","status":"waiting on you","owner":"You","note":"2026-12-07, acceptance sheet section 4; needed before Sprint 2"},
+{"area":"Compliance","item":"VAT code labels checked against the VAT Code","status":"done","owner":"Compliance","note":"2026-12-06, reviewed: art. 7 names no rate category; labels from the law decided (V.2); 2026 rates 🟡, Q11 stays a pilot gate"},
+{"area":"Decisions","item":"VAT labels from the law and receipt VAT block by rate (V.1, V.2)","status":"done","owner":"You","note":"yes 2026-12-06; spec v0.6 and dated notes (BR-007, Data Model, ADR-010 §5) after acceptance"},
+{"area":"Design","item":"Validate Receipt mockup V1.3 (VAT rows grouped by rate)","status":"waiting on you","owner":"You","note":"reviewer: ready 2026-12-07; only the VAT block changed; no new texts"},
 {"area":"Design","item":"All other screens in G3","status":"to do","owner":"Designer","note":"products, register/Z, goods receipt, low stock, login, settings, backup"},
 {"area":"Product","item":"Receipts & Printing spec v0.5","status":"done","owner":"Product analyst","note":"decisions 1–9 written; reviewed"},
 {"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
@@ -161,7 +162,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"done","owner":"Product analyst","note":"Receipts & Printing v0.5, PROD-001, sign-up checklist, interview guide"},
 {"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"done","owner":"You","note":"both yes 2026-12-06; written into PROD-001 and Receipts v0.5"},
 {"area":"Product","item":"Decision J (long cashier name)","status":"done","owner":"You","note":"yes 2026-12-06: the name wraps under « Servi par : », no length limit"},
-{"area":"Product","item":"Receipts & Printing spec v0.6","status":"to do","owner":"Product analyst","note":"after acceptance 2026-12-07: ADR-014 changes, J, K–M, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatches"},
+{"area":"Product","item":"Receipts & Printing spec v0.6","status":"to do","owner":"Product analyst","note":"after acceptance 2026-12-07: ADR-014 changes, J, K–M, V.1–V.2, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatches"},
 {"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
 {"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
 {"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"done","owner":"Compliance","note":"2026-12-06; question list ready for the call"},
@@ -183,7 +184,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "6 December 2026, 23:55";
+  const STAMP = "7 December 2026, 00:05";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
