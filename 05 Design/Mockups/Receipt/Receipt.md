@@ -2,8 +2,8 @@
 type: mockup
 screen: Receipt
 version: V1.2
-status: to validate
-validated: 
+status: validated
+validated: 2026-12-06
 ---
 # Mockup: Receipt
 
@@ -111,8 +111,9 @@ Other assumptions:
 - **M. A wrapped cashier name continues indented under the value** (refinement of decision 10a). Why: the row stays one field to the eye, and the value keeps its 20 columns at 32. Follow-up: RCPT-012's new criterion names it.
 - **N. « Arrondi » prints with its sign, « Arrondi +0,003 ».** Why: the same convention as the discount rows (« Remise d'origine (part) +0,233 »), so every effect-on-total row reads alike (ADR-014 §8). ADR-014 is still proposed: the « en attente ADR-014 » tags stay.
 
-**Still open:**
-1. **Texts marked "needs OK (V1.2)"** in the Texts table. The `VatCode.*` labels and tags are **not** in this batch: they belong to ADR-013 §4 and the compliance-researcher (labels from the VAT Code).
+**Texts:** the V1.2 texts were approved by the product owner on 2026-12-06 (relayed by the lead). The `VatCode.*` labels and tags were not in that batch: they belong to ADR-013 §4 and the compliance-researcher (labels from the VAT Code), and stay pending the compliance check.
+
+**Condition on the ADR-014 rows:** « Arrondi » (« +0,003 », « +0,004 »), « Rendu 2,570 » and « Espèces rendues 8,110 » / « 114,370 » become reference for Sprint 2 **only once [[ADR-014 Cash rounding]] is accepted** (planned 2026-12-07). Until then they keep their « en attente ADR-014 » tags, and the « not applied » view (« Rendu 2,573 », « Espèces rendues 8,114 », no « Arrondi ») is what holds if ADR-014 is rejected or changed.
 
 ## Open questions
 1. *(Closed 2026-12-06: barcode in the MVP, decision 2a, conditional on `GS k` in the Sprint 2 spike; payload at the Sprint 3 kickoff.)*
@@ -125,39 +126,39 @@ Other assumptions:
 8. **Card refund:** whether a card sale is refunded to the card at all is [[Refund]] open point 1 (Payments spec). « Carte remboursée » is drawn in case it is.
 
 ## Texts (resource files)
-FR is what the page prints; EN is for the English receipt (MVP: FR/EN). Every text is still unapproved; **"needs OK (V1.2)"** marks the ones new or changed in V1.2. Ticket-block labels carry their colon in the resource text, because French and English punctuate differently (FR « Ticket : », EN "Ticket:"); the renderer adds one space and the value.
+FR is what the page prints; EN is for the English receipt (MVP: FR/EN). The texts new or changed in V1.2 were **approved by the product owner on 2026-12-06** (relayed by the lead); `Receipt.Payment.Rounding` is approved pending ADR-014. The `VatCode.*` texts below stay pending the compliance check. Texts marked "new (V1)" / "new (V1.1)" are unchanged in V1.2. Ticket-block labels carry their colon in the resource text, because French and English punctuate differently (FR « Ticket : », EN "Ticket:"); the renderer adds one space and the value.
 
 | Resource key | FR | EN | Status |
 |---|---|---|---|
 | Receipt.Header.TaxId | MF : {0} | Tax ID: {0} | new (V1) |
 | Receipt.Header.TradeRegister | RC : {0} | Trade reg.: {0} | new (V1) |
 | Receipt.Header.Phone | Tél. : {0} | Tel.: {0} | new (V1) |
-| Receipt.Info.Ticket | Ticket : | Ticket: | **needs OK (V1.2)**: colon added (M10) |
-| Receipt.Info.Original | Origine : | Original: | **needs OK (V1.2)**: colon added (M10) |
-| Receipt.Info.Operation | Opération : | Operation: | **needs OK (V1.2)**: new (M9, RCPT-013) |
-| Receipt.Info.Operation.Sale | Vente | Sale | **needs OK (V1.2)**: new |
-| Receipt.Info.Operation.Refund | Remboursement | Refund | **needs OK (V1.2)**: new |
-| Receipt.Info.Date | Date : | Date: | **needs OK (V1.2)**: colon added (M10) |
-| Receipt.Info.ServedBy | Servi par : | Served by: | **needs OK (V1.2)**: new, replaces `Receipt.Info.Cashier` « Caissier » (removed; M7) |
+| Receipt.Info.Ticket | Ticket : | Ticket: | **approved 2026-12-06** (product owner, relayed by the lead): colon added (M10) |
+| Receipt.Info.Original | Origine : | Original: | **approved 2026-12-06** (product owner, relayed by the lead): colon added (M10) |
+| Receipt.Info.Operation | Opération : | Operation: | **approved 2026-12-06** (product owner, relayed by the lead): new (M9, RCPT-013) |
+| Receipt.Info.Operation.Sale | Vente | Sale | **approved 2026-12-06** (product owner, relayed by the lead): new |
+| Receipt.Info.Operation.Refund | Remboursement | Refund | **approved 2026-12-06** (product owner, relayed by the lead): new |
+| Receipt.Info.Date | Date : | Date: | **approved 2026-12-06** (product owner, relayed by the lead): colon added (M10) |
+| Receipt.Info.ServedBy | Servi par : | Served by: | **approved 2026-12-06** (product owner, relayed by the lead): new, replaces `Receipt.Info.Cashier` « Caissier » (removed; M7) |
 | Receipt.Line.ScaleLabel | Étiquette balance | Scale label | new (V1) |
 | Receipt.Line.PerKg | {0} kg x {1} DT/kg | {0} kg x {1} DT/kg | new (V1) |
-| Receipt.Line.Discount | Remise | Discount | **needs OK (V1.2)**: new (M1, RCPT-022) |
+| Receipt.Line.Discount | Remise | Discount | **approved 2026-12-06** (product owner, relayed by the lead): new (M1, RCPT-022) |
 | Receipt.Totals.Subtotal | Sous-total | Subtotal | new (V1) |
 | Receipt.Totals.TicketDiscount | Remise sur le ticket | Ticket discount | new (V1) |
 | Receipt.Totals.OriginalDiscountShare | Remise d'origine (part) | Original discount (share) | new (V1) |
 | Receipt.Totals.Total | TOTAL | TOTAL | new (V1); now also on a not-registered refund |
 | Receipt.Totals.TotalInclVat | TOTAL TTC | TOTAL INCL. VAT | new (V1); now also on a registered refund |
 | ~~Receipt.Totals.Refunded~~ | ~~REMBOURSÉ~~ | ~~REFUNDED~~ | **removed in V1.2** (decision 3, M2): nothing uses it |
-| Receipt.Payment.Rounding | Arrondi | Rounding | **needs OK (V1.2)**: new, **en attente ADR-014** (its Changes item 9); its amount prints signed, « Arrondi +0,003 » (decision N; the sign comes from the invariant money formatter, not from the text) |
+| Receipt.Payment.Rounding | Arrondi | Rounding | **approved 2026-12-06, pending ADR-014** (product owner, relayed by the lead): new, **en attente ADR-014** (its Changes item 9); its amount prints signed, « Arrondi +0,003 » (decision N; the sign comes from the invariant money formatter, not from the text) |
 | Receipt.Payment.Cash | Espèces | Cash | new (V1) |
 | Receipt.Payment.CashRefunded | Espèces rendues | Cash refunded | new (V1.1) |
 | Receipt.Payment.Card | Carte | Card | new (V1); drawn in V1.2 |
-| Receipt.Payment.CardRefunded | Carte remboursée | Card refunded | **needs OK (V1.2)**: new (M3, RCPT-052); used only if [[Refund]] open point 1 allows card refunds |
+| Receipt.Payment.CardRefunded | Carte remboursée | Card refunded | **approved 2026-12-06** (product owner, relayed by the lead): new (M3, RCPT-052); used only if [[Refund]] open point 1 allows card refunds |
 | Receipt.Payment.Change | Rendu | Change | new (V1) |
 | Receipt.Vat.Title | Détail de la TVA | VAT breakdown | new (V1) |
-| Receipt.Vat.Column.Excl | HT | Excl. | **needs OK (V1.2)**: split from `Receipt.Vat.Columns` (removed); no key for the label column: no header word there (decision L) |
-| Receipt.Vat.Column.Vat | TVA | VAT | **needs OK (V1.2)**: split from `Receipt.Vat.Columns` |
-| Receipt.Vat.Column.Incl | TTC | Incl. | **needs OK (V1.2)**: split from `Receipt.Vat.Columns` |
+| Receipt.Vat.Column.Excl | HT | Excl. | **approved 2026-12-06** (product owner, relayed by the lead): split from `Receipt.Vat.Columns` (removed); no key for the label column: no header word there (decision L) |
+| Receipt.Vat.Column.Vat | TVA | VAT | **approved 2026-12-06** (product owner, relayed by the lead): split from `Receipt.Vat.Columns` |
+| Receipt.Vat.Column.Incl | TTC | Incl. | **approved 2026-12-06** (product owner, relayed by the lead): split from `Receipt.Vat.Columns` |
 | Receipt.Vat.Total | Total | Total | new (V1) |
 | Receipt.Footer.Thanks | Merci de votre visite | Thank you for your visit | new (V1) |
 | Receipt.Refund.Title | REMBOURSEMENT | REFUND | new (V1) |
@@ -186,4 +187,4 @@ No `VatCode.EXEMPT.Tag`: `EXEMPT` is the only 0 bp code and no taxed code can ge
 |---|---|---|---|
 | V1 | 2026-12-05 | First version: sale (two regimes), refund, duplicate, at 32/35/42/48 columns; legal unknowns tagged | — |
 | V1.1 | 2026-12-05 | Barcode: 12-digit numeric payload in Code 128 C (~30 mm), illustrative until Sprint 3; none on the refund. Shop 01's regime no longer stated as fact. Refund cash line « Espèces rendues 8,114 »; sign rule for refund lines written down. Q5 case "only a DUPLICATA" added. | Reviewer, via the lead |
-| V1.2 | 2026-12-06 | Spec v0.5 and decisions 1–10: « label : value » ticket block with « Opération : » and « Servi par : » (M7, M9, M10); long cashier name wraps (decision 10a); refund total « TOTAL TTC -8,114 DT » (M2); line « Remise » rows on a sale and a refund (M1); VAT block per code, « Exonéré », no « Taux » header, code tag when two codes share a rate (M6); DUPLICATA tagged Q5a (M4); card, mixed, card refund and reprint of a refund drawn (M3); no placeholder on the not-registered receipt (M5); ADR-014 rows drawn behind a switch, tagged « en attente ADR-014 ». Script: computed width check; indented rows keep their indent when they wrap. **Revised the same day after the reviewer's pass (not yet validated, edited in place):** « Signs on a refund » rule restored; « prop. » tags on the continuation row, the VAT header row and the code-tagged rows; refund ≥ 100 DT variant (wrapped weighed rows, VAT fallback); a refunded quantity-1 line mirrors its sale row; no `-` rule before `=` without subtotal rows; « Arrondi » format behind one constant; VAT column keys split; `VatCode.*` texts moved to the compliance check (STD « Taux général » / « gén. »), EXEMPT tag dropped; BR-011 added. **Then the product owner's decisions K–N (2026-12-06):** subtotal rows only with a ticket discount; no VAT label-column header; wrapped name indented under the value; « Arrondi » signed (« +0,003 », `ARRONDI_SIGNED = true`). Their « sous-total ? » and « prop. » tags removed. | Product owner's decisions; reviewer, via the lead |
+| V1.2 | 2026-12-06 | Spec v0.5 and decisions 1–10: « label : value » ticket block with « Opération : » and « Servi par : » (M7, M9, M10); long cashier name wraps (decision 10a); refund total « TOTAL TTC -8,114 DT » (M2); line « Remise » rows on a sale and a refund (M1); VAT block per code, « Exonéré », no « Taux » header, code tag when two codes share a rate (M6); DUPLICATA tagged Q5a (M4); card, mixed, card refund and reprint of a refund drawn (M3); no placeholder on the not-registered receipt (M5); ADR-014 rows drawn behind a switch, tagged « en attente ADR-014 ». Script: computed width check; indented rows keep their indent when they wrap. **Revised the same day after the reviewer's pass (not yet validated, edited in place):** « Signs on a refund » rule restored; « prop. » tags on the continuation row, the VAT header row and the code-tagged rows; refund ≥ 100 DT variant (wrapped weighed rows, VAT fallback); a refunded quantity-1 line mirrors its sale row; no `-` rule before `=` without subtotal rows; « Arrondi » format behind one constant; VAT column keys split; `VatCode.*` texts moved to the compliance check (STD « Taux général » / « gén. »), EXEMPT tag dropped; BR-011 added. **Then the product owner's decisions K–N (2026-12-06):** subtotal rows only with a ticket discount; no VAT label-column header; wrapped name indented under the value; « Arrondi » signed (« +0,003 », `ARRONDI_SIGNED = true`). Their « sous-total ? » and « prop. » tags removed. Texts approved 2026-12-06; ADR-014 rows conditional on its acceptance. | Reviewer (two rounds), product owner decisions K–N; validated by the product owner 2026-12-06 (« yes to both »: mockup and texts; status set by the lead) |
