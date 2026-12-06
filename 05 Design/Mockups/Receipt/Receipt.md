@@ -2,28 +2,29 @@
 type: mockup
 screen: Receipt
 version: V1.3
-status: to validate
-validated: 
+status: validated
+validated: 2026-12-07
 ---
 # Mockup: Receipt
 
-> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html`, `Receipt V1.2.html` (validated 2026-12-06), `Receipt V1.3.html` (current, to validate), kept side by side, **never overwritten**.
+> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html`, `Receipt V1.2.html` (validated 2026-12-06), `Receipt V1.3.html` (current, **validated 2026-12-07**), kept side by side, **never overwritten**.
 > A receipt is paper, not a screen: the page renders the printed text at **32, 35, 42 and 48 columns** (Hardware market options, design consequence 1; Team review #50) instead of 1366×768. Built with the `impeccable` skill.
 > Open it in a browser. `?only=nonvat|vat|refund|dup|dupref|linedisc|linerefund|mixed|twocodes|bigrefund` shows one variant; `?adr014=off` (or the « ADR-014 » switch) shows every receipt without ADR-014's rows; the scale buttons switch between real size, 1.2× and 1.5×.
-> A **validated** mockup is the source of truth for Sprint 2 (`ReceiptDocument` + ESC/POS renderer). Until V1.3 is validated, V1.2 is the validated version; **V1.3 changes only the VAT block** (grouped by rate, decisions V.1 and V.2 of 2026-12-06).
-> V1.2 and V1.3 follow [[Receipts & Printing]] v0.5 and the product owner's decisions of 2026-12-06 (1–10, K–N, V.1–V.2). They draw [[ADR-014 Cash rounding]] while it is **proposed**: every row it adds or changes carries the margin tag « en attente ADR-014 ».
+> A **validated** mockup is the source of truth for Sprint 2 (`ReceiptDocument` + ESC/POS renderer). **V1.3 is the validated reference (2026-12-07)**; it changes only the VAT block of V1.2 (grouped by rate, decisions V.1 and V.2 of 2026-12-06).
+> V1.2 and V1.3 follow [[Receipts & Printing]] v0.5 and the product owner's decisions of 2026-12-06 (1–10, K–N, V.1–V.2). They draw [[ADR-014 Cash rounding]], which was proposed when they were made: every row it adds or changes carries the margin tag « en attente ADR-014 ».
+> **2026-12-07: ADR-014 and ADR-013 accepted by the product owner** (all pending choices as written, including decision N, « Arrondi » signed). The rows tagged « en attente ADR-014 » in V1.2 and V1.3 are **final**: « Arrondi +0,003 » / « +0,004 » / « +0,003 » (ticket 61), « Rendu 2,570 », « Espèces rendues 8,110 » and « 114,370 ». The tag in the validated HTML files is history; the files are not edited (never overwritten), and the next version drops the tag and the « ADR-014 » switch. The « not applied » view no longer describes any receipt the till prints.
 
 ## Purpose and user story
 - **User / role:** the customer (reads it), the cashier (hands it over, reprints it), the owner and the accountant (check it).
 - **Story:** As a shop owner, I want every sale and refund to print a clear, complete receipt on whatever printer I have, so that the customer can check what they paid and I meet my obligations.
-- **Requirements / BR:** RCPT-001–004, 010–013, 020–023, 030–032, 040–041, 050–053, 061, 081, 090 ([[Receipts & Printing]] v0.5); BR-001, BR-003, BR-004, BR-006, BR-007, BR-008, BR-009, BR-011 (refund sign); ADR-010 §3, §5, §6, §8; ADR-011 §2, §4; ADR-013 §2a, §2b, §2c, §4 (proposed); ADR-014 §7, §8, §10 (proposed).
+- **Requirements / BR:** RCPT-001–004, 010–013, 020–023, 030–032, 040–041, 050–053, 061, 081, 090 ([[Receipts & Printing]] v0.5); BR-001, BR-003, BR-004, BR-006, BR-007, BR-008, BR-009, BR-011 (refund sign); ADR-010 §3, §5, §6, §8; ADR-011 §2, §4; ADR-013 §2a, §2b, §2c, §4 (accepted 2026-12-07); ADR-014 §7, §8, §10 (accepted 2026-12-07); BR-014 (cash settled to 10 millimes).
 
 ## What the page shows
 | Variant (`?only=`) | Regime | Content |
 |---|---|---|
 | Sale (`nonvat`) | not VAT-registered (**possibly shop 01**: « n'utilise pas la TVA », regime to confirm) | Reference sale S01-T01-00000042: header, ticket block « Ticket : », « Opération : Vente », « Date : », « Servi par : », 7 lines (unit, weighed at the till, scale label), ticket discount, « TOTAL 17,427 DT », 20 DT cash. **Nothing in place of the VAT block** (RCPT-041). Barcode. |
 | Sale (`vat`) | VAT-registered | Same ticket; « TOTAL TTC »; VAT block per rate: « Exonéré », « 7 % », « 19 % », « Total ». One code per rate here, so each printed row is one stored row. No header word over the label column (decision L). |
-| Refund (`refund`) | VAT-registered | Reference refund S01-T01-00000051: « REMBOURSEMENT », « Origine : », « Opération : Remboursement »; two whole lines negated; « Remise d'origine (part) +0,233 »; **« TOTAL TTC -8,114 DT »**; VAT on the refund ticket. No barcode. |
+| Refund (`refund`) | VAT-registered | Reference refund S01-T01-00000051: « REMBOURSEMENT », « Origine : », « Opération : Remboursement »; two whole lines negated; « Remise d'origine (part) +0,233 »; **« TOTAL TTC -8,114 DT »**; VAT on the refund ticket; cash given back « Arrondi +0,004 », « Espèces rendues 8,110 » (ADR-014 §7, BR-014). No barcode. |
 | Duplicate (`dup`) | not VAT-registered | Reprint of the sale, same number, « DUPLICATA » first and last, « Réimprimé le … », tagged **Q5a**. Barcode kept. |
 | Duplicate of a refund (`dupref`) | VAT-registered | Reprint of the refund: « DUPLICATA » then « REMBOURSEMENT », stacked, both double size (26 of 32 columns for « REMBOURSEMENT »). |
 | Line discount, card (`linedisc`) | VAT-registered | S01-T01-00000043: milk 2 × 1,350 with a 0,200 line discount, indented « Remise -0,200 » under its amount (decision 5a); RCPT-023's long name « Thon à l'huile d'olive 160 g » (amount on its own row at 32); paid « Carte 8,680 ». No ticket discount, so no subtotal rows: the lines go straight to the « = » rule (decision K). |
@@ -32,7 +33,7 @@ validated:
 | Two codes, one rate (`twocodes`) | VAT-registered | **Hypothetical** S01-T01-00004210 dated 02/03/2027, after a dated rate raised R13 to 19 %. The ticket **stores** two VAT lines at 1900 bp (STD and R13), and the Z keeps them apart. **V1.3: the receipt prints one « 19 % » row, 9,075 / 1,725 / 10,800**, each figure the sum of the two stored rows; « Exonéré » first; no code tag. Paid by card. *(V1.2 printed two tagged rows here.)* |
 | Refund ≥ 100 DT (`bigrefund`) | VAT-registered | S01-T01-00000061 refunds three lines of S01-T01-00000060 (not drawn): « Viande de veau hachée » 1,250 kg × 32,000 DT/kg, « Fromage Gouda (coupe) » 0,785 kg × 28,500 DT/kg, « Huile d'olive Zitouna 5 L » 52,000. At 32 columns it reaches the two paths no other ticket reaches: **the indented weighed rows wrap and keep their indent** (amount on a row of its own), and **the VAT block uses its fallback** (« -114,373 » is 8 characters). Cash refund under ADR-014: « Arrondi +0,003 », « Espèces rendues 114,370 ». |
 
-**ADR-014 switch** (« drawn » by default): reference sale « Arrondi +0,003 », « Espèces 20,000 », « Rendu 2,570 »; reference refund « Arrondi +0,004 », « Espèces rendues 8,110 »; same on their duplicates. Totals and VAT unchanged (17,427 and -8,114). « not applied » restores « Rendu 2,573 » and « Espèces rendues 8,114 » with no « Arrondi » row. Card and mixed tickets don't change: a card part is exact and covers the rest.
+**ADR-014 switch** (« drawn » by default): reference sale « Arrondi +0,003 », « Espèces 20,000 », « Rendu 2,570 »; reference refund « Arrondi +0,004 », « Espèces rendues 8,110 »; same on their duplicates. Totals and VAT unchanged (17,427 and -8,114). « not applied » restores « Rendu 2,573 » and « Espèces rendues 8,114 » with no « Arrondi » row. Card and mixed tickets don't change: a card part is exact and covers the rest. *(2026-12-07: ADR-014 accepted; « drawn » is the rule and « not applied » is kept only for comparison. The next version removes the switch.)*
 
 Every amount is computed by the page script from millimes with the project rules (BR-006 to BR-009, half away from zero), never typed. Hand check:
 - Reference sale, VAT: discount 0,500 spread by largest remainder → Exonéré 0,369 / 0,000 / 0,369; 7 % 6,839 / 0,479 / 7,318; 19 % 8,185 / 1,555 / 9,740; Total 15,393 / 2,034 / 17,427 (RCPT-040). Weighed line 0,785 kg × 4,900 = 3 846,5 millimes → 3,847.
@@ -59,7 +60,7 @@ Every amount is computed by the page script from millimes with the project rules
 - **Line discount:** one more indented row « Remise » under the line's amount, printing −stored: « -0,200 » on a sale, « +0,200 » on a refund (RCPT-022, 051).
 - Names wrap at word boundaries, never truncated. **An indented detail row that doesn't fit keeps its indent when it wraps**; its amount goes on a row of its own (`bigrefund`).
 - **Subtotal rows:** « Sous-total » and « Remise sur le ticket » / « Remise d'origine (part) » print only when the ticket has a ticket discount, between a `-` rule and the `=` rule. Without them the lines go straight to the `=` rule (no `-` then `=`). Decision K.
-- **Signs on a refund** (cited by ADR-014 §8 and RCPT-051): the refund prints its stored, negated values, so quantities, weights and amounts carry a minus sign (« -6 x 0,750 -4,500 », « -0,785 kg x 4,900 DT/kg -3,847 »); **unit price and price per kg stay positive**. Discount rows print **their effect on the total**, −stored: the line « Remise » (+0,200) and « Remise d'origine (part) » (+0,233; the stored `TicketDiscountShare` is −0,233). « Arrondi » prints −`Amount` with its sign, money received minus amount sold (« Arrondi +0,004 », decision N; **en attente ADR-014**). **The total prints the stored negative** under the sale's label (« TOTAL TTC -8,114 DT », decision 3). **Payment rows print positive, labelled by direction**: « Espèces rendues 8,110 », « Carte remboursée 2,500 » (stored −8 110, −2 500); no « Rendu ». The printed column reads as a sum: -8,114 + 0,004 = -8,110 handed back.
+- **Signs on a refund** (cited by ADR-014 §8 and RCPT-051): the refund prints its stored, negated values, so quantities, weights and amounts carry a minus sign (« -6 x 0,750 -4,500 », « -0,785 kg x 4,900 DT/kg -3,847 »); **unit price and price per kg stay positive**. Discount rows print **their effect on the total**, −stored: the line « Remise » (+0,200) and « Remise d'origine (part) » (+0,233; the stored `TicketDiscountShare` is −0,233). « Arrondi » prints −`Amount` with its sign, money received minus amount sold (« Arrondi +0,004 », decision N; ADR-014 accepted 2026-12-07). **The total prints the stored negative** under the sale's label (« TOTAL TTC -8,114 DT », decision 3). **Payment rows print positive, labelled by direction**: « Espèces rendues 8,110 », « Carte remboursée 2,500 » (stored −8 110, −2 500); no « Rendu ». The printed column reads as a sum: -8,114 + 0,004 = -8,110 handed back.
 - Shop name in double height; total, « REMBOURSEMENT » and « DUPLICATA » in double width and height. A total whose label and amount don't fit half the columns takes two rows.
 - **Total label:** the regime's label on sales and refunds alike, « TOTAL TTC » or « TOTAL », with the signed amount (decision 3).
 - **Payments:** « Arrondi » first when the ticket has a `CashRounding` row (ADR-014 §10, printed −`Amount`), then the rows in stored order: « Espèces » (tendered) then « Rendu » (change > 0); « Carte ». On a refund, by direction, positive: « Espèces rendues », « Carte remboursée »; no « Rendu ». **« Arrondi » prints with its sign** (decision N): « Arrondi +0,003 », « Arrondi -0,007 », the same convention as the discount rows (ADR-014 §8). In the page script, `ARRONDI_SIGNED = true`.
@@ -86,7 +87,7 @@ Every amount is computed by the page script from millimes with the project rules
 - [x] Duplicate of a sale and of a refund
 - [x] Long cashier name; wrapped weighed detail rows; VAT block fallback
 - [x] Four column counts for each, with a computed width check
-- [x] With and without ADR-014 (switch)
+- [x] With and without ADR-014 (switch; « without » kept for comparison only since ADR-014's acceptance on 2026-12-07)
 - [ ] Loading, offline, no permission: not applicable to paper. The printer states live on the Checkout mockup.
 - [ ] Training-mode receipt: out of the MVP (MVP Scope), not drawn.
 - [ ] English receipt: texts in the table below; not rendered (EN rows are as long or shorter: « Original: » 26 at most, spec decision 9).
@@ -94,14 +95,14 @@ Every amount is computed by the page script from millimes with the project rules
 ## Assumptions (shown as tags in the page margin)
 | Tag | Row | Status |
 |---|---|---|
-| A8 | Shop name, address, matricule fiscal | ADR-013 assumption A8 (proposed): mandatory. Until accountant Q5 and Q29a (Q1 if retail falls under NACEF). |
+| A8 | Shop name, address, matricule fiscal | ADR-013 assumption A8 (ADR-013 accepted 2026-12-07; A8 stays an assumption): mandatory. Until accountant Q5 and Q29a (Q1 if retail falls under NACEF). |
 | A8 opt | RC, phone | Optional under A8; printed only when filled. |
 | Q5 | « Ticket : », « Date : », VAT detail | Whether the law requires them, and in what form: accountant Q5. Printed anyway (product rule, RCPT-011). |
 | Q29c | « Opération : » | Product rule modelled on decree 2019-1126 art. 7 (NACEF only), RCPT-013. Accountant Q29c. |
 | Q5a | « DUPLICATA », « Réimprimé le … » | Same number, marked (decisions 1 and 8) until the accountant answers Q5a. |
 | Q5c | « Exonéré » row | Exempt wording: accountant Q5c. |
 | A3 | VAT detail | VAT computed per code on the ticket total: ADR-010 A3 (accountant Q15). Printed per rate as the sum of the stored per-code rows (decision V.1). |
-| **en attente ADR-014** | « Arrondi », « Rendu 2,570 », « Espèces rendues 8,110 » (and 114,370) | ADR-014 (proposed, acceptance planned 2026-12-07). Only rows whose content depends on it are tagged: « Espèces 20,000 » is the same with or without it. The « not applied » switch shows the receipts without it. |
+| **en attente ADR-014** | « Arrondi », « Rendu 2,570 », « Espèces rendues 8,110 » (and 114,370) | **Resolved 2026-12-07: ADR-014 accepted; these rows are final.** The tag stays in the validated V1.2 and V1.3 files as history and goes in the next version. It marked only the rows whose content depends on ADR-014 (« Espèces 20,000 » is the same with or without it). |
 | prop. (grey) | Barcode | Not settled: the barcode payload (our proposal, RCPT-090, decision 2 conditional on the Sprint 2 spike; illustrative bars until Sprint 3). *(V1.2's « prop. » on the code-tagged VAT rows is gone: no tag prints in V1.3.)* |
 
 Other assumptions:
@@ -117,7 +118,7 @@ Other assumptions:
 - **K. Subtotal rows print only when the ticket has a ticket discount.** Why: the « Remise » row under the line already explains a line discount, and a subtotal equal to the total explains nothing (RCPT-030 said « any discount », which would print « Remise sur le ticket 0,000 », since −0 formats as 0,000 under RCPT-002). Follow-up for the product-analyst: reword RCPT-030's first bullet and RCPT-022's criterion (« the subtotal includes −0,200 »).
 - **L. No header word over the VAT label column.** Why: « Taux » is false on the « Exonéré » row (M6), the title « Détail de la TVA » names the block, and every label reads on its own; a word costs width at 32 columns.
 - **M. A wrapped cashier name continues indented under the value** (refinement of decision 10a). Why: the row stays one field to the eye, and the value keeps its 20 columns at 32. Follow-up: RCPT-012's new criterion names it.
-- **N. « Arrondi » prints with its sign, « Arrondi +0,003 ».** Why: the same convention as the discount rows (« Remise d'origine (part) +0,233 »), so every effect-on-total row reads alike (ADR-014 §8). ADR-014 is still proposed: the « en attente ADR-014 » tags stay.
+- **N. « Arrondi » prints with its sign, « Arrondi +0,003 ».** Why: the same convention as the discount rows (« Remise d'origine (part) +0,233 »), so every effect-on-total row reads alike (ADR-014 §8). Confirmed when ADR-014 was accepted on 2026-12-07.
 
 **Decided 2026-12-06 by the product owner, after review (V.1–V.2, applied in V1.3):**
 - **V.1. The receipt's VAT block groups by rate.** One row per rate; « Exonéré » always its own row; a grouped row prints the sum of the stored per-code rows (two codes at 19 %: TVA 0,631 + 1,094 = 1,725, not a recomputed 1,724); no code tag ever prints on the receipt. Storage, computation and the Z stay per code. Why: the VAT Code art. 18 II and decree 2019-1126 art. 7 ask for "rates and amounts" of the taxes, so the customer reads rates, not our internal categories. Follow-up for the product-analyst: RCPT-040 (one row per rate, sums of stored rows, no tag; the `RCPT040_Codes_sharing_a_rate_get_code_tag` test becomes "codes sharing a rate print one summed row") and RCPT-053.
@@ -125,20 +126,20 @@ Other assumptions:
 
 **Texts:** the V1.2 texts were approved by the product owner on 2026-12-06 (relayed by the lead). V1.3 adds or changes no receipt text.
 
-**Condition on the ADR-014 rows:** « Arrondi » (« +0,003 », « +0,004 »), « Rendu 2,570 » and « Espèces rendues 8,110 » / « 114,370 » become reference for Sprint 2 **only once [[ADR-014 Cash rounding]] is accepted** (planned 2026-12-07). Until then they keep their « en attente ADR-014 » tags, and the « not applied » view (« Rendu 2,573 », « Espèces rendues 8,114 », no « Arrondi ») is what holds if ADR-014 is rejected or changed.
+**ADR-014 rows: condition met 2026-12-07.** [[ADR-014 Cash rounding]] was accepted by the product owner on 2026-12-07, so « Arrondi » (« +0,003 », « +0,004 »), « Rendu 2,570 » and « Espèces rendues 8,110 » / « 114,370 » are **reference for Sprint 2**. The « not applied » view (« Rendu 2,573 », « Espèces rendues 8,114 », no « Arrondi ») describes no receipt the till prints. *(Until 2026-12-07 these rows were conditional on the acceptance.)*
 
 ## Open questions
 1. *(Closed 2026-12-06: barcode in the MVP, decision 2a, conditional on `GS k` in the Sprint 2 spike; payload at the Sprint 3 kickoff.)*
 2. *(Closed 2026-12-06: every reprint marked « DUPLICATA », decision 1a; same number, decision 8a.)*
 3. *(Closed: the "only a DUPLICATA" case is accountant Q5b in [[Questions for the accountant]].)*
 4. *(Closed 2026-12-06: « Servi par : », decision 4b and 9a; a long name wraps, decision 10a.)*
-5. *(Closed 2026-12-06: refund total « TOTAL TTC -8,114 DT », decision 3b; the effect-on-total rows stay, RCPT-051.)*
+5. *(Closed 2026-12-06: refund total « TOTAL TTC -8,114 DT », decision 3b; the effect-on-total rows stay, RCPT-051. Cash given back: « Arrondi +0,004 », « Espèces rendues 8,110 », ADR-014 accepted 2026-12-07.)*
 6. **Not-registered regime:** confirm at the visit what shop 01's current receipts show, and photograph one ([[Interview guide]]).
 7. **Zero slack at 32 columns:** the reference refund's weighed row is exactly 32. Any refunded weighed item priced 10 DT/kg or more wraps (drawn in `bigrefund`). Acceptable; worth snapshot cases in RCPT-073 for the wrapped weighed row and the VAT fallback.
 8. **Card refund:** whether a card sale is refunded to the card at all is [[Refund]] open point 1 (Payments spec). « Carte remboursée » is drawn in case it is.
 
 ## Texts (resource files)
-FR is what the page prints; EN is for the English receipt (MVP: FR/EN). The texts new or changed in V1.2 were **approved by the product owner on 2026-12-06** (relayed by the lead); `Receipt.Payment.Rounding` is approved pending ADR-014. **V1.3 changes no receipt text.** Ticket-block labels carry their colon in the resource text, because French and English punctuate differently (FR « Ticket : », EN "Ticket:"); the renderer adds one space and the value.
+FR is what the page prints; EN is for the English receipt (MVP: FR/EN). The texts new or changed in V1.2 were **approved by the product owner on 2026-12-06** (relayed by the lead); `Receipt.Payment.Rounding` was approved pending ADR-014, and is final since ADR-014's acceptance on 2026-12-07. **V1.3 changes no receipt text.** Ticket-block labels carry their colon in the resource text, because French and English punctuate differently (FR « Ticket : », EN "Ticket:"); the renderer adds one space and the value.
 
 | Resource key | FR | EN | Status |
 |---|---|---|---|
@@ -161,7 +162,7 @@ FR is what the page prints; EN is for the English receipt (MVP: FR/EN). The text
 | Receipt.Totals.Total | TOTAL | TOTAL | new (V1); also on a not-registered refund |
 | Receipt.Totals.TotalInclVat | TOTAL TTC | TOTAL INCL. VAT | new (V1); also on a registered refund |
 | ~~Receipt.Totals.Refunded~~ | ~~REMBOURSÉ~~ | ~~REFUNDED~~ | **removed in V1.2** (decision 3, M2): nothing uses it |
-| Receipt.Payment.Rounding | Arrondi | Rounding | **approved 2026-12-06, pending ADR-014**: new, **en attente ADR-014** (its Changes item 9); its amount prints signed, « Arrondi +0,003 » (decision N; the sign comes from the invariant money formatter, not from the text) |
+| Receipt.Payment.Rounding | Arrondi | Rounding | **approved 2026-12-06; final 2026-12-07** (ADR-014 accepted; its Changes item 9); its amount prints signed, « Arrondi +0,003 » (decision N; the sign comes from the invariant money formatter, not from the text) |
 | Receipt.Payment.Cash | Espèces | Cash | new (V1) |
 | Receipt.Payment.CashRefunded | Espèces rendues | Cash refunded | new (V1.1) |
 | Receipt.Payment.Card | Carte | Card | new (V1); drawn since V1.2 |
@@ -192,12 +193,14 @@ FR is what the page prints; EN is for the English receipt (MVP: FR/EN). The text
 
 No `VatCode.EXEMPT.Tag`: `EXEMPT` is the only 0 bp code and no taxed code can get 0 bp (ADR-013 §4), so its tag could never be needed. In the product picker the rate comes first: « 13 % · Taux de l'art. 7-3 ».
 
-**To revert an ADR-014 choice:** the rows come from one function (`settle`) and one switch (`adr014`); the « Arrondi » format from one constant (`ARRONDI_SIGNED`). If the product owner changes the rounding rule, the next version changes `settle` only; if ADR-014 is rejected, the switch's default flips to « not applied » and `Receipt.Payment.Rounding` leaves this table.
+**ADR-014 in the page script:** the rows come from one function (`settle`) and one switch (`adr014`); the « Arrondi » format from one constant (`ARRONDI_SIGNED`). *(2026-12-07: ADR-014 accepted, so the next version keeps `settle` with `ARRONDI_SIGNED = true` and removes the switch and the « en attente ADR-014 » tags.)*
+
+**Older version, 2026-12-07 (ADR-014 Changes item 11):** `Receipt V1.1.html` still lists « Arrondi » under "Not printed in V1.1, on purpose", and its script computes « Rendu » as `paid - total` (« Rendu 2,573 », « Espèces rendues 8,114 », no « Arrondi » row). Item 11 asks for that file to be corrected; it is **not edited**, because mockup files are never overwritten and V1.2 and V1.3 (validated) already draw the accepted rule. V1.1 and V1 are history: read their payment rows as superseded by V1.3.
 
 ## Versions
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | V1 | 2026-12-05 | First version: sale (two regimes), refund, duplicate, at 32/35/42/48 columns; legal unknowns tagged | — |
-| V1.1 | 2026-12-05 | Barcode: 12-digit numeric payload in Code 128 C (~30 mm), illustrative until Sprint 3; none on the refund. Shop 01's regime no longer stated as fact. Refund cash line « Espèces rendues 8,114 »; sign rule for refund lines written down. Q5 case "only a DUPLICATA" added. | Reviewer, via the lead |
+| V1.1 | 2026-12-05 | Barcode: 12-digit numeric payload in Code 128 C (~30 mm), illustrative until Sprint 3; none on the refund. Shop 01's regime no longer stated as fact. Refund cash line « Espèces rendues 8,114 » (superseded: 8,110 with « Arrondi +0,004 » since ADR-014, accepted 2026-12-07); sign rule for refund lines written down. Q5 case "only a DUPLICATA" added. | Reviewer, via the lead |
 | V1.2 | 2026-12-06 | Spec v0.5 and decisions 1–10: « label : value » ticket block with « Opération : » and « Servi par : » (M7, M9, M10); long cashier name wraps (decision 10a); refund total « TOTAL TTC -8,114 DT » (M2); line « Remise » rows on a sale and a refund (M1); VAT block per code, « Exonéré », no « Taux » header, code tag when two codes share a rate (M6); DUPLICATA tagged Q5a (M4); card, mixed, card refund and reprint of a refund drawn (M3); no placeholder on the not-registered receipt (M5); ADR-014 rows drawn behind a switch, tagged « en attente ADR-014 ». Revised after the reviewer's pass: « Signs on a refund » rule; refund ≥ 100 DT variant (wrapped weighed rows, VAT fallback); a refunded quantity-1 line mirrors its sale row; VAT column keys split; BR-011. Then decisions K–N: subtotal rows only with a ticket discount; no VAT label-column header; wrapped name indented under the value; « Arrondi » signed. Texts approved 2026-12-06; ADR-014 rows conditional on its acceptance. | Reviewer (two rounds), product owner decisions K–N; validated by the product owner 2026-12-06 (« yes to both »: mockup and texts; status set by the lead) |
-| V1.3 | 2026-12-06 | Decisions V.1 and V.2: the VAT block groups by rate. One row per rate, « Exonéré » always its own row, each figure the sum of the stored per-code rows (two-codes ticket: « 19 % 9,075 1,725 10,800 », V1.2 printed two tagged rows); no code tag or label on the receipt; the tag path removed from the layout. VAT code labels from the law, for the picker and the Z; the « Taux général » source corrected. Known cost of grouping named (a hand recomputation gives 1,724, the receipt prints the charged 1,725). Everything else unchanged from V1.2. | Product owner decisions V.1–V.2 (reviewed), via the lead |
+| V1.3 | 2026-12-06 | Decisions V.1 and V.2: the VAT block groups by rate. One row per rate, « Exonéré » always its own row, each figure the sum of the stored per-code rows (two-codes ticket: « 19 % 9,075 1,725 10,800 », V1.2 printed two tagged rows); no code tag or label on the receipt; the tag path removed from the layout. VAT code labels from the law, for the picker and the Z; the « Taux général » source corrected. Known cost of grouping named (a hand recomputation gives 1,724, the receipt prints the charged 1,725). Everything else unchanged from V1.2. | Product owner decisions V.1–V.2 (reviewed), via the lead; reviewer: ready; **validated by the product owner 2026-12-07** (status set by the lead) |

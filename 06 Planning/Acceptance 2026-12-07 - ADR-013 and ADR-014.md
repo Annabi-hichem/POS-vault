@@ -1,9 +1,11 @@
 ---
 type: decision-sheet
 date: 2026-12-07
-status: open
+status: answered
 ---
 # Acceptance sheet, 2026-12-07: ADR-013, ADR-014 and the paper invoice book
+
+> **Answered 2026-12-07 by the product owner: "yes to all"** (14.1–14.7, 13.1–13.6, P.1; section 4 answered 2026-12-06). ADR-013 and ADR-014 accepted 2026-12-07; paper invoice book for the pilot confirmed.
 
 > Prepared by the lead on 2026-12-06 from the final text of both ADRs, after three review rounds and the reviewer's recheck ("ready to accept on 2026-12-07"). Answer with "yes to all", or name the items you change. Nothing here is accepted until you say so.
 

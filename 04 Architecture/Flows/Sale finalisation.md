@@ -1,14 +1,18 @@
 ---
 status: draft
-updated: 2026-12-06
+updated: 2026-12-07
 sprint: 1 (domain and storage), 2 (printing), 4 (scale), 5 (screens)
 ---
 # Flow: sale finalisation
 
 > From the first scan to the printed receipt. The cart lives in memory; **everything fiscal is written once, in one transaction, at payment** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1). Audited checkout actions are written **when they happen**, targeting the cart Id.
 > Every protected change needs an `Authorization` from `PermissionService`; which role may do what comes from the [[Users & Roles]] spec, not from this note ([[ADR-012 Users roles and permissions]] §2).
-> *Change 2026-12-05:* decisions 1 and 4 of the [[Checkout]] mockup V1.1, product owner. (1) A stable weight no longer adds the line by itself: the reading shows and the cashier taps « Ajouter au ticket ». (2) A one-tap tender (« Compte juste », a banknote key, « Carte ») commits the sale with no separate confirm; a typed cash amount keeps its confirm. Scan → pay in ≤ 3 interactions. Same day, after the review: the already-finalised branch, printing and reprint aligned with [[Receipts & Printing]] (RCPT-060, RCPT-061, RCPT-071, RCPT-072), the mis-taps that cost money, the card-decline case, the limits of the recovery, open points 6 and 7.
+> *Change 2026-12-05:* decisions 1 and 4 of the [[Checkout]] mockup V1.1, product owner. (1) A stable weight no longer adds the line by itself: the reading shows and the cashier taps « Ajouter au ticket ». (2) A one-tap tender (« Compte juste », a banknote key, « Carte ») commits the sale with no separate confirm; a typed cash amount keeps its confirm. Scan → pay in ≤ 3 interactions. *(Decision 4's wording changed 2026-12-07 for cash rounding, same effect: see the 2026-12-07 change below and "One-tap tenders and mis-taps", "The rule".)* Same day, after the review: the already-finalised branch, printing and reprint aligned with [[Receipts & Printing]] (RCPT-060, RCPT-061, RCPT-071, RCPT-072), the mis-taps that cost money, the card-decline case, the limits of the recovery, open points 6 and 7.
 > *Change 2026-12-06:* VAT is grouped **per VAT code**, not per rate alone; each line snapshots its `VatCode` with the bp, and `TicketVatLine` has one row per code ([[Data Model]] v3, product owner decision). Two codes never merge, even at the same rate (exempt is its own category; two codes can share a bp after a dated change). *(Reworded 2026-12-06: the VAT Code has no 0 % rate.)*
+> *Change 2026-12-07 ([[ADR-013 Shop fiscal settings]] and [[ADR-014 Cash rounding]] accepted):*
+> - **ADR-013 §4 (follow-up 6):** a line snapshots only its VAT **code** at add time; the cart's per-code totals are a preview; `TicketFinalisation` resolves the bp of sale lines at commit (local date, Africa/Tunis) and computes the stored per-code totals from them.
+> - **ADR-014 (its Changes, item 6):** cash is settled to 10 millimes (BR-014). « Compte juste » is two keys; a banknote or typed amount keeps the nearest payable amount and gives the rest as change; the difference from the total is a `CashRounding` payment row; `Finalise` re-checks the settlement. **Decision 4 reworded** (acceptance item 14.3, same effect): a « Compte juste » key, cash that brings the cash handed over to the nearest payable amount (or the exact amount due), or « Carte » for the rest, commits. With notes shown only when they reach the nearest payable amount (Checkout V2 decision 1, validated in V2.3, acceptance item 14.4): **every key commits in one tap, except « Autre montant »**.
+> - **V.1** (product owner, 2026-12-06): `TicketVatLine` stays one row per code; the receipt prints the sum per rate (RCPT-040).
 > **Line numbers in this note moved; cite a section name or a step instead.** *(Updated 2026-12-06 after the second review.)* [[Receipts & Printing]], [[ADR-013 Shop fiscal settings]] and [[MVP Scope]] now cite sections. Stale references by line number remain in the ux-designer's notes, theirs to fix:
 > - [[Checkout]]: "Purpose and user story" (l.57–89, weighing); "Flows" items 1 (l.122–141) and 3 (l.62–79); "States", missing-price row (l.244); "Texts", `Checkout.Reprint` and `Checkout.Done.PrintFailed` (l.166).
 > - [[Directions]]: "Payment, first draft" (l.122–141, l.183–208; l.198 in the « Carte » bullet); "Texts (resource files, new for Payment)", `Payment.Done.Cash` and `Payment.Done.Card` (l.208).
@@ -57,7 +61,7 @@ sequenceDiagram
     alt barcode or scale label scanned
       UI->>Co: AddByCode(code)
       Co->>DB: find product by barcode, or parse the scale label (ScaleLabelFormat)
-      Co->>Cart: add line with snapshot (name, price, VAT code and bp, unit or weight)
+      Co->>Cart: add line with snapshot (name, price, VAT code, unit or weight), refused if the code has no rate in force today, the bp is resolved at commit (ADR-013 §4)
     else loose item weighed at the till
       UI->>Co: StartWeighing(product)
       loop until the tap, « Annuler », or the manual-weight path
@@ -125,31 +129,31 @@ sequenceDiagram
 
   C->>UI: « Encaisser »
   UI->>Co: totals
-  Co->>Cart: TTC per VAT code (BR-007), discount shares (BR-009), amount due
-  loop until the tenders cover the amount due, or « Annuler »
-    alt one-tap tender: « Compte juste », a banknote key, « Carte » (decision 4, 2026-12-05: no separate confirm)
+  Co->>Cart: TTC per VAT code (BR-007, preview only: the stored figures come from the commit), discount shares (BR-009), amount due
+  loop until a tender settles the amount due (BR-014), or « Annuler »
+    alt one-tap tender: a « Compte juste » key (two: the payable amounts around what is still due), a banknote key (shown only when it reaches the nearest payable amount), « Carte » (decision 4 as reworded 2026-12-07: no separate confirm)
       Note over C,UI: « Carte » only after the card terminal has approved (flow rule)
       C->>UI: one tap
       UI->>Co: AddTender(tender)
-      Co->>Cart: add the tender, remaining due, change due
-    else typed cash amount (keeps its confirm)
-      C->>UI: typed amount, then « Valider »
+      Co->>Cart: add the tender, CashSettlement (BR-014) gives cash kept, change and CashRounding, settled
+    else typed cash amount, « Autre montant » (keeps its confirm)
+      C->>UI: typed amount (a multiple of 10 millimes, or the exact amount due), then « Valider »
       UI->>Co: AddTender(cash, amount)
-      Co->>Cart: add the tender, remaining due, change due
+      Co->>Cart: add the tender, CashSettlement (BR-014): settled if the cash handed over reaches the nearest payable amount or equals the exact due, else partial
     else « Annuler » on the payment panel
       C->>UI: « Annuler »
       UI->>Co: CancelPayment()
       Co->>Cart: drop the tenders, back to the cart, nothing written
     end
-    opt still something due (e.g. « 20 DT » on 23 DT)
-      Co-->>UI: remaining due shown, nothing committed
+    opt still something due (a typed partial, e.g. 20,000 on 23,000, or 5,000 on 5,008: « reste 0,008 »)
+      Co-->>UI: remaining due shown, exact, the « Compte juste » keys show the payable amounts around it, nothing committed
     end
   end
-  Note over UI,Co: the tender that covers the amount due commits, with no extra confirm screen. From that tap every tender key is disabled: this is the real double-tap guard
+  Note over UI,Co: the tender that settles commits, with no extra confirm screen: a « Compte juste » key, cash reaching the nearest payable amount (or the exact due), or « Carte » for the rest. From that tap every tender key is disabled: this is the real double-tap guard
   UI->>Co: Pay(payments, user logged in now)
   Co->>Fin: Finalise(cart, payments, user)
 
-  Fin->>Fin: validate (cart not empty, payments cover total, every protected change carries an Authorization for its action)
+  Fin->>Fin: validate (cart not empty, Σ payments = total, cash settlement re-check with d = total − Σ card (BR-014, ADR-014 §5), every protected change carries an Authorization for its action)
   Fin->>DB: BEGIN IMMEDIATE
   Fin->>DB: a Ticket with Id = CartId already stored? (primary key)
   alt already finalised (a second Pay got past the UI guard, or a retry after a timeout)
@@ -158,11 +162,13 @@ sequenceDiagram
     Co-->>UI: after-sale state of that ticket, no original printed (a copy only through « Réimprimer », as a DUPLICATA)
   else new ticket
     Fin->>DB: read this till's open session (SessionOpened with no Z), if none: ROLLBACK, refuse
+    Fin->>DB: resolve each sale line's bp: the VatRate row with the latest ValidFrom ≤ the local date now (ties: highest Seq) (ADR-013 §4)
+    Fin->>Fin: per-code TTC, VAT, HT from those bp (BR-007), the cart's preview is not used
     Fin->>DB: Seq = MAX(Seq) for this till + 1, Number = Store-Till-Seq(8 digits) (BR-004)
     Fin->>DB: insert Ticket (Id = CartId, kind Sale, session, cashier, approver from the ticket discount Authorization)
     Fin->>DB: insert TicketLines (snapshots, line discount, discount share, net amount, approver from the line's Authorization)
     Fin->>DB: insert TicketVatLines (one per VAT code: code, bp, TTC, VAT, HT)
-    Fin->>DB: insert Payments (cash, card, cash rounding if on)
+    Fin->>DB: insert Payments (Cash, Card, CashRounding when not 0, BR-014)
     Fin->>DB: insert StockMovements (kind Sale, one per line, quantity = minus the line quantity)
     alt commit succeeds
       Fin->>DB: COMMIT (synchronous=FULL: durable on return)
@@ -206,13 +212,14 @@ sequenceDiagram
 | Any | Startup runs `PRAGMA quick_check`; failure blocks selling and offers a restore (ADR-009 §2). | Restore flow: Sprint 8. |
 
 ## One-tap tenders and mis-taps (decision 4)
-**The rule.** The tender that makes the payments cover the amount due commits the sale at once. A tender that leaves something due is only added to the screen. « Annuler » on the payment panel drops the tenders not yet committed and returns to the cart; nothing is written.
-- « Compte juste »: cash equal to what is still due (the cash-rounded amount if ADR-010 §8 is on).
-- A banknote key (« 5 DT », « 10 DT », « 20 DT », « 50 DT », values to set in the Payment spec): cash tendered of that value; the change is the excess.
-- « Carte »: card for what is still due, never more (no cashback; the card is recorded by hand, [[MVP Scope]] "In scope", Payment).
+**The rule** *(reworded 2026-12-07 for cash rounding, [[ADR-014 Cash rounding]] §3, §4; decision 4 rewording accepted, acceptance item 14.3; same effect: one tap commits once nothing payable is left).* A « Compte juste » key, cash that brings the cash handed over to the nearest payable amount (or the exact amount due), or « Carte » for the rest, commits the sale at once. Banknote keys show only when they reach the nearest payable amount (Checkout V2 decision 1, validated in V2.3), so **every key commits in one tap, except « Autre montant »**, which keeps « Valider ». A typed amount that leaves something due is only added to the screen. « Annuler » on the payment panel drops the tenders not yet committed and returns to the cart; nothing is written.
+- **Terms** (ADR-014 §1): the *cash due* is what is still to pay (exact); the *payable amounts* are the multiples of 10 millimes just below and just above it; the *nearest payable amount* is the cash due rounded to 10, half away from zero, never 0 when something is due.
+- « Compte juste »: **two keys, the payable amounts around what is still due** (« 17,420 » and « 17,430 » on 17,427; after a 10 DT partial, « 7,420 » and « 7,430 »). One key when the cash due ends in 0; only the upper key when the lower would be 0. Each key settles at its own amount, with no change. The keys are the only discretion.
+- A banknote key (« 5 DT », « 10 DT », « 20 DT », « 50 DT », values to set in the Payment spec): cash handed over of that value. **It settles when the cash handed over reaches the nearest payable amount, which it keeps; the change is the rest** (17,427 paid with 20 DT: kept 17,430, change 2,570). Below it the tender is partial, which with covering-only notes only a typed amount can be.
+- « Carte »: card for what is still due, exact to the millime, never more (no cashback; the card is recorded by hand, [[MVP Scope]] "In scope", Payment). Card is never rounded.
   - **Flow rule: « Carte » is tapped only after the card terminal has approved.** The payment panel says so next to the key (proposed text below).
-- **A typed cash amount keeps « Valider »:** typed digits are where the large errors come from (« 50 » for « 5,000 »), and a confirm that shows the change catches them.
-- Cash tenders of one ticket make **one** `Cash` payment row: `Amount` = cash applied to the ticket, `Tendered` = the sum handed over, `Change` = the excess ([[Data Model]], Payment).
+- **A typed cash amount keeps « Valider »:** typed digits are where the large errors come from (« 50 » for « 5,000 »), and a confirm that shows the change catches them. It must be a multiple of 10 millimes or the exact amount due; it follows the banknote rule, and an amount equal to the exact due is recorded with no rounding.
+- Cash tenders of one ticket make **one** `Cash` payment row: `Amount` = the cash kept, `Tendered` = the sum handed over, `Change` = `Tendered − Amount`; all three are multiples of 10 millimes, except an exact typed due (`Amount` = `Tendered` = the due, `Change` 0). The difference from the ticket total, when not 0, is a `CashRounding` row (−9 to +9), written automatically; the cashier never types it ([[Data Model]], Payment; BR-014).
 
 **What the removed confirm traded away.** With tender + confirm, the cashier chose « Carte », ran the terminal, and confirmed once it approved: the confirm was where the cashier naturally waited for the terminal. It was also where the change due showed before money left the drawer. Without it, "terminal first, then « Carte »" is a habit the flow asks for, not a step it enforces, and the change shown after a banknote key is already committed.
 
@@ -222,7 +229,8 @@ sequenceDiagram
 |---|---|---|---|
 | Banknote key **above** what was handed over (« 50 DT » tapped, 20 DT handed over), or « Compte juste » when the customer handed over **less** | `Cash` row: `Amount` right; `Tendered` and `Change` wrong | Ticket, VAT and per-method totals right. **The shop loses money:** the screen shows too much change (or never asks for the gap). Paid out as shown, the drawer is short by the difference and the Z shows an unexplained shortfall. | Only before the money changes hands: the cashier gives the right change, or asks for the rest. Nothing to record. Once paid out, the loss can't be recovered from the data. |
 | Banknote key **below** what was handed over but covering the total (« 20 DT » tapped, 50 DT handed over), or « Compte juste » when the customer handed over more | Same | Records right. **The customer is short-changed** if paid as shown; the drawer is over at the Z. The receipt's « Espèces » and « Rendu » rows (RCPT-031) stay wrong. | Give the right change by hand. Nothing to record, but "no effect" would be false: a customer short-changed by the till's own screen is a trust cost. |
-| Banknote key below the total | Nothing; the tender waits for the rest | None | Add the rest. |
+| Banknote key below the total | Nothing; the tender waits for the rest | None | Add the rest. *(2026-12-07: with covering-only notes, no such key shows; a typed partial behaves this way.)* |
+| **Wrong « Compte juste » key** (lower instead of upper, or the reverse; added 2026-12-07, ADR-014 Consequences) | `Cash` row at the tapped payable amount; `CashRounding` row with the matching difference | Ticket total, VAT and per-method totals right; only the rounding split differs. The drawer is off by 10 millimes against what the customer handed over, and the Z's cash difference shows it | Nothing to recover: one 10-millime coin. |
 | **Wrong method:** « Carte » for a cash customer, or a cash key for a card customer | The whole amount under the wrong method | Ticket total and VAT right. **The Z's per-method totals are wrong by the ticket amount**, and the expected cash is off by the same amount, so the Z shows a cash difference ([[ADR-010 Money VAT rounding and Z report]] §9). The card total no longer matches the terminal's own daily total. | **Refund the whole ticket with the wrong method, then sell again with the right one** ([[Refund]]). |
 | **« Carte » tapped, then the terminal declines** | A card payment for the full amount | **A paid sale is recorded for money never received.** The Z's card total exceeds the terminal's. If the customer then pays cash and nothing records it, the drawer is over by the same amount. | **Refund by card, then sell again** with what the customer actually pays, or no new sale if the goods stay. |
 
@@ -260,23 +268,26 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 | BR-007 VAT per VAT code on the ticket total | Cart totals; stored as TicketVatLines, one per code |
 | BR-008 rounding half away from zero | Weighed amounts, VAT, discount shares |
 | BR-009 ticket discount spread by largest remainder | Discount share stored per line (needed by refunds) |
-| ADR-005 snapshot; negative stock warns | Lines copy name, price, VAT code and bp; stock warning never blocks |
+| BR-014 cash settled to 10 millimes | « Compte juste » keys, banknote and typed tenders (`CashSettlement`); `CashRounding` row; `Finalise` re-check; the Payment CHECKs |
+| ADR-005 snapshot; negative stock warns | Lines copy name, price and VAT code at add, and the bp at commit (ADR-013 §4); stock warning never blocks |
 | ADR-008 §3 commit before print; stable weight only; manual weight by a Manager or with a Manager's approval, audited | Print after COMMIT; the weight added is stable **at the tap**; `ManualWeight` is override for a Cashier |
 | ADR-009 §2/§3 `synchronous=FULL`, append-only triggers, CHECK constraints | Durability of COMMIT; no UPDATE possible; kind/sign consistency |
-| ADR-010 §3, §5, §6, §8 | Line amounts, VAT, ticket discount, cash rounding payment line |
+| ADR-010 §3, §5, §6 | Line amounts, VAT, ticket discount |
+| ADR-013 §4 | VAT code snapshotted at add, refused if it has no rate in force; bp resolved at commit for sale lines |
+| ADR-014 (replaces the ADR-010 §8 entry, 2026-12-07) | Cash rounding: two keys, nearest payable amount, `CashRounding` payment row, settlement re-check |
 | ADR-011 §1, §2 | One transaction at payment; audited actions written when they happen; at most one open session per till; one series per till |
 | ADR-012 §2, §6, §7 | `Authorization` per protected change, audit entries when they happen, cashier and approver on rows |
 | [[Receipts & Printing]] RCPT-060, RCPT-061, RCPT-070 to RCPT-072; USER-052 | Original printed once, unmarked; every reprint a DUPLICATA built from the stored ticket, audited first, no entry no print; "sent", never "printed"; failure states only on a transport that reports them |
 
 ## Design points fixed here (draft)
-- **Ticket Id = cart Id**, set when the cart starts. **The real double-tap guard is the screen:** every tender key is disabled from the tap that covers the total. The database is the backstop: `Finalise` looks for a ticket with that Id inside its write transaction; if one exists, it rolls back and returns the stored ticket marked `AlreadyFinalised`. The screen then shows that ticket's after-sale state and **prints no original**; a copy goes through « Réimprimer » as a DUPLICATA (RCPT-061). The primary key on `Ticket.Id` is the last guard behind that check. *(2026-12-05: this matters more now that one tap on a tender commits.)*
+- **Ticket Id = cart Id**, set when the cart starts. **The real double-tap guard is the screen:** every tender key is disabled from the tap that settles the total (BR-014). The database is the backstop: `Finalise` looks for a ticket with that Id inside its write transaction; if one exists, it rolls back and returns the stored ticket marked `AlreadyFinalised`. The screen then shows that ticket's after-sale state and **prints no original**; a copy goes through « Réimprimer » as a DUPLICATA (RCPT-061). The primary key on `Ticket.Id` is the last guard behind that check. *(2026-12-05: this matters more now that one tap on a tender commits.)*
 - **Weighing: what is added is what was shown, and it is stable at the tap** (decision 1, 2026-12-05). `AddWeighed` carries the grams on screen; the use case reads the scale once more and adds the line only if the reading is stable **and equal to the grams shown, exactly**. Otherwise nothing is added and the new reading or state shows: other grams, unstable, offline, or no answer before the read timeout (then the usual paths apply: wait for a stable reading, or manual weight after the timeout). **Confirmed by the product owner 2026-12-06.**
   - **Why this answer:** "the last stable reading" alone could charge for goods the customer has just taken off; "the weight at the tap" alone could charge a weight nobody saw on the till or on the scale's display. The re-read keeps ADR-008 §3 (stable only) and "the price on screen is the price charged".
   - **Why exact, not one scale step:** a one-step tolerance would charge grams the scale no longer reports, and it adds a per-scale parameter to justify. The scale's own stability detection already holds a settled value. Revisit only if the Sprint 4 measurement shows a scale flagging "stable" while flickering between two adjacent steps.
   - **Assumption, to measure at Sprint 4:** the re-read costs one scale round trip and a second tap is rare. If the scale streams readings, the re-read is the latest reading, not a new request.
   - **Evidence:** the only evidence on weighing is interview 01 ([[2026-12-03 Entretien 01 - epicerie]], Problèmes cités, item 3): « Il attend que la pesée ajoute le produit au ticket du client ». It can mean the weight should reach the ticket without retyping (one tap satisfies it) or that the line should appear by itself (auto-add, which decision 1 removed). Ask at the visit.
   - The scale port returns a reading (stable grams or a state), which is what ADR-008 §1 (`ICheckoutScale` row) already says; the exact method name and polling interval are Sprint 4 details.
-- **One-tap tenders** (decision 4, 2026-12-05): the tender that covers the amount due commits; a typed cash amount keeps « Valider »; « Carte » only after the terminal approves. Rule, cost and recovery in "One-tap tenders and mis-taps" above.
+- **One-tap tenders** (decision 4, 2026-12-05; reworded 2026-12-07 for cash rounding): every key commits in one tap (a « Compte juste » key, a banknote that reaches the nearest payable amount, « Carte » for the rest); a typed cash amount (« Autre montant ») keeps « Valider »; « Carte » only after the terminal approves. Rule, cost and recovery in "One-tap tenders and mis-taps" above.
 - **No mutable counter table.** The next number is `MAX(Seq) + 1` for the till, read inside the write transaction; a unique index on `(TillId, Seq)` is the guard. Nothing to `UPDATE`, so the triggers stay exception-free.
 - **The open session is read inside the write transaction.** `BEGIN IMMEDIATE` takes the write lock first, so a Z can't close the session between the check and the insert. The ticket gets the session open at payment.
 - **The receipt is built from what was written** (the `FinalisedTicket`), never from the cart, so the paper always matches the database. **A reprint is built again from the stored rows** and its session's profile, laid out with the current printer profile, and marked DUPLICATA (RCPT-060, RCPT-061); the original document is never simply resent.
@@ -291,9 +302,9 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 
 ## Failure cases
 - **Barcode not found / invalid scale label:** nothing added; message; the cashier searches by name.
-- **Product price 0, or a VAT code with no rate in force at the local date:** refused at add time (catalogue error), message to call the manager. This covers a code with only a future-dated rate: rates are never removed and the date only moves forward, so a rate in force at add time is still in force at commit ([[ADR-013 Shop fiscal settings]] §4, proposed). *(Reworded 2026-12-06.)*
+- **Product price 0, or a VAT code with no rate in force at the local date:** refused at add time (catalogue error), message to call the manager. This covers a code with only a future-dated rate: rates are never removed and the date only moves forward, so a rate in force at add time is still in force at commit ([[ADR-013 Shop fiscal settings]] §4, accepted 2026-12-07). *(Reworded 2026-12-06.)*
 - **Weight changed, unstable, or scale offline at the tap:** nothing added, the new reading or state shows; tap again once stable (design points, weighing).
-- **Payments don't cover the total:** `Finalise` refuses; nothing written. (With one-tap tenders the screen only calls `Pay` once they cover it; this is the guard behind it.)
+- **Payments don't sum to the total, or the cash settlement fails its re-check** (BR-014, ADR-014 §5: change ≠ tendered − amount, a zero cash amount, an amount neither payable nor the exact due, change with a non-nearest amount, more than one `CashRounding` row or one without a `Cash` row): `Finalise` refuses; nothing written, no number used. (The screen only calls `Pay` once a tender settles; this is the guard behind it.)
 - **Second `Pay` for the same cart:** the stored ticket comes back as `AlreadyFinalised`; nothing written, no original printed (design points).
 - **Mis-tap on a one-tap tender:** the sale is committed. Wrong banknote: records right, change wrong (shop or customer loses money if paid as shown). Wrong method or declined card: refund and sell again while the customer is there ("One-tap tenders and mis-taps", open points 6 and 7).
 - **No open session at payment:** shouldn't happen, because Z close is refused while a cart is open; the check inside the transaction is the guard if a bug lets it through. Rollback, message, cart kept; the cashier opens a session and pays again.

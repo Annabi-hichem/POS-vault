@@ -1,6 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-05
+accepted: 2026-12-07
 ---
 # ADR-013 Shop fiscal settings
 
@@ -254,7 +255,9 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - **[[UI-UX Principles]] screen inventory:** no Shop settings screen and no first-run setup screen (§4 gap).
 
 ## Status
-proposed (2026-12-05; revised the same day after the review). Direction chosen by the product owner, relayed by the lead. A fiscal ADR: accept after the overnight wait and a review (Team review decision 3), and before Sprint 1.
+**Accepted 2026-12-07 by the product owner** ("yes to all", from [[Acceptance 2026-12-07 - ADR-013 and ADR-014]], items 13.1–13.6), after the overnight wait and the reviewer's recheck. Every rule written as proposed below, including §4 "Rules of the set", is accepted as written. Label wording and the receipt's VAT grouping were decided separately (V.1, V.2, 2026-12-06; [[Receipts & Printing]] RCPT-040).
+
+History: proposed (2026-12-05; revised the same day after the review). Direction chosen by the product owner, relayed by the lead. A fiscal ADR: accept after the overnight wait and a review (Team review decision 3), and before Sprint 1.
 *Revised 2026-12-06:* §4 refund bullet and rate-change edge case now name `VatCode` with the rate (product owner decision, [[Data Model]] v3). §4 fixed VAT code set added 2026-12-06 (product owner decision); the overnight wait restarts for §4 (earliest acceptance 2026-12-07).
 *Revised 2026-12-06, after the review (architect):*
 - §4 code set: `ZERO` dropped, because the VAT Code has no 0 % rate (art. 7, [[Legal & Fiscal Compliance]] R3).

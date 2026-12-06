@@ -57,6 +57,7 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
   - `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) are the original's values with the sign flipped.
   - `UnitPrice` and `VatRateBp` are copied unchanged. They are rates, not amounts, so gross = unit price × quantity still holds.
   - The refund ticket's totals, VAT lines and payments are negative, and `Kind = Refund`. Its stock movement is positive (goods back on the shelf).
+    - *Note 2026-12-07 ([[ADR-014 Cash rounding]] §7, accepted):* "payments are negative" covers `Cash` and `Card`. A `CashRounding` row takes either sign, on a sale or a refund (−9 to +9 millimes, never 0). Example: a refund of 2,427 gives back 2,430, so `Cash` = −2,430 and `CashRounding` = +3; the payments still sum to the refund total, −2,427.
   - **The Z report and the two perpetual totals (§3) hold refunds as positive numbers.**
   - **Why:** a `SUM` over a session's tickets is the net, so a query that forgets to filter on `Kind` can't count a refund as a sale. BR-008 rounds half away from zero, which is symmetric, so VAT computed on the negated amounts is exactly the negation of VAT on the positive ones.
 - **VAT is computed on the refund ticket with BR-007**, like any other ticket. VAT is not copied from the original.

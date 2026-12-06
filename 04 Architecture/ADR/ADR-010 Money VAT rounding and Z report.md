@@ -33,6 +33,7 @@ What's missing is the **calculation rules**. Tunisian texts on VAT rounding and 
 
 ### 4. Rounding 🅰️
 - **One rounding mode everywhere: to the millime, half away from zero** (`MidpointRounding.AwayFromZero`, applied to integer division). Refunds round symmetrically.
+  - *Note 2026-12-07 ([[ADR-014 Cash rounding]], accepted):* settling cash to 10 millimes is BR-014, not a second rounding mode of fiscal amounts. Line amounts, VAT and discount shares still round to the millime; BR-014 applies the same half-away-from-zero rule, with a step of 10, to the cash kept only.
 - 🅰️ A2: commercial rounding to the millime is accepted.
 
 ### 5. VAT computed per rate on the ticket total 🅰️
@@ -50,6 +51,7 @@ Example: TTC 12.350 DT at 19 % gives VAT 1.972 DT and HT 10.378 DT.
   2. two codes can reach the same bp after a dated change (e.g. `R13` raised to 1900, Team review #28) and must stay separate. `RateBp` alone can't tell them apart: this is the case that needs the column;
   3. the daily global invoice (VAT Code art. 18 II) and the purchase-ratio method (art. 6 I 11)) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27).
   These rows are append-only, so the column can't be added later without migrating fiscal history.
+- *Note 2026-12-07 (decision V.1, product owner 2026-12-06; [[ADR-013 Shop fiscal settings]] accepted 2026-12-07, so the rate is resolved at commit and the Data Model fallback key no longer applies):* "never merged, even at the same rate" holds for computation, storage (`TicketVatLine`) and the Z (`ZReportVatLine`, §9 note). **The receipt prints the sum per rate:** its VAT block has one row per rate, each the sum of the stored per-code rows at that rate, with « Exonéré » always on its own row ([[Receipts & Printing]] RCPT-040). Nothing is recomputed for print. Named cost (V.1): where two codes share a rate, a hand check of the printed row (TTC × rate ÷ (10000 + rate)) can differ by 1 millime from the printed VAT, which is the sum of the VAT actually charged per code.
 
 ### 6. Ticket discount
 A discount on the whole ticket is **spread over the lines in proportion to their amounts**. Leftover millimes go to the lines with the largest remainders, so the parts always add up exactly. VAT stays correct per rate even with a ticket discount.
@@ -63,6 +65,8 @@ A refund is a **new ticket** (BR-001) that reverses the selected lines of the or
 - **Ticket stamp duty**: a configurable fixed amount per ticket, **off by default**. LF 2026 shows a "droit sur les tickets de vente" exists, but its amount and scope are unknown.
 - 🅰️ A4 / A5: both off until the accountant answers.
 - *Note 2026-12-06:* [[ADR-014 Cash rounding]] (**proposed**) would replace the cash-rounding bullet. Customers use no coin below 10 millimes (product owner, 2026-12-06), so "off" records cash that never entered the drawer. ADR-014 makes cash rounding a rule in code: always on, a 10-millime step, no store setting, with the difference on a `CashRounding` payment line. The stamp bullet is not affected. The note also covers §9's "cash rounding total if on". Until ADR-014 is accepted, this section stands as written.
+  - **Resolved 2026-12-07:** ADR-014 accepted. The cash-rounding bullet (and A4's "off") is superseded by ADR-014: always on, a 10-millime step in code, no store setting, the difference on a `CashRounding` payment row (BR-014). A4 now reads as ADR-014 §6 and stays open until Q16, a pilot gate. **The stamp bullet stands.** §9's "cash rounding total if on" reads as ADR-014 §9: the Z's « Arrondi espèces » line, always, when not 0.
+- *Note 2026-12-07 ([[ADR-013 Shop fiscal settings]] accepted, its follow-up 7):* the stamp amount stays a free value in `StoreSettings` until Q6 is answered (ADR-013 compromise C5). It then becomes dated data (ADR-013 §1), and only the opt-in stays per shop.
 
 ### 9. Z report and X report
 - An **X report** reads the current totals without closing anything.
@@ -82,7 +86,7 @@ A refund is a **new ticket** (BR-001) that reverses the selected lines of the or
 | ID | Rule |
 |---|---|
 | BR-007 | Prices are TTC; VAT is extracted per rate on the ticket total, with `VAT_r = round(TTC_r × rate ÷ (10000 + rate))` |
-| BR-008 | All fiscal rounding is to the millime, half away from zero |
+| BR-008 | All fiscal rounding is to the millime, half away from zero. *Note 2026-12-07 ([[ADR-014 Cash rounding]], accepted): settling cash to 10 millimes is BR-014, not a second rounding mode of fiscal amounts.* |
 | BR-009 | A ticket discount is spread over the lines proportionally (largest remainder), so the parts sum exactly |
 | BR-010 | A Z report has a per-till sequence number and a perpetual grand total that never decreases |
 

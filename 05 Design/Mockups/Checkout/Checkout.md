@@ -12,9 +12,12 @@ validated: 2026-12-06
 > Open it in a browser. The strip at the top (outside the till) picks the state and the screen size, with a one-line French caption for the shop owner; arrow keys step through the states. `#state=pret&w=1024&clean` opens one state without the strip, at its real pixel size.
 > A **validated** mockup is the source of truth for Sprint 5.
 > **Validated 2026-12-06 by the product owner: V2.3**, with the 8 decisions as recommended (V2.1 decisions 1–7, plus the 16 px after-sale line at 1024 until the texts are final) and the new texts (`Payment.Cash.MultipleOf10`, `Payment.SaveFailed.Body`, `Checkout.Done.Next`, `Checkout.LastTicket`, `Payment.Exact.A11y`, `Checkout.Done.PrintFailed.Offline`). The cash-rounding parts marked « en attente ADR-014 » become final only when ADR-014 is accepted; if it changes, those states are redrawn.
+> **2026-12-07: ADR-014 and ADR-013 accepted by the product owner** (all pending choices as written, including decision N, « Arrondi » signed; M5: a note or typed amount below the nearest payable amount stays partial; Point 1: an exact typed amount is accepted). The cash-rounding parts of V2.3 are **final**, with one difference, below. The validated HTML files are not edited (never overwritten).
+> **Conflict with the validated V2.3 HTML (2026-12-07):** V2.3 shows « Arrondi » **unsigned when positive and with a Unicode minus when negative** (« Arrondi 0,003 », « Arrondi −0,007 »: its captions for `vendu-1750` and `vendu-exact`, its sold list and its audit table; the page's money format writes U+2212). ADR-014 as accepted (§8, decision N, test `BR014_Rounding_printed_as_received_minus_sold`) prints it **always signed, with the ASCII hyphen**: « Arrondi +0,003 », « Arrondi -0,007 », as on the receipt. **The rule is ADR-014's**; the screen follows it so that screen and paper read the same (V2.1 decision 5's own reason). Sprint 5 builds the sold list from the same invariant money formatter as the receipt, signed; the next Checkout version redraws the sold list and captions. Every other figure of V2.3 (kept 17,430, rendu 2,570, the two « Compte juste » keys, partial « reste 0,008 ») matches the accepted ADR.
+> **Older files (2026-12-07, ADR-014 Changes item 12):** `Checkout V1.1.html` still shows « Rendu 2,573 » in its after-sale view (`doneBody`), and `Checkout V1.html` too. Item 12 asks for V1.1 to be corrected; it is **not edited**, because mockup files are never overwritten and V2.3 (validated) already draws 2,570. Read V1 and V1.1's change as superseded.
 
 ## V2: Checkout and Payment in direction G3 (2026-12-06)
-> The product owner chose **G3** on 2026-12-06 (`05 Design/Directions/Direction G3.html`, `Directions.md` G3 section). V2 redraws Checkout and Payment in G3 as **the reference every later screen follows**, fixes the four weak points of the lead's G3 critique, and adds **cash rounding** (ADR-014, being written as proposed). Sections after this one describe V1.1; where they disagree with V2, V2 is the proposal.
+> The product owner chose **G3** on 2026-12-06 (`05 Design/Directions/Direction G3.html`, `Directions.md` G3 section). V2 redraws Checkout and Payment in G3 as **the reference every later screen follows**, fixes the four weak points of the lead's G3 critique, and adds **cash rounding** (ADR-014, being written as proposed; accepted 2026-12-07). Sections after this one describe V1.1; where they disagree with V2, V2 is the proposal.
 > **Open it:** the strip picks the state (grouped Caisse / Paiement / Vendu), the banknote set (« 5 · 10 · 20 · 50 » or « 10 · 20 · 50 ») and the screen size. `#state=paiement&w=1024&clean` opens one state at real size; `&notes=3` switches to the 3-note set. `#audit` opens a review-only page that renders **every state at both sizes and both note sets** (68 renders) and measures them in the page with Rubik loaded: overflow, elements outside their panel, key or button, clipped text, targets under 48 px, smallest text, newest line visible, key and figure sizes, tender positions compared between states, ADR-014's worked examples recomputed, plus a contrast table with the glare model.
 > Built with the `impeccable` skill. Brief: the lead, 2026-12-06 (G3 batch 1), plus the cash-rounding review update the same day.
 > **V2.1 (same day, the reviewer's pass).** The text below describes V2.1; V2 is kept as delivered. Asked as "update V2 in place"; written as a new file because versions are never overwritten. What changed:
@@ -64,13 +67,13 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
    - **Unknown-barcode notice: lines no longer move.** The ticket's action row is a **fixed 76 px slot**: it holds the two ticket buttons, or the after-sale line, or the unknown-barcode notice (72 px box, body at 18 px). Measured: the last line's top is at **555 px (1366) / 543 px (1024) with and without the notice**. Cost: « Remise sur le ticket » and « Annuler le ticket » are hidden while a notice shows; « OK » or the next scan brings them back. At 1024 the notice body takes two lines (code, then « Rien n'a été ajouté. »). « Vente non enregistrée » is not in this slot any more: it belongs to the payment, so it shows in the payment sheet (V2.1).
    - **A notice replacing a notice:** the newer replaces the older at once, never queued. If the older one carried an undo (« Remettre » after a removed line), that undo is lost; the cashier can still scan or tap the item again. Queuing was rejected: the cashier must see what the last scan did, now.
 
-### Cash rounding (all of it **en attente ADR-014**)
+### Cash rounding (drawn **en attente ADR-014**; final since ADR-014's acceptance on 2026-12-07)
 - **Smallest coin 10 millimes** (`COIN_STEP`, data). The ticket total stays exact; the difference is an « Arrondi » payment line.
 - **« Compte juste » = two keys**, the payable amounts around what is due: 17,420 and 17,430 on 17,427. One tap commits either. **One key when the amount ends in 0** (`rond`, 8,780), **only the upper key when the cash due is under 10 millimes** (`reste8`: 0,010, never 0,000).
-- **The cash kept is the nearest payable amount, the change derives from it** (ADR-014 §4): `nearest` = cash due rounded to 10 millimes, half away from zero, never 0. 17,500 on 17,427 → kept 17,430, rendu 0,070, Arrondi 0,003. **20 DT on 17,427 → kept 17,430, Arrondi 0,003, Rendu 2,570** (the reference sale). 20 DT on 17,425 → kept 17,430, rendu 2,570; on 17,423 → kept 17,420, rendu 2,580.
+- **The cash kept is the nearest payable amount, the change derives from it** (ADR-014 §4): `nearest` = cash due rounded to 10 millimes, half away from zero, never 0. 17,500 on 17,427 → kept 17,430, rendu 0,070, Arrondi +0,003. **20 DT on 17,427 → kept 17,430, Arrondi +0,003, Rendu 2,570** (the reference sale). 20 DT on 17,425 → kept 17,430, rendu 2,570; on 17,423 → kept 17,420, rendu 2,580.
 - **A typed amount** settles the same way if it is a multiple of 10 millimes and reaches the nearest amount, or if it is exactly the due (17,427 typed → « Rien à rendre », `exact`). Anything else is refused on « Valider » with `Payment.Cash.MultipleOf10` (`refus`). A typed amount below the nearest amount stays partial (« Reste à payer », `montant`).
-- **Sold state shows**, under the big change, the receipt's sum (ADR-014 §8): « Total », « Arrondi » (only when not zero), « Espèces reçues », in a quiet two-column list at 20 px. Total + Arrondi = the cash kept; Espèces reçues − cash kept = the change shown above. 17,420 on 17,427: « Rien à rendre », Arrondi −0,007.
-- **Arrondi as ADR-014 §8 prints it:** money received − amount sold, so « 0,003 » when the shop keeps 3 millimes more, « −0,007 » when 7 less (no « + »).
+- **Sold state shows**, under the big change, the receipt's sum (ADR-014 §8): « Total », « Arrondi » (only when not zero), « Espèces reçues », in a quiet two-column list at 20 px. Total + Arrondi = the cash kept; Espèces reçues − cash kept = the change shown above. 17,420 on 17,427: « Rien à rendre », Arrondi -0,007.
+- **Arrondi as ADR-014 §8 prints it:** money received − amount sold, **always signed** (decision N, accepted with ADR-014 on 2026-12-07): « Arrondi +0,003 » when the shop keeps 3 millimes more, « Arrondi -0,007 » when 7 less, with the ASCII hyphen. *(V2.1–V2.3 drew « 0,003 » and « −0,007 », no « + » and a Unicode minus; superseded, see the 2026-12-07 note at the top.)*
 - **Card is exact, never rounded.** A mixed payment (10 DT cash + card) leaves the card the exact rest (7,427) and needs no Arrondi (`vendu-mixte`).
 - **One-tap hint reworded.** « dès que le total est couvert » is false now: « 17,420 » commits below the total. Since only notes that reach the nearest amount are shown, every one-tap key on the sheet records the sale. **« Un appui enregistre la vente, sauf « Autre montant ». »** (`Payment.OneTapHint`; kept by the lead, ADR-014 is aligned to it).
 
@@ -93,12 +96,12 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Caisse | Remise : code PIN incorrect | No permission |
 | Paiement | Paiement 17,427 (two « Compte juste », 20 and 50) | — |
 | Paiement | Paiement 4,927 (all four notes) · 8,780 (one « Compte juste », cell of 5 empty) | — |
-| Paiement | Reste 0,008 après 5,000 tapés dans « Autre montant » (only « 0,010 »; ADR-014 example 8, partial-rest choice pending) | Partial |
+| Paiement | Reste 0,008 après 5,000 tapés dans « Autre montant » (only « 0,010 »; ADR-014 example 8; partial-rest choice M5 decided 2026-12-07: it stays partial) | Partial |
 | Paiement | Autre montant : 10 DT tapés (« Reste à payer 7,427 ») · Reste 7,427 après 10 DT | Partial |
 | Paiement | Autre montant : 17,427 tapés (« Rien à rendre ») · 17,425 tapés, refusé (`Payment.Cash.MultipleOf10`) | Error (input) |
 | Paiement | Erreur : vente non enregistrée (notice in the sheet's message slot, tenders unmoved for a retry) | Error (system) |
 | Paiement | Contrôle : total à 7 chiffres (no note reaches it) | — |
-| Vendu | 20 DT (rendu 2,570, Arrondi 0,003) · 17,500 (rendu 0,070, Arrondi 0,003) · compte juste 17,420 (Rien à rendre, Arrondi −0,007) · carte · 10 DT + carte | Done |
+| Vendu | 20 DT (rendu 2,570, Arrondi +0,003) · 17,500 (rendu 0,070, Arrondi +0,003) · compte juste 17,420 (Rien à rendre, Arrondi -0,007) · carte · 10 DT + carte. *(V2.3 draws « 0,003 » and « −0,007 »: see the 2026-12-07 note at the top.)* | Done |
 | Vendu | Imprimante : plus de papier · Imprimante non connectée | Printer out of paper / offline |
 
 - [x] Empty · [x] Error · [x] Printer out of paper / offline · [x] Scale unstable / overload / offline / timeout · [x] No permission · Loading: no spinner anywhere, the after-sale line says « envoyé à l'imprimante », never "printed" (V1.1 rule kept).
@@ -111,7 +114,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Payment.OneTapHint | Un appui enregistre la vente, sauf « Autre montant ». | One tap saves the sale, except "Other amount". | **changed** (was « … dès que le total est couvert. ») |
 | Payment.Exact | Compte juste | Exact amount | no (now the label above the two keys) |
 | Payment.Exact.A11y | Compte juste, {0} DT | Exact amount, {0} DT | yes (spoken name of each key; comma added in V2.1) |
-| Payment.Cash.MultipleOf10 | Montant en espèces : un multiple de 10 millimes, ou le montant exact dû. | Cash amount: a multiple of 10 millimes, or the exact amount due. | yes, **en attente ADR-014** (§2) |
+| Payment.Cash.MultipleOf10 | Montant en espèces : un multiple de 10 millimes, ou le montant exact dû. | Cash amount: a multiple of 10 millimes, or the exact amount due. | yes (§2); approved 2026-12-06, final 2026-12-07 (ADR-014 accepted) |
 | Payment.Typed.NoChange | Rien à rendre | No change to give | no (reuses Payment.Done.NoChange's text) |
 | Checkout.Done.Next | Scannez l'article suivant ou touchez « Nouveau ticket ». | Scan the next item or tap "New ticket". | **changed in V2.1** |
 | Checkout.LastTicket | Dernier ticket {0} (line 2) {1} DT · rendu {2} DT · {3} | Last ticket {0} (line 2) {1} DT · change {2} DT · {3} | **changed in V2.1** (adds the change; « rendu » part only for a cash sale with change) |
@@ -122,7 +125,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Payment.Partial.Left | Reste | Left | yes |
 | Payment.Done.Mixed | Payé en espèces et par carte | Paid in cash and by card | yes |
 | Payment.Done.NoChange | Rien à rendre | No change to give | **changed** (was « Pas de rendu. ») |
-| Payment.Done.Rounding | Arrondi | Rounding | yes, **en attente ADR-014** (same word as the receipt, RCPT-031) |
+| Payment.Done.Rounding | Arrondi | Rounding | yes (same word as the receipt, RCPT-031); final 2026-12-07 (ADR-014 accepted); its amount always signed, « +0,003 » / « -0,007 » (decision N) |
 | Checkout.Done.PaidByCard | Payé par carte · Total {0} DT | | **superseded** by Payment.Done.Card + the « Carte » row (Sale finalisation's proposed text) |
 | Checkout.NewTicket | Nouveau ticket | New ticket | yes |
 | Checkout.Scan.Unknown.Title | Code-barres inconnu | Unknown barcode | **changed** (the code moves to the body) |
@@ -138,7 +141,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 2. **The total card goes neutral after the sale.** Recommendation: **yes**. It is the only way the change wins without shrinking it, and the card's job ends when nothing is due.
 3. **« Nouveau ticket » in the pay slot after a sale** (instead of a greyed « Encaisser » or an empty slot). Recommendation: **yes**. It brings back the quick keys for a ticket that starts with a loose item; with an empty slot, the only way back to them is to scan something.
 4. **One fixed notice slot per panel** (ticket buttons hidden while a scan notice shows; the payment error in the payment sheet's message slot). Recommendation: **yes**. The cashier's place in the lines and her finger's place on the tenders matter more than two buttons that are one « OK » away.
-5. **« Arrondi » as ADR-014 §8 prints it** (money received − amount sold: « 0,003 », « −0,007 »), and the sold list in the receipt's order (Total, Arrondi, Espèces reçues). Recommendation: **yes**: the screen and the paper then read the same.
+5. **« Arrondi » as ADR-014 §8 prints it** (money received − amount sold: « 0,003 », « −0,007 »), and the sold list in the receipt's order (Total, Arrondi, Espèces reçues). Recommendation: **yes**: the screen and the paper then read the same. *(2026-12-07: ADR-014 §8 as accepted, with decision N, signs it: « +0,003 », « -0,007 ». Same reason, so the screen follows.)*
 6. **One-tap hint wording** (above). Recommendation: **« Un appui enregistre la vente, sauf « Autre montant ». »**
 7. **One green per screen** (task « Valider » / « Ajouter au ticket » green, pay slot empty during tasks). Recommendation: **yes**; it is how V1.1's "green = main action only" survives a screen with tasks.
 
@@ -152,7 +155,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 ## Purpose and user story
 - **User / role:** Cashier (and the owner when he is at the till; a logged-in Manager is never prompted, USER-020).
 - **Story:** As a cashier with a queue, I want to scan, weigh and tap items and take payment in a few touches on a screen that fits, so that customers don't wait and I don't make mistakes.
-- **Requirements / BR:** MVP Scope l.12–15; USER-016, USER-020, USER-021, USER-026, USER-027, USER-050, USER-052; matrix rows `Sale`, `RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `ManualWeight`, `Reprint`; BR-006, BR-008; ADR-005 (negative stock warns); ADR-008 §3; Sale finalisation (l.57–89 weighing, failure cases, open point 4 « last ticket »).
+- **Requirements / BR:** MVP Scope, "In scope (MVP)" (Checkout, Weighed items, Discount, Payment); USER-016, USER-020, USER-021, USER-026, USER-027, USER-050, USER-052; matrix rows `Sale`, `RemoveLine`, `AbandonTicket`, `LineDiscount`, `TicketDiscount`, `ManualWeight`, `Reprint`; BR-006, BR-008, BR-014 (cash settled to 10 millimes); ADR-005 (negative stock warns); ADR-008 §3; ADR-014 (accepted 2026-12-07); Sale finalisation ("Diagram", the weighing branch; "Design points fixed here", weighing; "Failure cases"; open point 4 « last ticket »).
 
 ## Layout (one pattern for every state)
 - **Status bar** (56 px): user and role, « Changer d'utilisateur » (one tap, USER-016), device problems only, day and time, « Menu » (Manager-only entries are not shown to a Cashier, USER-026).
@@ -176,14 +179,14 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 - « Imprimante : plus de papier » and « Imprimante non connectée » are drawn **only for connections that report status** (network TCP 9100, serial, Epson virtual COM port, direct `usbprint` I/O). Which ones work is the Sprint 2 spike's answer.
 
 ## Flows
-1. **Main path, scan → pay in ≤ 3 interactions, if Payment commits in one tap:** scan the items (1) → « Encaisser » (2) → one tender on the Payment screen (3). Sale finalisation (l.122–141) now has no separate confirm for a one-tap tender (decision 4), so the main path is 3. **Payment brief:** a one-tap tender (« Compte juste », « 20 DT », « Carte ») commits without a separate confirm; a typed amount keeps « Valider ». Scanner path: the wedge burst works whatever has focus (ADR-008 §4).
+1. **Main path, scan → pay in ≤ 3 interactions, if Payment commits in one tap:** scan the items (1) → « Encaisser » (2) → one tender on the Payment screen (3). Sale finalisation ("One-tap tenders and mis-taps (decision 4)", "The rule") now has no separate confirm for a one-tap tender (decision 4), so the main path is 3. **Payment brief:** a one-tap tender (« Compte juste », « 20 DT », « Carte ») commits without a separate confirm; a typed amount keeps « Valider ». Scanner path: the wedge burst works whatever has focus (ADR-008 §4).
 2. **Weighed item without a barcode:** quick key (1) → reading appears; when stable, « Ajouter au ticket » (2). **Decision 1 (2026-12-05): one tap**, no automatic add on a stable weight.
-3. **No stable weight** (flow l.62–79): unstable reading (« Ajouter » disabled) → after a **timeout** (10 s, assumption) or when the scale is offline, « Saisir le poids à la main » appears, « Code du responsable requis. » (Sprint 1 rule, USER-027). The typed-weight keypad itself is not drawn.
+3. **No stable weight** (Sale finalisation, "Diagram", the weighing loop: no stable weight after the timeout, or scale offline): unstable reading (« Ajouter » disabled) → after a **timeout** (10 s, assumption) or when the scale is offline, « Saisir le poids à la main » appears, « Code du responsable requis. » (Sprint 1 rule, USER-027). The typed-weight keypad itself is not drawn.
 4. **Scale label:** scanned like any barcode; the line shows « Étiquette balance ».
 5. **Unknown barcode:** nothing added, red notice with the code, error sound; « Chercher par nom » opens the search; the next scan clears the notice.
 6. **Remove a line:** touch the line → « Supprimer la ligne ». No PIN, no confirmation; a neutral notice « Ligne supprimée : … » says it is recorded. **« Remettre » only for a unit line without a discount** (a normal `Sale` re-add; both audit entries stay). A weighed line needs a new stable reading (ADR-008 §3) and a discounted line needed the Manager, so their notice has no « Remettre ».
 7. **Ticket discount by a Cashier:** « Remise sur le ticket » → amount (keypad, not drawn) → « Autorisation du responsable » in the right column with the effect, the Manager's name (no list when there is one Manager, USER-021) and the PIN keypad. « Encaisser » is disabled while the approval is open.
-8. **After payment:** the change due stays large (« Rendu 2,573 DT ») with « Ticket envoyé à l'imprimante » and « Réimprimer », until the next scan starts a new ticket.
+8. **After payment:** the change due stays large (« Rendu 2,570 DT », ADR-014: 17,430 kept on 20 DT; V1.1 showed 2,573) with « Ticket envoyé à l'imprimante » and « Réimprimer », until the next scan starts a new ticket.
 
 ## States (each one shown in the mockup)
 | State in the page | Template state |
@@ -200,24 +203,24 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Vente enregistrée, ticket envoyé à l'imprimante | Loading (no progress claimed) |
 | Imprimante : plus de papier (status-reporting connection only) | Printer out of paper |
 | Imprimante non connectée (status-reporting connection only) | Printer offline |
-| Balance : en attente de l'article (zéro) | Scale zero (ADR-008 l.23) |
+| Balance : en attente de l'article (zéro) | Scale zero (ADR-008 §1, `ICheckoutScale` row) |
 | Balance : poids instable | Scale unstable |
 | Balance : pas de poids stable (délai dépassé) → saisie à la main | Scale timeout |
 | Balance : surcharge | Scale overload |
 | Balance non connectée | Scale offline |
 | Ligne pesée supprimée (no « Remettre ») | — |
 | Stock négatif (« stock : −1 » in the line detail, no colour, no sound, never blocks) | Warning |
-| Article refusé : prix manquant (Sale finalisation l.244) | Error (catalogue) |
+| Article refusé : prix manquant (Sale finalisation, "Failure cases", product price 0) | Error (catalogue) |
 | Pas d'autorisation : code PIN incorrect | No permission |
 | Erreur : suppression refusée (journal, USER-052) | Error (system) |
 
 - [x] Empty · [x] Loading · [x] Error · [x] Printer out of paper / offline · [x] Scale zero / unstable / timeout / overload / offline · [x] No permission
-- [ ] **Offline (no server): not applicable.** The MVP has no server (ADR-001, MVP Scope l.26); the till never shows a network indicator. To revisit with the sync phase.
+- [ ] **Offline (no server): not applicable.** The MVP has no server (ADR-001, MVP Scope "In scope (MVP)", "Compromise: one till per shop"); the till never shows a network indicator. To revisit with the sync phase.
 - **Not drawn** (same patterns): missing VAT code at add (same notice as the missing price, text below); « Étiquette non reconnue » (same notice as an unknown barcode); confirmation of « Annuler le ticket »; the discount amount keypad; the typed-weight keypad; a Manager logged in (no prompt); line discount approval; Windows touch keyboard over the search.
 
 ## Assumptions
 - **Device status only when something is wrong, and only when the till can know it** (see Printer status). A keyboard-wedge scanner can't report that it is connected either.
-- **Negative stock warning:** quiet text on the line only. Without opening stock it would fire on almost every scan, so **recommendation: show it only for products whose stock has been counted** (opening stock or a stock count, MVP Scope l.20).
+- **Negative stock warning:** quiet text on the line only. Without opening stock it would fire on almost every scan, so **recommendation: show it only for products whose stock has been counted** (opening stock or a stock count, MVP Scope "In scope (MVP)", "Stock adjustment").
 - **Manual-weight timeout: 10 seconds**, a guess to check at the visit.
 - **Manual weight follows the Sprint 1 rule** (Manager override, USER-027, ADR-008 §3); final rule by the Sprint 4 kickoff (Users & Roles open question 2).
 - **Quick keys:** 12 keys, set by the Manager (`ProductEdit` holds the quick-key position). Products and prices are plausible examples, not shop 01's list.
@@ -249,7 +252,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Checkout.Cart.Empty.Hint | ou touchez une touche rapide. | or tap a quick key. | yes |
 | Checkout.Cart.LastTicket | Dernier ticket {0} · {1} DT · {2} | Last ticket {0} · {1} DT · {2} | yes |
 | Checkout.Cart.NotPrinted | Ticket {0} non imprimé · {1} DT | Ticket {0} not printed · {1} DT | yes |
-| Checkout.Reprint | Réimprimer | Reprint | no (Sale finalisation l.166) |
+| Checkout.Reprint | Réimprimer | Reprint | no (Sale finalisation, "Diagram", the print and reprint steps after COMMIT) |
 | Checkout.Line.Decrease / Increase | Diminuer / Augmenter | Decrease / Increase | yes (accessible names) |
 | Checkout.Line.Discount | Remise sur la ligne | Line discount | yes |
 | Checkout.Line.Remove | Supprimer la ligne | Remove line | yes |
@@ -306,7 +309,7 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Checkout.Done.Received | Espèces reçues {0} DT · Total {1} DT | Cash received {0} DT · Total {1} DT | **superseded** by the V2.1 sold list (Total / Arrondi / Espèces reçues rows) |
 | Checkout.Done.Sent | Ticket envoyé à l'imprimante | Receipt sent to the printer | yes (V1.1, replaces « Impression du ticket… ») |
 | Checkout.Done.SentBody | Ticket {0} · vente enregistrée. Rien n'est sorti ? Réimprimez. | Ticket {0} · sale saved. Nothing came out? Reprint. | yes (V1.1) |
-| Checkout.Done.PrintFailed | Impression impossible : plus de papier | Can't print: out of paper | **changed** from Sale finalisation l.166 (« Vente enregistrée. Impression impossible : (cause) »): split in a title and the line below |
+| Checkout.Done.PrintFailed | Impression impossible : plus de papier | Can't print: out of paper | **changed** from Sale finalisation, "Diagram", the print-failure step after COMMIT (« Vente enregistrée. Impression impossible : (cause) »): split in a title and the line below |
 | Checkout.Done.PrintFailedBody | La vente est bien enregistrée. Changez le rouleau, puis réimprimez. | The sale is saved. Change the roll, then reprint. | yes |
 | Checkout.Done.Next | Scannez l'article suivant pour commencer un nouveau ticket. | Scan the next item to start a new ticket. | **changed in V2.1** (see the V2.1 texts table) |
 

@@ -28,6 +28,8 @@ updated: 2026-12-03
 | Money in millimes, VAT per rate, rounding, Z report | [[ADR-010 Money VAT rounding and Z report]] |
 | Fiscal rows written once at payment; numbering; refunds; data folder | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06) |
 | Users, roles, permissions, audit log | [[ADR-012 Users roles and permissions]] (accepted 2026-12-06) |
+| Settings only for what differs per shop; dated VAT rates; versioned fiscal profile per session | [[ADR-013 Shop fiscal settings]] (accepted 2026-12-07) |
+| Cash settled to 10 millimes, rounding on its own payment row | [[ADR-014 Cash rounding]] (accepted 2026-12-07) |
 
 ## Context (C4 level 1)
 Who and what the till deals with. Dashed = later, not in the MVP.

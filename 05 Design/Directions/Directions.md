@@ -99,16 +99,18 @@ validated:
   5. **All-day fatigue:** 12 tinted keys plus coloured chips on every line, for 10 hours a day.
 
 ## Payment, first draft (same in all three)
-Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules (l.122–141, l.183–208):
-- **One tap commits** when the tender covers what is due: « Compte juste », a banknote key (« 5 DT », « 10 DT », « 20 DT », « 50 DT »), « Carte ». A tender that doesn't cover the total **only shows what remains** (`partiel`). The cash tenders of one ticket make one cash payment.
-- **Each banknote key previews its result**: « rendu 2,573 » if it covers the total (bold), « reste 12,427 » if not. The cashier sees before tapping whether the tap will commit.
+Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules ("Diagram", the payment steps; "One-tap tenders and mis-taps (decision 4)"):
+> *2026-12-07: [[ADR-014 Cash rounding]] accepted (cash settled to 10 millimes, BR-014). The bullets below are updated to it (ADR-014 "Changes to accepted text", item 12); [[Checkout]] V2.3 (validated 2026-12-06) draws them. This first draft stays for the record of the round-1 choice.*
+- **Every key commits in one tap, except « Autre montant »** *(reworded 2026-12-07; was "one tap commits when the tender covers what is due")*: a « Compte juste » key, a banknote key (« 5 DT », « 10 DT », « 20 DT », « 50 DT ») or « Carte » for the rest. This holds because only the notes that reach the nearest payable amount are shown (Checkout V2 decision 1, validated 2026-12-06). In full: a « Compte juste » key, cash that brings the cash handed over to the nearest payable amount (or the exact amount due), or « Carte » for the rest, commits. **A rewording of a product-owner decision (decision 4), same effect: approved 2026-12-07 (ADR-014 acceptance, items 14.3, 14.4).** A typed amount that stays below the nearest payable amount **only shows what remains** (`partiel`). The cash tenders of one ticket make one cash payment.
+- **« Compte juste » is two keys** *(2026-12-07)*: the payable amounts around what is still due, « 17,420 » and « 17,430 » on 17,427; one key when the due ends in 0; only the upper key when the cash due is under 10 millimes. Each key's accessible name is `Payment.Exact.A11y` (« Compte juste, 17,430 DT »).
+- **Each banknote key previews its result**: « rendu 2,570 » *(2026-12-07; was « rendu 2,573 »: 20 DT on 17,427 keeps 17,430)*, the change from the nearest payable amount. A note below the nearest payable amount is not shown (Checkout V2 decision 1). *(Round 1 also drew « reste 12,427 » on a note that didn't cover the total; dropped with decision 1.)* The cashier sees before tapping what the tap will give back.
 - **Fixed banknote keys** (5/10/20/50, always in the same place) rather than "smart" suggestions that move with the total: the cashier's hand learns the positions.
-- **« Carte » is set apart**, alone at the bottom below a rule and a 36 px gap, never next to a cash key: a wrong-method tap now commits a sale whose only fix is a refund and a new sale (Sale finalisation l.198).
+- **« Carte » is set apart**, alone at the bottom below a rule and a 36 px gap, never next to a cash key: a wrong-method tap now commits a sale whose only fix is a refund and a new sale (Sale finalisation, "One-tap tenders and mis-taps (decision 4)", "The refund recovery is correct but heavy").
 - **Typed amount keeps « Valider »** and shows the change (or what remains) before it.
 - **During payment the pay slot is inert** (« À payer » / « Reste à payer » + amount, no button), so a double tap on « Encaisser » lands on nothing.
 - **After the sale the right column holds information only**: « Payé en espèces » or « Payé par carte » in words, the change large, no control where the tender keys were (a double tap on « 20 DT » lands on nothing). **« Réimprimer » moves to the paid ticket's header**, on the left, with « Vente enregistrée, ticket envoyé à l'imprimante. Rien n'est sorti ? Réimprimez. » Change from V1.1, which put the after-sale screen on the left.
 - Main path: scan (1) → « Encaisser » (2) → « 20 DT » (3).
-- **Not drawn yet** (Payment V1 after the direction is chosen): cash rounding line when ADR-010 §8 is on; printer out of paper after commit; commit failure (« cart stays, retry »); a mixed cash + card ticket after commit; the typed keypad's input rules (dinars, then « , » and millimes).
+- **Not drawn yet** (Payment V1 after the direction is chosen): the « Arrondi » line of ADR-014 (*2026-12-07: drawn since [[Checkout]] V2.1, signed per ADR-014 §8: « Arrondi +0,003 », « Arrondi -0,007 »; was "cash rounding line when ADR-010 §8 is on"*); printer out of paper after commit; commit failure (« cart stays, retry »); a mixed cash + card ticket after commit; the typed keypad's input rules (dinars, then « , » and millimes).
 
 ## Recommendation: **B**, with its two costs accepted
 - It gives the owner the identity he asked for (a recognisable, Tunisian till) **without breaking the calm-colour rule**. Colour carries the frame, never a category and never a meaning, so the green « Encaisser » and the red error stay the only colours that "say" something.
@@ -127,8 +129,9 @@ Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules
 |---|---|---|---|
 | Brand.Wordmark | Millime | Millime | yes |
 | Payment.Title | Paiement | Payment | yes |
-| Payment.OneTapHint | Un appui enregistre la vente dès que le total est couvert. | One tap saves the sale once the total is covered. | yes |
-| Payment.Exact | Compte juste | Exact amount | yes (named in Sale finalisation) |
+| Payment.OneTapHint | Un appui enregistre la vente, sauf « Autre montant ». | One tap saves the sale, except "Other amount". | **changed 2026-12-07** (ADR-014 item 12; was « Un appui enregistre la vente dès que le total est couvert. », false with rounding: the lower « Compte juste » key commits below the total). The designer's text from Checkout V2.1, chosen there as decision 6; true only with covering-only notes (Checkout V2 decision 1). Not « … dès que le montant est réglé »: whether it is settled is what the cashier is judging. **A change to a product-owner decision's wording: approved 2026-12-07 (ADR-014 acceptance, items 14.3, 14.4).** |
+| Payment.Exact | Compte juste | Exact amount | yes (named in Sale finalisation); *2026-12-07:* the label above the two « Compte juste » keys |
+| Payment.Exact.A11y | Compte juste, {0} DT | Exact amount, {0} DT | *added 2026-12-07* (ADR-014 item 12): the spoken name of each of the two keys; approved with Checkout V2.3 on 2026-12-06 |
 | Payment.Banknote | {0} DT | {0} DT | yes |
 | Payment.Key.Change | rendu | change | yes |
 | Payment.Key.Remaining | reste | left | yes |
@@ -141,8 +144,8 @@ Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules
 | Payment.Typed.Back | Retour | Back | yes |
 | Payment.Typed.Confirm | Valider | Confirm | no (same text as Override.Confirm) |
 | Payment.Cancel | Annuler | Cancel | no (Common.Cancel) |
-| Payment.Done.Cash | Payé en espèces | Paid in cash | yes (Sale finalisation l.208 names the idea) |
-| Payment.Done.Card | Payé par carte | Paid by card | yes (Sale finalisation l.208) |
+| Payment.Done.Cash | Payé en espèces | Paid in cash | yes (Sale finalisation, "One-tap tenders and mis-taps (decision 4)", the after-sale screen naming the method in words) |
+| Payment.Done.Card | Payé par carte | Paid by card | yes (same section of Sale finalisation) |
 | Payment.Done.NoChange | Pas de rendu. | No change. | yes |
 | Checkout.Cart.PaidTitle | Ticket {0} | Ticket {0} | yes |
 | Checkout.Cart.PaidMeta | Vente enregistrée, ticket envoyé à l'imprimante. Rien n'est sorti ? Réimprimez. | Sale saved, receipt sent to the printer. Nothing came out? Reprint. | **changed**: replaces Checkout.Done.Sent + SentBody when the result moves to the right column |
@@ -166,7 +169,7 @@ Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules
 
 ## What every round-2 direction keeps
 - 48 px targets or more; text ≥ 4.5:1 and large figures ≥ 3:1, measured; amounts in a font whose tabular figures were **measured**, not assumed; OFL font with an Arabic sibling.
-- Round 1 payment rules: one tap commits when the tender covers the total; « Carte » set apart (a rule and 24 px or more of space, or its own column in H) with « Après l'accord du terminal »; banknote keys preview « rendu / reste »; the pay slot is **inert** during payment (« À payer » + amount, no button). After-sale states were not part of this round's brief, so the "method named in words" and "nothing tappable where the tenders were" rules carry over unchanged from round 1 and are not redrawn.
+- Round 1 payment rules: one tap commits when the tender covers the total (*2026-12-07: with ADR-014, every key but « Autre montant » commits; see "Payment, first draft"*); « Carte » set apart (a rule and 24 px or more of space, or its own column in H) with « Après l'accord du terminal »; banknote keys preview « rendu / reste »; the pay slot is **inert** during payment (« À payer » + amount, no button). After-sale states were not part of this round's brief, so the "method named in words" and "nothing tappable where the tenders were" rules carry over unchanged from round 1 and are not redrawn.
 
 ## Measured: tabular figures (the finding that matters most this round)
 Width of 0 / 1 / 4 / 7 at 40 px with `tnum` on, in `Directions.html`:
@@ -283,7 +286,7 @@ The method measures what the browser renders from Google Fonts. The bundled font
 2. **No blur.** No `backdrop-filter` and no `filter: blur` (G blurred the keys behind the payment sheet). The "translucent" feel comes from a semi-opaque sheet (80 % white) over a gradient, and from top-to-bottom gradients on keys. On a cheap PC in WebView2 that costs about the same as a flat fill.
 3. **Line order.** Oldest first, as on the printed receipt. The newest line is at the bottom, drawn as a white row with the 3:1 edge; it slides in over 320 ms (with reduced motion it doesn't move, the highlight stays), and the list scrolls so it's always in view (`Dernière ligne visible : oui` in the overlay, both sizes). « Le plus récent en haut » is gone. After an unknown barcode, no line is highlighted: the failed scan added nothing, and the highlight must not suggest it did. Source badges (barcode, scale, scale label) are kept, now with a spoken label.
 4. **Calm colour.** The ground is three near-greys (OKLCH chroma 0.0041–0.0080; G's sky and sand patches were 0.042–0.044, a real colour). Sea blue is only on the total card: the logo, the avatar and the focus ring are now ink. « Encaisser » is the only green. Red and amber appear only for an error or a warning, on white with a 2 px edge, so they are the only saturated warm hues on screen.
-5. **Payment.** H's cash drawer inside G's sheet: « Compte juste », four drawn banknotes 5/10/20/50 in the drawer's order, each with « reste x » or « rendu x » (bold when it covers), « Autre montant », then a rule, 24 px and « Carte » (« Après l'accord du terminal »). The sheet rises over the keys (240 ms, none with reduced motion) and is the only shadow. The ticket stays visible, its buttons disabled; the pay slot shows « À payer » with no button. After the sale the sheet turns into information only: « Payé en espèces » in words, « Rendu 2,573 DT » at 88 px, nothing tappable where the tenders were. « Réimprimer » sits on the far left of the paid ticket, about 700 px from the banknotes and from « Encaisser ».
+5. **Payment.** H's cash drawer inside G's sheet: « Compte juste » (*2026-12-07: two keys since Checkout V2, the payable amounts around the due, ADR-014*), four drawn banknotes 5/10/20/50 in the drawer's order, each with « reste x » or « rendu x » (bold when it covers), « Autre montant », then a rule, 24 px and « Carte » (« Après l'accord du terminal »). The sheet rises over the keys (240 ms, none with reduced motion) and is the only shadow. The ticket stays visible, its buttons disabled; the pay slot shows « À payer » with no button. After the sale the sheet turns into information only: « Payé en espèces » in words, « Rendu 2,570 DT » at 88 px (*2026-12-07, ADR-014: 17,430 kept on 20 DT; G2 drew 2,573*), nothing tappable where the tenders were. « Réimprimer » sits on the far left of the paid ticket, about 700 px from the banknotes and from « Encaisser ».
 6. **Total size, measured.** `1 234,567 DT` takes 352 px of 691 px at 1366 (64 px type) and 288 px of 477 px at 1024 (52 px). « À payer », « Compte juste », « Carte » and every « reste 1 229,567 » fit on one line at both sizes (overflow count 0). **Rule:** the card total stays at 64 px (52 px at 1024) up to 9 999,999 DT; from 10 000 DT it steps to 48 px (40 px). The step is coded but no 8-digit ticket was drawn, so the payment sheet at that size is untested.
 7. **Font.** Rubik is kept: tabular figures measured at 26.0 px for 0/1/4/7 at 40 px (`Directions.html`), OFL, with Arabic in the same family. Known cost: Rubik draws wide parentheses, so « (vrac) » looks spaced.
 8. **No violet.** Every hex and rgb value in `Direction G2.html` is in the audit in `Directions.html`. 105 colours checked across all directions, no hue in 250–330°. The rgb() values are white or ink `#161E24` at an alpha.
@@ -331,7 +334,7 @@ Hue separation (OKLab ΔE): card blue / action green 16.7 (hue gap 81°; G was 1
 | Checkout.Cart.Source.Barcode | Code-barres | Barcode | yes |
 | Checkout.Cart.Source.Scale | Pesé sur la balance | Weighed on the scale | yes |
 | Checkout.Cart.Source.ScaleLabel | Étiquette balance | Scale label | no (same text as the line detail) |
-| Payment.Banknote.A11y | {0} DT, {1} {2} DT (e.g. « 20 DT, rendu 2,573 DT ») | {0} DT, {1} {2} DT | yes |
+| Payment.Banknote.A11y | {0} DT, {1} {2} DT (e.g. « 20 DT, rendu 2,570 DT »; *2026-12-07, ADR-014; was 2,573*) | {0} DT, {1} {2} DT | yes; superseded by Checkout V2.1's « {0} DT, rendu {1} DT » (no « reste ») |
 
 **Decisions for the owner (G2)**
 1. **Allow one brand surface?** Add to CLAUDE.md (Design): "one non-interactive brand surface is allowed, for the total; never a control, never a category". Recommendation: yes if you pick G2 (or B). It turns a silent exception into a written rule the next screens can follow.

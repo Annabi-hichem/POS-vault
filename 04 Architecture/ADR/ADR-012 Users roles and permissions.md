@@ -63,6 +63,7 @@ Two review findings land here:
     - creating, editing and deactivating a product;
     - its barcodes, price, VAT code and unit/weight mode;
     - its minimum stock and quick-key position.
+  - *Note 2026-12-07 ([[ADR-013 Shop fiscal settings]] accepted, its follow-up 8; §5):* **`Settings`** (Manager only) covers the store settings, **dated VAT rate entries**, the **receipt details** and the **tax regime** (each a new `StoreFiscalProfile` or `VatRate` row, audited in the same transaction), the till device settings including the printer profile, and the backup settings. It matches the [[Users & Roles]] Permission matrix, `Settings` row ("Store, VAT, receipt, device and backup settings"). No new action.
 - **`PermissionService`** (Pos.Domain) is the only place that reads the matrix and the only issuer of an `Authorization`:
   ```csharp
   AuthorizeResult Authorize(UserRef actor, PermissionAction action);

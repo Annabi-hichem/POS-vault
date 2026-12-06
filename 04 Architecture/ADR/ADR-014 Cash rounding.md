@@ -1,6 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
+accepted: 2026-12-07
 ---
 # ADR-014 Cash rounding
 
@@ -48,6 +49,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - **T at or above the nearest payable amount:** settled. **Cash kept = the nearest payable amount; change = T − cash kept.**
 - **Any other T is a partial tender**, including T equal to a lower payable amount that is below the nearest one. Nothing commits; d − T stays due, exact, and the keys show the payable amounts around it. Nothing is rounded yet.
   - **If the payment sheet shows only notes that reach the nearest payable amount** (Checkout V2, designer's decision 1, pending the product owner), a note key never makes a partial tender below it: there is no « 5 DT » key on 5,008. The case below is then reached only by typing 5,000 through « Autre montant », or not at all.
+    - *Note 2026-12-07 (architect):* **Checkout V2 decision 1 is decided.** The product owner validated covering-only notes with Checkout V2.3 (2026-12-06), and acceptance item 14.4 records it in this ADR with the `Payment.OneTapHint` text ([[Acceptance 2026-12-07 - ADR-013 and ADR-014]]). Read every "pending" or "if … holds" about decision 1 in this ADR (this bullet, the example below, "The one-tap rule changes with this", worked example 8, open point 3) as decided: no note key leaves a partial below the nearest payable amount, so **every key commits in one tap, except « Autre montant »**.
   - Example: 5,008 with 5,000 handed over leaves « reste 0,008 », and only the « 0,010 » key shows (§3). The customer adds a 10-millime coin: cash handed over 5,010, kept 5,010, `CashRounding` −2. Or the shop lets the 8 millimes go: « Annuler », then the lower key « 5,000 » (or the cashier taps the lower key « 5,000 » in the first place, instead of typing 5,000 or, without Checkout V2 decision 1, tapping « 5 DT »).
   - *(M5, **choix du product owner en attente**; recommended: partial, as written. Reason in open point 3.)*
 - In short: a banknote or typed amount keeps the nearest payable amount (or the exact due). Only the « Compte juste » keys keep anything else.
@@ -290,7 +292,9 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 4. **Typed amount equal to the upper payable amount on a cash due ending in 1–4** gives 10 millimes back (example 7). Recommendation: keep; the confirm shows the change, and the upper key exists for "keep it".
 
 ## Status
-proposed (2026-12-06; revised the same day after each review, the last one the final review). Direction agreed by the product owner the same day, relayed by the lead.
+**Accepted 2026-12-07 by the product owner** ("yes to all", from [[Acceptance 2026-12-07 - ADR-013 and ADR-014]], items 14.1–14.7), after the overnight wait and the reviewer's recheck. The six pending choices listed below and decision N (« Arrondi » printed signed) are decided **as recommended and written**. The "Changes to accepted text" list is now applied by each note's owner. §12 fallback stays conditional on accountant Q16f (pilot gate).
+
+History: proposed (2026-12-06; revised the same day after each review, the last one the final review). Direction agreed by the product owner the same day, relayed by the lead.
 **Pending: six product-owner choices (« choix du product owner en attente » or "needs the product owner's OK"), the recommended option written in:**
 1. Point 1: accept a typed cash amount equal to the exact due (§2; open point 2).
 2. M5: a note or typed amount below the nearest payable amount stays partial (§4; open point 3).
