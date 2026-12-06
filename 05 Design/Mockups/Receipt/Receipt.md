@@ -1,115 +1,168 @@
 ---
 type: mockup
 screen: Receipt
-version: V1.1
+version: V1.2
 status: to validate
 validated: 
 ---
 # Mockup: Receipt
 
-> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html` (current), kept side by side, **never overwritten**.
+> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html`, `Receipt V1.2.html` (current), kept side by side, **never overwritten**.
 > A receipt is paper, not a screen: the page renders the printed text at **32, 35, 42 and 48 columns** (Hardware market options, design consequence 1; Team review #50) instead of 1366×768. Built with the `impeccable` skill.
-> Open it in a browser. `?only=nonvat|vat|refund|dup` shows one variant; the scale buttons switch between real size, 1.2× and 1.5×.
+> Open it in a browser. `?only=nonvat|vat|refund|dup|dupref|linedisc|linerefund|mixed|twocodes` shows one variant; `?adr014=off` (or the « ADR-014 » switch) shows every receipt without ADR-014's rows; the scale buttons switch between real size, 1.2× and 1.5×.
 > A **validated** mockup is the source of truth for Sprint 2 (`ReceiptDocument` + ESC/POS renderer).
+> V1.2 follows [[Receipts & Printing]] v0.5 and the product owner's decisions of 2026-12-06 (1–10). It draws [[ADR-014 Cash rounding]] while it is **proposed**: every row it adds or changes carries the margin tag « en attente ADR-014 ».
 
 ## Purpose and user story
 - **User / role:** the customer (reads it), the cashier (hands it over, reprints it), the owner and the accountant (check it).
 - **Story:** As a shop owner, I want every sale and refund to print a clear, complete receipt on whatever printer I have, so that the customer can check what they paid and I meet my obligations.
-- **Requirements / BR:** BR-001, BR-003, BR-004 (ADR-011 §2 number format), BR-006, BR-007, BR-008, BR-009; ADR-010 §3, §5, §6, §8; ADR-011 §4 (refund sign); ADR-013 §2a (receipt details, A8), §2b (regime), §2c (printer profile); Refund flow open point 4; Sale finalisation open point 2.
+- **Requirements / BR:** RCPT-001–004, 010–013, 020–023, 030–032, 040–041, 050–053, 061, 081, 090 ([[Receipts & Printing]] v0.5); BR-001, BR-003, BR-004, BR-006, BR-007, BR-008, BR-009; ADR-010 §3, §5, §6, §8; ADR-011 §2, §4; ADR-013 §2a, §2b, §2c, §4 (proposed); ADR-014 §7, §8, §10 (proposed).
 
 ## What the page shows
-| Variant | Regime | Content |
+| Variant (`?only=`) | Regime | Content |
 |---|---|---|
-| Sale | not VAT-registered: **possibly shop 01** (« n'utilise pas la TVA », interview 01 addition of 2026-12-05; regime to confirm) | Header, ticket number, date and time, cashier, 7 lines (unit, weighed at the till, scale label), ticket discount, total, cash and change. A grey placeholder where a VAT mention may be required (Q19). Barcode of the numeric payload. |
-| Sale | VAT-registered | Same ticket; « TOTAL TTC »; VAT detail per rate (HT, TVA, TTC) after the discount. |
-| Refund | VAT-registered | Two whole lines of the sale, negated (quantity, weight, amount); « Remise d'origine (part) +0,233 »; « REMBOURSÉ −8,114 DT »; « Espèces rendues 8,114 »; VAT computed on the refund ticket. **No barcode**: a refund can't be refunded (Refund flow). |
-| Duplicate | not VAT-registered | Reprint of the sale, marked « DUPLICATA » at top and bottom with « Réimprimé le … » (Q5). Barcode kept, so a reprint can still start a refund. |
+| Sale (`nonvat`) | not VAT-registered (**possibly shop 01**: « n'utilise pas la TVA », regime to confirm) | Reference sale S01-T01-00000042: header, ticket block « Ticket : », « Opération : Vente », « Date : », « Servi par : », 7 lines (unit, weighed at the till, scale label), ticket discount, « TOTAL 17,427 DT », 20 DT cash. **Nothing in place of the VAT block** (RCPT-041). Barcode. |
+| Sale (`vat`) | VAT-registered | Same ticket; « TOTAL TTC »; VAT block per VAT code: « Exonéré », « 7 % », « 19 % », « Total ». No header word over the label column. |
+| Refund (`refund`) | VAT-registered | Reference refund S01-T01-00000051: « REMBOURSEMENT », « Origine : », « Opération : Remboursement »; two whole lines negated; « Remise d'origine (part) +0,233 »; **« TOTAL TTC -8,114 DT »**; VAT on the refund ticket. No barcode. |
+| Duplicate (`dup`) | not VAT-registered | Reprint of the sale, same number, « DUPLICATA » first and last, « Réimprimé le … », tagged **Q5a**. Barcode kept. |
+| Duplicate of a refund (`dupref`) | VAT-registered | Reprint of the refund: « DUPLICATA » then « REMBOURSEMENT », stacked, both double size (26 of 32 columns for « REMBOURSEMENT »). |
+| Line discount, card (`linedisc`) | VAT-registered | S01-T01-00000043: milk 2 × 1,350 with a 0,200 line discount, indented « Remise -0,200 » under its amount (decision 5a); RCPT-023's long name « Thon à l'huile d'olive 160 g » (amount on its own row at 32); paid « Carte 8,680 ». |
+| Refund of a discounted line, card (`linerefund`) | VAT-registered | S01-T01-00000052 refunds the milk line of 43: « -2 x 1,350 -2,700 », « Remise +0,200 », « TOTAL TTC -2,500 DT », « Carte remboursée 2,500 ». |
+| Cash + card, long name (`mixed`) | not VAT-registered | S01-T01-00000044, the reference lines paid « Espèces 10,000 » + « Carte 7,427 » (ADR-014 example 10, no rounding). Cashier « Mohamed Amine Ben Salah » (23 characters) wraps under its value at 32 columns (decision 10a); one row at 35. |
+| Two codes, one rate (`twocodes`) | VAT-registered | **Hypothetical** S01-T01-00004210 dated 02/03/2027, after a dated rate raised R13 to 19 %: STD and R13 rows both at 1900 bp print « 19 % norm. » and « 19 % int. », STD first; « Exonéré » first of all. Paid by card. |
 
-Every amount is computed by the page script from millimes with the project rules, not typed by hand. Hand check of the VAT-registered sale: discount 0,500 spread by largest remainder → TTC per rate 0,369 (0 %), 7,318 (7 %), 9,740 (19 %); VAT 0,479 and 1,555; HT 15,393 + VAT 2,034 = 17,427. Weighed line: 0,785 kg × 4,900 = 3,846.5 millimes → 3,847 (BR-008, half away from zero). The reviewer confirmed every amount and every line width (2026-12-05).
+**ADR-014 switch** (« drawn » by default): reference sale « Arrondi 0,003 », « Espèces 20,000 », « Rendu 2,570 »; reference refund « Arrondi 0,004 », « Espèces rendues 8,110 »; same on their duplicates. Totals and VAT unchanged (17,427 and -8,114). « not applied » restores « Rendu 2,573 » and « Espèces rendues 8,114 » with no « Arrondi » row. Card and mixed tickets don't change: a card part is exact and covers the rest.
+
+Every amount is computed by the page script from millimes with the project rules (BR-006 to BR-009, half away from zero), never typed. Hand check:
+- Reference sale, VAT: discount 0,500 spread by largest remainder → Exonéré 0,369 / 0,000 / 0,369; 7 % 6,839 / 0,479 / 7,318; 19 % 8,185 / 1,555 / 9,740; Total 15,393 / 2,034 / 17,427 (RCPT-040). Weighed line 0,785 kg × 4,900 = 3 846,5 millimes → 3,847.
+- Reference refund: 7 % -3,495 / -0,245 / -3,740; 19 % -3,676 / -0,698 / -4,374; Total -7,171 / -0,943 / -8,114 (RCPT-053).
+- ADR-014 (§1, §8): 17,427 → nearest payable 17,430; `CashRounding` −3, printed 0,003; change 20,000 − 17,430 = 2,570. Refund −8,114 → −8,110; `CashRounding` −4, printed 0,004.
+- Ticket 43: 7 % 3,907 / 0,273 / 4,180; 19 % 3,782 / 0,718 / 4,500; Total 8,680. Its line refund 52: 7 % -2,336 / -0,164 / -2,500 (2 500 × 700 / 10 700 = 163,55 → 164, away from zero).
+- Ticket 4210: Exonéré 0,380; 19 % norm. 3,319 / 0,631 / 3,950; 19 % int. 5,756 / 1,094 / 6,850; Total 9,455 / 1,725 / 11,180. One merged 19 % row would compute 10 800 × 1 900 / 11 900 = 1 724,37 → 1,724: the per-code rows are not only a labelling matter.
+
+**Width check at 32 columns** (computed by the page, table at its foot; a double-size character counts for 2). No row overflows at any width. **Longest row: the refund's weighed detail row « -0,785 kg x 4,900 DT/kg -3,847 », 32/32, zero slack** (refund and its duplicate). Then 30/32 for the sale's weighed row « 0,785 kg x 4,900 DT/kg 3,847 », 29 for « Servi par : Mohamed Amine Ben » and for « Café moulu Bondin 250 g 6,850 ». Ticket-block rows: « Origine : S01-T01-00000042 » 26, « Opération : Remboursement » 25, « Ticket : … » 25, « Date : … » 23, as the spec's decision 9 count says. VAT rows at 32: at most 28 (« 19 % norm. 3,319 0,631 3,950 »). Their limit is the column width, not the row: with a code tag the label column takes 11 and each amount column 7, so amounts up to 6 characters (« 99,999 », « -9,999 ») fit; a 7-character amount (« 123,456 », « -15,393 ») on a ticket with a code tag switches the block to the two-row fallback. Without a tag the columns are 8 wide and take 7 characters. « REMBOURSEMENT » double size: 26. « TOTAL TTC -8,114 DT » double size takes two rows at 32 and 35 (19 × 2 > 32); « TOTAL 17,427 DT » fits one row at 32 (15 × 2 = 30).
 
 **Layout rules** (proposed for the `ReceiptDocument` renderer):
-- One line « name … amount » for a unit item with quantity 1; otherwise the name, then an indented detail line (« 2 x 1,350 », « 0,785 kg x 4,900 DT/kg », « Étiquette balance ») with the amount right-aligned.
-- Names wrap at word boundaries; never truncated silently.
-- Shop name in double height; total, « REMBOURSEMENT » and « DUPLICATA » in double width and height. At 32 and 35 columns the double-size « TOTAL TTC » and the amount take two lines.
-- Separators: `-` between blocks, `=` around the total.
-- `x` instead of `×` and plain `-` for negatives, so the text survives any code page; accents need PC858 or WPC1252 (design consequence 2).
-- **Signs on a refund:** lines and totals print the stored, negated values. Two lines print what the customer sees instead of the stored field: « Remise d'origine (part) » prints its **effect on the total** (+0,233; the stored `TicketDiscountShare` is −0,233), and the cash line is labelled by its direction (« Espèces rendues ») and prints the amount handed back (8,114; the stored payment is −8,114).
-- **Barcode (V1.1):** a **digits-only** payload, store number + till number + sequence (`01` `01` `00000042` → `010100000042`, 12 digits), in **Code 128 set C**: 101 modules + quiet zones ≈ 30 mm at 2 dots per module, inside the 48 mm of a 58 mm roll. V1 encoded `S01-T01-00000042`, which has letters (the scanner decodes digits only, Hardware note consequence 6) and is ~422 dots wide in plain Code 128, more than the 384 of a 58 mm printer. **The bars on the page are illustrative** (right geometry, not the real symbol table) until the Sprint 3 kickoff fixes the payload.
+- **Ticket block:** every row « label : value » (decision 9). A value too long for the row wraps at word boundaries and **continues under the value**, indented to the value's column (« Servi par : Mohamed Amine Ben » / 12 spaces + « Salah »); never truncated (decision 10a). A single word longer than the space is cut, like a product name. Order: Ticket · [Origine] · Opération · Date · Servi par (RCPT-004).
+- **Lines:** one row « name … amount » for a unit item with quantity 1; otherwise the name, then an indented detail row (« 2 x 1,350 », « 0,785 kg x 4,900 DT/kg », « Étiquette balance ») with the amount right-aligned.
+- **Line discount:** one more indented row « Remise » under the line's amount, printing −stored: « -0,200 » on a sale, « +0,200 » on a refund (RCPT-022, 051).
+- Names wrap at word boundaries, never truncated. **An indented detail row that doesn't fit keeps its indent when it wraps** (fixed in V1.2: V1.1's script dropped the indent; no V1.1 row reached the case).
+- **Subtotal rows:** « Sous-total » and « Remise sur le ticket » / « Remise d'origine (part) » print only when the ticket has a ticket discount (tag « sous-total ? »: a design reading, see Decisions).
+- Shop name in double height; total, « REMBOURSEMENT » and « DUPLICATA » in double width and height. A total whose label and amount don't fit half the columns takes two rows.
+- **Total label:** the regime's label on sales and refunds alike, « TOTAL TTC » or « TOTAL », with the signed amount (decision 3).
+- **Payments:** « Arrondi » first when the ticket has a `CashRounding` row (ADR-014 §10, printed −`Amount`), then the rows in stored order: « Espèces » (tendered) then « Rendu » (change > 0); « Carte ». On a refund, by direction, positive: « Espèces rendues », « Carte remboursée »; no « Rendu ».
+- **VAT block:** one row per VAT code. Label: « Exonéré » for `EXEMPT`, otherwise the stored rate (« 19 % », « 12,5 % »), plus the code's short tag only when two rows share a bp. Order: `EXEMPT` first, then ascending rate, ties in the fixed code order STD, R13, R7. Columns: HT, TVA, TTC, right-aligned; **no header word over the label column**. Column width = the narrower of (width − 5) / 3 and what leaves the longest label one space; if an amount wouldn't fit, the label takes its own row and the amounts go under it (fallback, not reached by any ticket drawn).
+- Separators: `-` between blocks, `=` around the total. `x` instead of `×` and plain `-` for negatives; accents need PC858 or WPC1252.
+- **Barcode:** digits-only payload in Code 128 set C, sale receipts only (V1.1 rule, unchanged; bars illustrative until Sprint 3).
 
 ## Flows
 1. Main path: payment committed → `ReceiptDocument` built from the finalised ticket → printed (Sale finalisation, steps after COMMIT).
-2. Alternatives: refund receipt (Refund flow); reprint after a print failure or on request (`Reprint`, audited, Users & Roles matrix).
+2. Alternatives: refund receipt (Refund flow); reprint after a print failure or on request (`Reprint`, audited, Users & Roles matrix), of a sale or of a refund.
 
 ## States
-- [x] Sale, not VAT-registered
-- [x] Sale, VAT-registered
-- [x] Refund (whole lines, negated)
-- [x] Duplicate / reprint
-- [x] Four column counts for each
+- [x] Sale, not VAT-registered (cash with ADR-014 rounding; and mixed cash + card)
+- [x] Sale, VAT-registered (cash; card; two codes at one rate)
+- [x] Refund, cash (ADR-014 rounding) and card
+- [x] Line discount on a sale and on a refund
+- [x] Duplicate of a sale and of a refund
+- [x] Long cashier name
+- [x] Four column counts for each, with a computed width check
+- [x] With and without ADR-014 (switch)
 - [ ] Loading, offline, no permission: not applicable to paper. The printer states live on the Checkout mockup.
-- [ ] Training-mode receipt (Team review #50): training mode is out of the MVP (MVP Scope l.40), so not drawn.
-- [ ] Card payment line: not drawn; it is one more « Carte … » payment line, same layout as « Espèces ».
+- [ ] Training-mode receipt: out of the MVP (MVP Scope), not drawn.
+- [ ] English receipt: texts in the table below; not rendered (EN rows are as long or shorter: « Original: » 26 at most, spec decision 9).
 
 ## Assumptions (shown as tags in the page margin)
-| Tag | Line | Status |
+| Tag | Row | Status |
 |---|---|---|
-| A8 | Shop name, address, matricule fiscal | ADR-013 assumption A8 (proposed): mandatory. Until accountant Q5, and Q1 if retail falls under NACEF. |
+| A8 | Shop name, address, matricule fiscal | ADR-013 assumption A8 (proposed): mandatory. Until accountant Q5 and Q29a (Q1 if retail falls under NACEF). |
 | A8 opt | RC, phone | Optional under A8; printed only when filled. |
-| Q5 | Ticket number, date and time, VAT detail, DUPLICATA marking | Whether the law requires them, and in what form: accountant Q5. Printed anyway: they cost nothing and help refunds and the Z. |
-| A3 | VAT detail per rate on the ticket total | ADR-010 A3 (accountant Q15). |
-| Q19 | Grey placeholder on the not-registered receipt | What a non-registered shop must print, if anything. **No wording is proposed**; the placeholder only reserves the place. |
-| prop. | Numeric payload as a Code 128 C barcode | Our proposal (Refund flow open point 4), not a legal requirement. Illustrative bars until the Sprint 3 kickoff. |
+| Q5 | « Ticket : », « Date : », VAT detail | Whether the law requires them, and in what form: accountant Q5. Printed anyway (product rule, RCPT-011). |
+| Q29c | « Opération : » | Product rule modelled on decree 2019-1126 art. 7 (NACEF only), RCPT-013. Accountant Q29c. |
+| Q5a | « DUPLICATA », « Réimprimé le … » | Same number, marked (decisions 1 and 8) until the accountant answers Q5a. *(V1.1 tagged these « Q5 »; M4.)* |
+| Q5c | « Exonéré » row | Exempt wording: accountant Q5c. |
+| A3 | VAT detail per code on the ticket total | ADR-010 A3 (accountant Q15). |
+| **en attente ADR-014** | « Arrondi », « Rendu 2,570 », « Espèces rendues 8,110 » | ADR-014 (proposed, acceptance planned 2026-12-07). Only rows whose content depends on it are tagged: « Espèces 20,000 » is the same with or without it. The « not applied » switch shows the receipts without it. |
+| sous-total ? (grey) | The rule after the lines, on tickets with a line discount and no ticket discount | Design reading of RCPT-030 (Decisions, 1). |
+| prop. (grey) | Barcode | Our proposal (RCPT-090, decision 2), not a legal requirement. Illustrative bars until the Sprint 3 kickoff. |
 
 Other assumptions:
-- Shop details, matricule fiscal and products are **synthetic** (realistic Tunisian brands for the look; prices are plausible, not checked).
+- Shop details, matricule fiscal and products are **synthetic** (realistic Tunisian brands for the look; prices plausible, not checked).
 - Shop 01's regime is **not established**: « n'utilise pas la TVA » may mean not registered, or registered but not handling it. To confirm at the visit.
-- VAT rates per product (0 %, 7 %, 19 %) are **illustrative**; the rates themselves are unverified (Legal l.60, Q11).
-- Print widths: 48 mm (32 col.) and ~52.5 mm (35 col.) on 58 mm paper, 72 mm on 80 mm paper. Approximate; the real values come from the printer self-test page at the shop 01 visit.
-- Not printed: stamp duty (Q6, off, A5), cash rounding (Q16, off, A4), the approver of a discount or refund, Arabic, and the derived weight of a price-embedded scale label (ADR-010 §3: it can differ from the label by a gram).
+- VAT codes per product are **illustrative** (at a real grocery most of these foods would be `EXEMPT`); the rates are unverified (Q11). The two-codes ticket is **hypothetical**: no law raising R13 is known.
+- The cashier name « Mohamed Amine Ben Salah » is synthetic; no real display name is known (n = 0).
+- Print widths: 48 mm (32 col.) and ~52.5 mm (35 col.) on 58 mm paper, 72 mm on 80 mm paper. Approximate; real values from the printer self-test at the shop 01 visit.
+- Not printed: a VAT mention on the not-registered receipt (Q19: nothing prints, RCPT-041), stamp duty (Q6, off, A5), the approver of a discount or refund, Arabic, the derived weight of a price-embedded scale label, HT prices per line and the decree's QR code. *(Cash rounding left this list: it is drawn, tagged « en attente ADR-014 ».)*
+
+## Decisions needed from the product owner
+1. **Subtotal rows on a ticket with only line discounts.** RCPT-030 prints « Sous-total » and « Remise sur le ticket » « when the ticket has any discount »; with no ticket discount that prints « Remise sur le ticket -0,000 » and a subtotal equal to the total. Options: (a) print both rows only when the ticket has a ticket discount (drawn, tag « sous-total ? »); (b) print « Sous-total » for any discount and the ticket-discount row only when it is not 0; (c) the spec as written. **Recommendation: (a).** The « Remise » row under the line already explains the line discount, and a subtotal equal to the total explains nothing. Cost: RCPT-030's first bullet and RCPT-022's criterion (« the subtotal includes −0,200 ») need a reword by the product-analyst.
+2. **Header over the VAT label column.** Options: (a) no word (drawn); (b) « Taux » as in V1.1; (c) a neutral word such as « Catégorie ». **Recommendation: (a).** « Taux » is false on the « Exonéré » row (M6), the title « Détail de la TVA » already names the block, and every label reads on its own (« Exonéré », « 7 % », « 19 % norm. »). A word costs width at 32 columns, where the label column is 8 to 11 characters.
+3. **Where a wrapped ticket-block value continues** (detail of decision 10a). Options: (a) under the value, indented to its column (drawn); (b) at column 0, under the label, like a product name. **Recommendation: (a).** The row stays one field to the eye; at 32 columns the value still has 20 columns. RCPT-012's new criterion should name it.
+4. **Texts below marked "needs OK"**, in particular the VAT code labels and tags (STD, R13, R7), which nothing defined before. **Recommendation:** approve them as proposed, and let the accountant see the code labels with Q5c. One known weakness: a tag that names the category (« int. » for intermediate) reads oddly in the hypothetical where R13 rises to the standard rate; letters (« A », « B ») would avoid that but mean nothing to a customer.
 
 ## Open questions
-1. **Barcode** (prop.): print the numeric payload in Code 128 C (`GS k`, supported by ESC/POS printers but unconfirmed on the shop's clone) so a refund starts with one scan? Recommendation: yes; confirm `GS k` in the Sprint 2 printer spike and the payload at the Sprint 3 kickoff.
-2. **Duplicate marking** before Q5 is answered: mark reprints « DUPLICATA » anyway? Recommendation: yes. Hardware note design consequence 3 shows a queued job can print later, giving the customer **two** receipts; an unmarked second copy looks like a second sale.
-3. **Q5 case, add to the accountant questions:** when the first print never came out (out of paper, printer off), the reprint is the only receipt the customer gets, and it says DUPLICATA. Is that acceptable, or must the first successful print be unmarked? The till can only tell "never printed" on a connection that reports status (Checkout note), so on a plain USB printer it can't decide this itself. Recommendation: ask the accountant; until then, mark every reprint.
-4. **Cashier name** on the receipt (« Caissier Sami »): keep? Recommendation: keep the display name; it is what USER-004 stores and helps the owner trace a complaint. The label is masculine; « Caisse : Sami » is the neutral alternative.
-5. **Refund presentation:** negative lines, « Remise d'origine (part) +0,233 » (the effect on the total) and « Espèces rendues 8,114 ». Readable for a customer? Recommendation: keep; the lines match the original ticket one by one, and the two "effect" lines avoid a double negative.
-6. **Not-registered regime:** confirm at the visit what shop 01's current receipts show, and photograph one.
+1. *(Closed 2026-12-06: barcode in the MVP, decision 2a, conditional on `GS k` in the Sprint 2 spike; payload at the Sprint 3 kickoff.)*
+2. *(Closed 2026-12-06: every reprint marked « DUPLICATA », decision 1a; same number, decision 8a.)*
+3. *(Closed: the "only a DUPLICATA" case is accountant Q5b in [[Questions for the accountant]].)*
+4. *(Closed 2026-12-06: « Servi par : », decision 4b and 9a; a long name wraps, decision 10a.)*
+5. *(Closed 2026-12-06: refund total « TOTAL TTC -8,114 DT », decision 3b; the effect-on-total rows stay, RCPT-051.)*
+6. **Not-registered regime:** confirm at the visit what shop 01's current receipts show, and photograph one ([[Interview guide]]).
+7. **Zero slack at 32 columns:** the refund's weighed row is exactly 32. A refunded weighed item priced 10 DT/kg or more (« -0,785 kg x 12,500 DT/kg ») no longer fits, so its amount takes a row of its own (RCPT-023 rule, now with the indent kept). Acceptable; worth one snapshot case in RCPT-073.
 
 ## Texts (resource files)
-All are new and need the product owner's OK. FR is what the page prints; EN is for the English receipt (MVP: FR/EN).
+FR is what the page prints; EN is for the English receipt (MVP: FR/EN). Every text is still unapproved; **"needs OK (V1.2)"** marks the ones new or changed in V1.2. Ticket-block labels carry their colon in the resource text, because French and English punctuate differently (FR « Ticket : », EN "Ticket:"); the renderer adds one space and the value.
 
-| Resource key | FR | EN | New? (needs OK) |
+| Resource key | FR | EN | Status |
 |---|---|---|---|
-| Receipt.Header.TaxId | MF : {0} | Tax ID: {0} | yes |
-| Receipt.Header.TradeRegister | RC : {0} | Trade reg.: {0} | yes |
-| Receipt.Header.Phone | Tél. : {0} | Tel.: {0} | yes |
-| Receipt.Info.Ticket | Ticket | Ticket | yes |
-| Receipt.Info.Original | Origine | Original | yes |
-| Receipt.Info.Date | Date | Date | yes |
-| Receipt.Info.Cashier | Caissier | Cashier | yes |
-| Receipt.Line.ScaleLabel | Étiquette balance | Scale label | yes |
-| Receipt.Line.PerKg | {0} kg x {1} DT/kg | {0} kg x {1} DT/kg | yes |
-| Receipt.Totals.Subtotal | Sous-total | Subtotal | yes |
-| Receipt.Totals.TicketDiscount | Remise sur le ticket | Ticket discount | yes |
-| Receipt.Totals.OriginalDiscountShare | Remise d'origine (part) | Original discount (share) | yes |
-| Receipt.Totals.Total | TOTAL | TOTAL | yes |
-| Receipt.Totals.TotalInclVat | TOTAL TTC | TOTAL INCL. VAT | yes |
-| Receipt.Totals.Refunded | REMBOURSÉ | REFUNDED | yes |
-| Receipt.Payment.Cash | Espèces | Cash | yes |
-| Receipt.Payment.CashRefunded | Espèces rendues | Cash refunded | yes (V1.1) |
-| Receipt.Payment.Card | Carte | Card | yes (not drawn) |
-| Receipt.Payment.Change | Rendu | Change | yes |
-| Receipt.Vat.Title | Détail de la TVA | VAT breakdown | yes |
-| Receipt.Vat.Columns | Taux / HT / TVA / TTC | Rate / Excl. / VAT / Incl. | yes |
-| Receipt.Vat.Total | Total | Total | yes |
-| Receipt.Footer.Thanks | Merci de votre visite | Thank you for your visit | yes |
-| Receipt.Refund.Title | REMBOURSEMENT | REFUND | yes |
-| Receipt.Duplicate.Title | DUPLICATA | DUPLICATE | yes (Q5) |
-| Receipt.Duplicate.ReprintedAt | Réimprimé le {0} {1} | Reprinted on {0} {1} | yes (Q5) |
-| Receipt.Vat.NotRegisteredMention | *(wording from the accountant, Q19)* | — | placeholder |
+| Receipt.Header.TaxId | MF : {0} | Tax ID: {0} | new (V1) |
+| Receipt.Header.TradeRegister | RC : {0} | Trade reg.: {0} | new (V1) |
+| Receipt.Header.Phone | Tél. : {0} | Tel.: {0} | new (V1) |
+| Receipt.Info.Ticket | Ticket : | Ticket: | **needs OK (V1.2)**: colon added (M10) |
+| Receipt.Info.Original | Origine : | Original: | **needs OK (V1.2)**: colon added (M10) |
+| Receipt.Info.Operation | Opération : | Operation: | **needs OK (V1.2)**: new (M9, RCPT-013) |
+| Receipt.Info.Operation.Sale | Vente | Sale | **needs OK (V1.2)**: new |
+| Receipt.Info.Operation.Refund | Remboursement | Refund | **needs OK (V1.2)**: new |
+| Receipt.Info.Date | Date : | Date: | **needs OK (V1.2)**: colon added (M10) |
+| Receipt.Info.ServedBy | Servi par : | Served by: | **needs OK (V1.2)**: new, replaces `Receipt.Info.Cashier` « Caissier » (removed; M7) |
+| Receipt.Line.ScaleLabel | Étiquette balance | Scale label | new (V1) |
+| Receipt.Line.PerKg | {0} kg x {1} DT/kg | {0} kg x {1} DT/kg | new (V1) |
+| Receipt.Line.Discount | Remise | Discount | **needs OK (V1.2)**: new (M1, RCPT-022) |
+| Receipt.Totals.Subtotal | Sous-total | Subtotal | new (V1) |
+| Receipt.Totals.TicketDiscount | Remise sur le ticket | Ticket discount | new (V1) |
+| Receipt.Totals.OriginalDiscountShare | Remise d'origine (part) | Original discount (share) | new (V1) |
+| Receipt.Totals.Total | TOTAL | TOTAL | new (V1); now also on a not-registered refund |
+| Receipt.Totals.TotalInclVat | TOTAL TTC | TOTAL INCL. VAT | new (V1); now also on a registered refund |
+| ~~Receipt.Totals.Refunded~~ | ~~REMBOURSÉ~~ | ~~REFUNDED~~ | **removed in V1.2** (decision 3, M2): nothing uses it |
+| Receipt.Payment.Rounding | Arrondi | Rounding | **needs OK (V1.2)**: new, **en attente ADR-014** (its Changes item 9) |
+| Receipt.Payment.Cash | Espèces | Cash | new (V1) |
+| Receipt.Payment.CashRefunded | Espèces rendues | Cash refunded | new (V1.1) |
+| Receipt.Payment.Card | Carte | Card | new (V1); drawn in V1.2 |
+| Receipt.Payment.CardRefunded | Carte remboursée | Card refunded | **needs OK (V1.2)**: new (M3, RCPT-052) |
+| Receipt.Payment.Change | Rendu | Change | new (V1) |
+| Receipt.Vat.Title | Détail de la TVA | VAT breakdown | new (V1) |
+| Receipt.Vat.Columns | HT / TVA / TTC | Excl. / VAT / Incl. | **needs OK (V1.2)**: « Taux » dropped (M6; Decisions, 2) |
+| Receipt.Vat.Total | Total | Total | new (V1) |
+| VatCode.STD.Label | Taux normal | Standard rate | **needs OK (V1.2)**: new (ADR-013 §4); shown in the product picker, not on the receipt |
+| VatCode.STD.Tag | norm. | std | **needs OK (V1.2)**: new; prints only when two rows share a rate |
+| VatCode.R13.Label | Taux intermédiaire | Intermediate rate | **needs OK (V1.2)**: new |
+| VatCode.R13.Tag | int. | int. | **needs OK (V1.2)**: new |
+| VatCode.R7.Label | Taux réduit | Reduced rate | **needs OK (V1.2)**: new |
+| VatCode.R7.Tag | réd. | red. | **needs OK (V1.2)**: new |
+| VatCode.EXEMPT.Label | Exonéré | Exempt | **needs OK (V1.2)**: wording from RCPT-040, Q5c; printed as the row label |
+| VatCode.EXEMPT.Tag | exo. | ex. | **needs OK (V1.2)**: new; never printed today (`EXEMPT` is the only 0 bp code) but ADR-013 §4 gives every code a tag |
+| Receipt.Footer.Thanks | Merci de votre visite | Thank you for your visit | new (V1) |
+| Receipt.Refund.Title | REMBOURSEMENT | REFUND | new (V1) |
+| Receipt.Duplicate.Title | DUPLICATA | DUPLICATE | new (V1) (Q5a) |
+| Receipt.Duplicate.ReprintedAt | Réimprimé le {0} {1} | Reprinted on {0} {1} | new (V1) (Q5a) |
+| ~~Receipt.Vat.NotRegisteredMention~~ | — | — | **removed in V1.2** (RCPT-041, M5): nothing prints until Q19 gives a wording |
+
+`VatCode.*` keys are not receipt-only: the product picker (PROD-001) and the Z use them (ADR-013 §4), so they sit outside `Receipt.*`. EN tags « std » and « red. » keep the EN row as short as the FR one.
+
+**To revert an ADR-014 choice:** the rows come from one function (`settle`) and one switch (`adr014`). If the product owner changes the rounding rule, the next version changes `settle` only; if ADR-014 is rejected, the default of the switch flips to « not applied » and `Receipt.Payment.Rounding` leaves this table.
 
 ## Versions
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | V1 | 2026-12-05 | First version: sale (two regimes), refund, duplicate, at 32/35/42/48 columns; legal unknowns tagged | — |
 | V1.1 | 2026-12-05 | Barcode: 12-digit numeric payload in Code 128 C (~30 mm), illustrative until Sprint 3; none on the refund. Shop 01's regime no longer stated as fact. Refund cash line « Espèces rendues 8,114 »; sign rule for refund lines written down. Q5 case "only a DUPLICATA" added. | Reviewer, via the lead |
+| V1.2 | 2026-12-06 | Spec v0.5 and decisions 1–10: « label : value » ticket block with « Opération : » and « Servi par : » (M7, M9, M10); long cashier name wraps under its value (decision 10a); refund total « TOTAL TTC -8,114 DT » (M2); line « Remise » rows on a sale and a refund (M1); VAT block per code, « Exonéré », no « Taux » header, code tag when two codes share a rate (M6); DUPLICATA tagged Q5a (M4); card, mixed, card refund and reprint of a refund drawn (M3); no placeholder on the not-registered receipt (M5); ADR-014 rows drawn behind a switch, tagged « en attente ADR-014 ». Script: computed width check; indented rows keep their indent when they wrap. | Product owner's decisions, via the lead |

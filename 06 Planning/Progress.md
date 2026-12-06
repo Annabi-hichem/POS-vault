@@ -23,7 +23,8 @@ Only you can do these. Oldest first.
 - [x] ~~**Gate 2 manual checks**~~ all six passed 2026-12-06. **Sprint 0 closed**; bilan in [[Sprint 0]] §5. Dependabot alerts and security updates confirmed on (2026-12-06).
 - [x] ~~**Decisions H and I**~~ **decided 2026-12-06:** (H) a product whose VAT code a release hides keeps it until a user changes it; a hidden code is never offered for a new choice (PROD-001; the list of such products is specified in Sprint 3); (I) one colon style on every receipt ticket-block row (« Ticket : », « Origine : », « Opération : », « Date : », « Servi par : »). Written 2026-12-06: PROD-001 decided; Receipts & Printing v0.5 (decision 9, 32-column check passed for fixed rows). ADR-014 receipt changes still applied after acceptance.
 - [ ] **Tomorrow 2026-12-07:** accept ADR-013 and ADR-014 together and confirm the paper invoice book, from one page: [[Acceptance 2026-12-07 - ADR-013 and ADR-014]]. Reviewer recheck done 2026-12-06: both ready.
-- [ ] **Decision J** (Receipts & Printing decision 10): a cashier's name longer than the « Servi par : » row wraps under its label like a product name (recommended), or names limited to 20 characters.
+- [x] ~~**Decision J**~~ **decided 2026-12-06: (a)**, a cashier's name longer than the « Servi par : » row wraps under its label like a product name (word boundaries, never truncated); no length limit on display names. Spec update (Receipts & Printing decision 10, RCPT-012 criterion, RCPT-073 snapshot case) goes in the product analyst's round after tomorrow's acceptance, with the ADR-014 receipt changes.
+- [ ] **Receipt mockup V1.2**: designer started 2026-12-06 at your request, before ADR-014's acceptance; the ADR-014 rows are tagged « en attente ADR-014 ». Validate it when it arrives (after the reviewer).
 - [ ] **Call the accountant in the note's « Ordre de l'appel »** (Q14, Q15, Q18 first; then Q5a–c, Q19, Q21, Q22; Q1/Q4 before the pilot). New 2026-12-05: Q5a–c, Q20–Q23.
 - [x] ~~**Sale finalisation decisions**~~ **decided yes to all three 2026-12-06** (weight re-read exactly at the tap; wrong method = refund + new sale for the MVP; « Carte » after terminal approval with hint). Original (flow note, 2026-12-05): the weight added is the one shown, re-read as stable at the tap; payment-method mis-tap = refund + new sale for the MVP, correction record on the backlog.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
@@ -99,7 +100,7 @@ gantt
 | Screen | Sprint | Status |
 |---|---|---|
 | Visual direction (all screens) | — | round of 3 directions running (2026-12-05) |
-| Receipt | 2 | v1.1; spec v0.1 written, V1.2 after the spec decisions (line discounts, card and mixed payments missing) |
+| Receipt | 2 | v1.1; spec v0.5; V1.2 in progress 2026-12-06 (M1–M10, decision 10, VAT per code; ADR-014 rows tagged « en attente ») |
 | Checkout (early, for shop 01 feedback) | 5 | v1.1 content; redrawn in the chosen direction |
 | Device settings | 2–4 | to do |
 | Product management | 3 | to do |
