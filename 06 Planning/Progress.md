@@ -9,7 +9,7 @@ updated: 2026-12-05
 ## Waiting on the product owner
 Only you can do these. Oldest first.
 - [ ] **Decide ADR-014 (cash rounding) and ADR-013** (014 before or with 013; 014's earliest acceptance 2026-12-07). Sprint 1 is blocked until both are accepted. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*
-- [ ] **GitHub settings (Sprint 0 task 8):** squash merging only, PR title + description as the default message, automatically delete head branches. Before the next PR.
+- [x] ~~**GitHub settings (Sprint 0 task 8)**~~ done 2026-12-06: squash merging only, PR title + description as the default message, automatically delete head branches. Dependabot alerts on: to confirm.
 - [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
 - [ ] **Cash drawer back in the MVP:** proposed 2026-12-05 in [[MVP Scope]]. Accept after a night and the review.
@@ -18,6 +18,7 @@ Only you can do these. Oldest first.
 - [x] ~~Pick a visual direction~~ decided 2026-12-06: **G3** (G2 + sky ground, blue logo tile and avatar pill). Brand-blue line for CLAUDE.md Design agreed but **not yet written** (the edit was refused by a permission check; you add it, or allow it); tabular figures on numbers only; pay slot empty during payment. Cash rounding agreed in principle (ADR-014 being written, proposed).
 - [x] ~~**Receipt spec decisions**~~ **decided 2026-12-06, all six as recommended** (DUPLICATA on every reprint; barcode if `GS k` works; « TOTAL TTC -8,114 DT »; « Servi par : »; indented « Remise » row; EN format = FR). Also decided: **fixed set of VAT codes** shipped with the release (ADR-013 §4, still proposed). Revisit only if the research check or the accountant finds a rule against one. Next: Receipt mockup V1.2 (designer).
 - [x] ~~**Before Sprint 1, data model:** store the VAT code~~ **decided yes 2026-12-06**; done the same day: [[Data Model]] v3 (`VatCode` on TicketLine, TicketVatLine unique per code, ZReportVatLine unique per code and rate), dated notes on ADR-010 §5/§9, ADR-011 §4, BR-007, BR-011; ADR-013 revised in place; 9 tests listed (Data Model l.267–277). Waits on you: fixed set of VAT codes (see below). Reviewer check to come with the compliance results. Original question: store the VAT code (not only `RateBp`) on `TicketVatLine` and `ZReportVatLine`? Today two 0 % codes (exempt and a true 0 %) would merge into one line, and Data Model l.253 already promises exempt "its own Z line". Recommended: yes (one column now vs a migration of append-only fiscal history later); architect then updates the Data Model. Accountant Q5c tells whether a true 0 % exists.
+- [x] ~~**Research decisions**~~ **decided 2026-12-06, all six as recommended after review:** (1) invoice on request: paper invoice book for the pilot, "invoice from a ticket" before the first shop after the pilot; (2) no "invoiced" flag on tickets now; (3) receipt adds matricule fiscal, sale/refund, VAT per code, paid and change (proposal, Q29); (4) ADR-014 kept, fallback to customer-favour rounding if Q16f says no; (5) no default VAT code, required choice per product; (6) ADR-006 note: no on-site consumption, sign-up checklist question. Architect, compliance and product analyst applying the review fixes and these decisions (one round).
 - [ ] **Call the accountant in the note's « Ordre de l'appel »** (Q14, Q15, Q18 first; then Q5a–c, Q19, Q21, Q22; Q1/Q4 before the pilot). New 2026-12-05: Q5a–c, Q20–Q23.
 - [x] ~~**Sale finalisation decisions**~~ **decided yes to all three 2026-12-06** (weight re-read exactly at the tap; wrong method = refund + new sale for the MVP; « Carte » after terminal approval with hint). Original (flow note, 2026-12-05): the weight added is the one shown, re-read as stable at the tap; payment-method mis-tap = refund + new sale for the MVP, correction record on the backlog.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
@@ -65,7 +66,7 @@ gantt
 
 ## Status by area
 ### Current sprint: Sprint 0 (walking skeleton)
-**Tasks done: 8 of 9 (≈ 98 % of the 14.25 estimated hours); left: task 8 (GitHub settings, product owner), then the bilan.** Details in [[Sprint 0]].
+**Tasks done: 9 of 9 (task 8 on 2026-12-06); left: Gate 2 manual checks and the bilan (needs your actual hours).** Details in [[Sprint 0]].
 
 | # | Task | Status |
 |---|---|---|
@@ -73,7 +74,7 @@ gantt
 | 2–4 | Build config, solution, CI | done (PR #2, #3); `Pos.Ui` and `Pos.Till` moved to task 7 |
 | 5–6 | Fiscal tests and value types | done (PR #4, #5), 309 tests |
 | 7 | Till window "Millime" | done (PR #7, 2026-12-06) |
-| 8 | GitHub settings | to do (product owner) |
+| 8 | GitHub settings | done 2026-12-06 (product owner) |
 | 9 | Learning notes | done 2026-12-06: `10 Learning/` GitHub Actions, MinVer, NuGet Audit, dotnet format, Microsoft Testing Platform |
 
 ### Sprints

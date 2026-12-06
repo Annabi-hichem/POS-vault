@@ -27,7 +27,7 @@ Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These ar
 | 5 | **Failing tests first**, named after their rules: `Money` in millimes (BR-003), `Weight` in grams (BR-006), integer `DivRound` half away from zero, with negatives and no overflow (BR-008, #17), VAT extracted per rate (BR-007, ADR-010 examples, assumptions A1/A3 named in the tests) | `feat/fiscal-value-types` | test-engineer | 2.5 |  |
 | 6 | **Domain code** until the tests are green: `Money`, `Weight`, `VatRate` (basis points), `DivRound`, VAT extraction. No `decimal` or `double` in fiscal code. | same PR as 5 | lead | 2.5 |  |
 | 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title **"Millime"** from FR + EN resource files (product name only where users see it; code names stay `Pos.*`); repo `README.md` with the product name and build steps; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
-| 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | — | product owner | 0.25 |  |
+| 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | done 2026-12-06 (Dependabot alerts: to confirm) | product owner | 0.25 |  |
 | 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
 |  | **Total** |  |  | **14.25** |  |
 
