@@ -1,56 +1,67 @@
 ---
 type: mockup
 screen: Checkout
-version: V2
+version: V2.1
 status: to validate
 validated: 
 ---
 # Mockup: Checkout (and Payment)
 
-> Files next to this note: `Checkout V1.html`, `Checkout V1.1.html`, `Checkout V2.html` (current, direction G3, Checkout **and** Payment), kept side by side, **never overwritten**. Renders of V2: `png/V2-<state>.png` (1366×768, every state) and `png/V2-<state>-1024.png` (six key states at 1024×768; every state was rendered and checked at 1024).
+> Files next to this note: `Checkout V1.html`, `Checkout V1.1.html`, `Checkout V2.html`, `Checkout V2.1.html` (current: direction G3, Checkout **and** Payment, after the reviewer's pass), kept side by side, **never overwritten**. Renders: `png/V2.1-<state>.png` (1366×768, all 27 states; every state was also rendered and checked at 1024×768), and V2's `png/V2-<state>.png` kept for comparison.
 > Static HTML at the till size: designed for **1366×768 touch**, checked at **1024×768**. Built with the `impeccable` skill.
 > Open it in a browser. The strip at the top (outside the till) picks the state and the screen size, with a one-line French caption for the shop owner; arrow keys step through the states. `#state=pret&w=1024&clean` opens one state without the strip, at its real pixel size.
 > A **validated** mockup is the source of truth for Sprint 5.
 
 ## V2: Checkout and Payment in direction G3 (2026-12-06)
 > The product owner chose **G3** on 2026-12-06 (`05 Design/Directions/Direction G3.html`, `Directions.md` G3 section). V2 redraws Checkout and Payment in G3 as **the reference every later screen follows**, fixes the four weak points of the lead's G3 critique, and adds **cash rounding** (ADR-014, being written as proposed). Sections after this one describe V1.1; where they disagree with V2, V2 is the proposal.
-> **Open it:** the strip picks the state (grouped Caisse / Paiement / Vendu), the banknote set (« 5 · 10 · 20 · 50 » or « 10 · 20 · 50 ») and the screen size. `#state=paiement&w=1024&clean` opens one state at real size; `&notes=3` switches to the 3-note set. `#audit` opens a review-only page that renders **every state at both sizes and both note sets** (58 renders) and measures them in the page with Rubik loaded: overflow, elements outside their panel, key or button, clipped text, targets under 48 px, smallest text, newest line visible, key and figure sizes, plus a contrast table with the glare model.
+> **Open it:** the strip picks the state (grouped Caisse / Paiement / Vendu), the banknote set (« 5 · 10 · 20 · 50 » or « 10 · 20 · 50 ») and the screen size. `#state=paiement&w=1024&clean` opens one state at real size; `&notes=3` switches to the 3-note set. `#audit` opens a review-only page that renders **every state at both sizes and both note sets** (68 renders) and measures them in the page with Rubik loaded: overflow, elements outside their panel, key or button, clipped text, targets under 48 px, smallest text, newest line visible, key and figure sizes, tender positions compared between states, ADR-014's worked examples recomputed, plus a contrast table with the glare model.
 > Built with the `impeccable` skill. Brief: the lead, 2026-12-06 (G3 batch 1), plus the cash-rounding review update the same day.
+> **V2.1 (same day, the reviewer's pass).** The text below describes V2.1; V2 is kept as delivered. Asked as "update V2 in place"; written as a new file because versions are never overwritten. What changed:
+> - **Settlement follows ADR-014 §2–§4.** `nearest` = cash still due rounded to 10 millimes, half away from zero, never 0 when something is due. A note or a typed amount settles when it **reaches the nearest payable amount**; the cash kept is that amount, the change is `handed over − kept`. 20 DT on 17,425 → kept 17,430, rendu **2,570** (V2 showed 2,580). The exact due is accepted as is. The audit page recomputes ADR-014's worked examples 1, 4–9 with the mockup's own functions; all match.
+> - **Cash due under 10 millimes** (`reste8`: 5,008 paid with 5 DT, reste 0,008): only the upper « Compte juste » key « 0,010 », never « 0,000 ».
+> - **Fixed 2 × 2 note grid** (`5 10 / 20 50`): a note's cell never moves or resizes; a note that doesn't reach the nearest amount leaves its cell empty (plain sheet, no greyed key). Note keys 229 × 59 px at 1366, 169 × 56 at 1024, in every state.
+> - **« Vente non enregistrée » moves into the payment sheet**, in a fixed message slot (96 px at 1366, 116 px at 1024) that otherwise holds the hint and the « Compte juste » label, or the partial line. Body: « Le panier est gardé. Touchez à nouveau le moyen de paiement. Si cela continue, appelez le responsable. » at 18 px, not shortened (2 lines at 1366, 3 at 1024). **Every tender key keeps its exact position and size between `paiement` and `erreur`** (audit compares the rectangles: identical at both sizes).
+> - **Refused typed amount drawn** (`refus`: 17,425 on 17,427): red field edge, `Payment.Cash.MultipleOf10` under the field, after « Valider ». An exact typed 17,427 shows « Rien à rendre » (`exact`). The message sits in a fixed 68 px slot: keypad and « Valider » don't move between `montant`, `exact` and `refus` (audit: identical).
+> - **18 px** for the one-tap hint, the notice body (ticket and sheet) and the card hint at both sizes. The card key is two rows (« Carte » + amount, then the hint), so the hint never wraps beside a 7-digit amount (V2 wrapped it on 17,427 at 1024).
+> - **Sold list** reads like the receipt (ADR-014 §8): Total, Arrondi, Espèces reçues; Total + Arrondi = cash kept. Last ticket on the empty screen: « Dernier ticket S01-T01-00000042 » / « 17,427 DT · rendu 2,570 DT · 10:41 » (two lines, so no separator dangles at 1024). `Checkout.Done.Next` reworded. Text selection colour neutral grey (`#D5DADD`), blue stays on its four surfaces.
 
 ### Kept from G3 (not reopened)
 Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue total card, and **nothing else blue**; 3:1 edges `#5F6B75`; secondary `#404D57`; no blur; oldest-first lines with the newest highlighted at the bottom; drawer-ordered banknotes; tabular figures on figures only; the pay slot empty during payment; green / red / amber keep their meanings; motion only for the sheet rising and the new line arriving, none with reduced motion.
 
 ### The four weak points, what changed and what it measures
-1. **Banknote keys: only the notes that cover what is still due.** The note set is **data** (`NOTE_SETS` in the file): default `5, 10, 20, 50` (press source, ⚠️ unconfirmed), alternative `10, 20, 50`. A note gets a key only if it covers what is still due (from the lower « Compte juste » amount up); partial cash goes through « Autre montant ».
-   - **Layout:** two columns, filled from the end in the drawer's order: `5 10 / 20 50` (with three notes: `· 10 / 20 50`). So **20 and 50 always share the last row and each note keeps its column**; a row with no key is not drawn, so no empty slot sits in the sheet. On 17,427 the sheet shows « 20 » and « 50 »; on 4,927 all four (`petit`); on 8,780 « 10 », « 20 », « 50 » (`rond`); on 1 234,567 none, with one line pointing to « Autre montant » (`grand`).
-   - **Measured** (audit): note keys 229 × 150 px (two keys) / 229 × 71 (four keys) at 1366; 169 × 128 / 169 × 60 at 1024. The largest change a covering note can show is 49,990, so G3's 7-digit « reste » problem is gone and the 1024 fold is no longer a special case. Overflow 0 at both sizes and both sets.
-   - **What it trades:** a note's row can move up when the small notes don't cover (17,427: one row; 4,927: two rows). Its column never changes. G3's 2 × 2 at 1024 already moved notes between rows.
-2. **Sold state: the change leads.** After the sale the total card **loses its blue** (it becomes a hairline box on the ticket sheet) and its figure steps down from 64 px to **40 px** (52 → 34 px at 1024) in secondary ink. The change is **104 px** (80 px at 1024) in ink. The card keeps its height, so the lines don't jump at commit.
+1. **Banknote keys: only the notes that reach the nearest payable amount.** The note set is **data** (`NOTE_SETS` in the file): default `5, 10, 20, 50` (press source, ⚠️ unconfirmed), alternative `10, 20, 50`. A note gets a key only if `note × 1000 ≥ nearest` (ADR-014 §4); its change is `note × 1000 − nearest`. Partial cash goes through « Autre montant ».
+   - **Layout:** a **fixed 2 × 2 grid** in the drawer's order: `5 10 / 20 50` (with three notes: `· 10 / 20 50`). A note's cell never moves or resizes; a note that doesn't reach the nearest amount leaves **its cell empty** (plain sheet, no greyed key). On 17,427 the sheet shows « 20 » and « 50 » on the second row, the first row is empty; on 4,927 all four (`petit`); on 8,780 « 10 », « 20 », « 50 » (`rond`); on 1 234,567 none, with one line across the grid pointing to « Autre montant » (`grand`).
+   - **Measured** (audit, both sizes, both sets, all payment states): note keys **229 × 59 px at 1366, 169 × 56 at 1024, in every state**. The largest change a note can show is 49,990, so G3's 7-digit « reste » problem is gone. Overflow 0.
+   - **What it trades:** on most real totals (above 10 DT) the first row is an empty band of about 60 px between « Compte juste » and the notes. It reads as space, not as missing keys, in the renders; test it with cashiers.
+2. **Sold state: the change leads.** The total card is blue in every state except the sold state: after the sale it **loses its blue** (it becomes a hairline box on the ticket sheet) and its figure steps down from 64 px to **40 px** (52 → 34 px at 1024) in secondary ink. The change is **104 px** (80 px at 1024) in ink. The card keeps its height, so the lines don't jump at commit.
    - **Measured** (ink boxes of the figures): change « 2,570 » 283 × 123 px against total « 17,427 » 136 × 47 px at 1366, **5.4 × the area**; 218 × 95 against 116 × 41 at 1024, 4.4 ×. G3 had 88 px change against a 64 px total on the saturated card. Contrast: change ink on the sold panel 15.76:1 (9.19:1 with glare); stepped-back total `#404D57` on the ticket sheet 8.12:1 (6.04:1).
    - **Why the blue goes:** the card exists to show what has to be paid. After the sale nothing is due, and a saturated block would compete with the change. Removing colour after the sale is not using blue *for* a state; the rule "never on a state" holds.
-3. **What a key will do, readable at arm's length.** On every note key: the word « rendu » **18 px** secondary (`#404D57` on the key fill 8.08:1, 6.01:1 with glare), the figure **26 px semibold in ink** (24 px at 1024; 15.69:1, 9.15:1 with glare). G3 set both at 16 px secondary, the figure only bold on covering keys. « Compte juste » amounts 30 px (26 px at 1024, 21 px for 7 digits), « Carte » 22 px with its hint at 18 px (16 px at 1024, where it must fit 2 lines next to a 7-digit amount).
-   - **Physical size** (15.6" 1366 × 768 panel, 0.252 mm per px; Rubik's capitals ≈ 0.7 em): the 26 px figure has capitals ≈ 4.6 mm, about **23 arcmin at 70 cm**; G3's 16 px ≈ 2.8 mm, about 14 arcmin. Ergonomic guidance for screen reading, from memory (ANSI/HFES 100, to verify), puts the minimum near 16 arcmin and the preferred size at 20 to 22. So the old size sat below the minimum at till distance and the new one sits at the preferred size.
+3. **What a key will do, readable at arm's length.** On every note key: the word « rendu » **18 px** secondary (`#404D57` on the key fill 8.08:1, 6.01:1 with glare), the figure **26 px semibold in ink** (24 px at 1024; 15.69:1, 9.15:1 with glare). G3 set both at 16 px secondary, the figure only bold on covering keys. « Compte juste » amounts 30 px (26 px at 1024, 21 px for 7 digits), « Carte » 22 px with its hint at **18 px at both sizes** on its own row (V2 dropped it to 16 px at 1024 and it already wrapped on 17,427 there; the two-row card key fixes that).
+   - **Physical size.** Assumptions: a **15.6" 1366 × 768 panel** (0.252 mm per px) read at **70 cm**; Rubik's capitals ≈ 0.7 em. The 26 px figure has capitals ≈ 4.6 mm, about 23 arcmin; G3's 16 px ≈ 2.8 mm, about 14 arcmin. ⚠️ **Unverified, from memory:** ANSI/HFES 100 is said to put the minimum near 16 arcmin and the preferred size at 20 to 22. If that holds, the old size sat below the minimum at till distance and the new one at the preferred size; the compliance researcher or the lead should check the source before anyone quotes it.
    - The smallest text left on any till screen is **14 px**, only for the « DT » unit next to a larger figure (rule: 42 % of the figure, never under 14 px; 7-digit keys used to drop it to 8.8 px).
 4. **Minor points.**
    - **Greyed « Encaisser » after a sale: replaced.** The pay slot now follows one rule: **« Encaisser » only when there is something to pay**; empty while a task is open in the column (payment, weighing, Manager approval) and on an empty cart; **« Nouveau ticket »** (neutral key, 64 px) after a sale. It brings back the quick keys for a ticket that starts with a loose item (G2 cost 4); a scan does the same without it. Double-tap distance: « Nouveau ticket » sits 52 px below the sold panel, about 69 px below where « Carte » was; a stray second tap on it only clears the after-sale view (the sale is saved; « Dernier ticket … Réimprimer » stays on the empty screen).
-   - **Unknown-barcode notice: lines no longer move.** The ticket's action row is now a **fixed 72 px slot**: it holds the two ticket buttons, or the after-sale line, or **any error notice** (unknown barcode, sale not saved). Measured: the last line's top is at **551 px (1366) / 539 px (1024) with and without the notice**. Cost: « Remise sur le ticket » and « Annuler le ticket » are hidden while a notice shows; « OK » or the next scan brings them back. At 1024 the notice body takes two lines (code, then « Rien n'a été ajouté. ») inside the same 68 px box.
+   - **Unknown-barcode notice: lines no longer move.** The ticket's action row is a **fixed 76 px slot**: it holds the two ticket buttons, or the after-sale line, or the unknown-barcode notice (72 px box, body at 18 px). Measured: the last line's top is at **555 px (1366) / 543 px (1024) with and without the notice**. Cost: « Remise sur le ticket » and « Annuler le ticket » are hidden while a notice shows; « OK » or the next scan brings them back. At 1024 the notice body takes two lines (code, then « Rien n'a été ajouté. »). « Vente non enregistrée » is not in this slot any more: it belongs to the payment, so it shows in the payment sheet (V2.1).
+   - **A notice replacing a notice:** the newer replaces the older at once, never queued. If the older one carried an undo (« Remettre » after a removed line), that undo is lost; the cashier can still scan or tap the item again. Queuing was rejected: the cashier must see what the last scan did, now.
 
 ### Cash rounding (all of it **en attente ADR-014**)
 - **Smallest coin 10 millimes** (`COIN_STEP`, data). The ticket total stays exact; the difference is an « Arrondi » payment line.
-- **« Compte juste » = two keys**, the payable amounts around what is due: 17,420 and 17,430 on 17,427. One tap commits either. **One key when the amount ends in 0** (`rond`, 8,780).
-- **Change is rounded to the nearest 10 millimes**: 17,500 on 17,427 → change 0,070, Arrondi +0,003. **20 DT on 17,427 → cash kept 17,430, Arrondi +0,003, Rendu 2,570** (the reference sale; « Rendu 2,573 » is no longer possible). A half (a 5-millime remainder) rounds up for the customer in the mockup: BR-008's half away from zero. ADR-014 decides.
-- **Sold state shows**, under the big change: « Espèces reçues », « Total », « Arrondi » (only when not zero), in a quiet two-column list at 20 px. 17,420 on 17,427: « Rien à rendre », Arrondi −0,007.
-- **Sign shown from the shop's side:** + when the customer paid a few millimes more, − when less. Whether the stored payment line carries this sign or the opposite is ADR-014's call; the screen can keep this reading either way.
+- **« Compte juste » = two keys**, the payable amounts around what is due: 17,420 and 17,430 on 17,427. One tap commits either. **One key when the amount ends in 0** (`rond`, 8,780), **only the upper key when the cash due is under 10 millimes** (`reste8`: 0,010, never 0,000).
+- **The cash kept is the nearest payable amount, the change derives from it** (ADR-014 §4): `nearest` = cash due rounded to 10 millimes, half away from zero, never 0. 17,500 on 17,427 → kept 17,430, rendu 0,070, Arrondi 0,003. **20 DT on 17,427 → kept 17,430, Arrondi 0,003, Rendu 2,570** (the reference sale). 20 DT on 17,425 → kept 17,430, rendu 2,570; on 17,423 → kept 17,420, rendu 2,580.
+- **A typed amount** settles the same way if it is a multiple of 10 millimes and reaches the nearest amount, or if it is exactly the due (17,427 typed → « Rien à rendre », `exact`). Anything else is refused on « Valider » with `Payment.Cash.MultipleOf10` (`refus`). A typed amount below the nearest amount stays partial (« Reste à payer », `montant`).
+- **Sold state shows**, under the big change, the receipt's sum (ADR-014 §8): « Total », « Arrondi » (only when not zero), « Espèces reçues », in a quiet two-column list at 20 px. Total + Arrondi = the cash kept; Espèces reçues − cash kept = the change shown above. 17,420 on 17,427: « Rien à rendre », Arrondi −0,007.
+- **Arrondi as ADR-014 §8 prints it:** money received − amount sold, so « 0,003 » when the shop keeps 3 millimes more, « −0,007 » when 7 less (no « + »).
 - **Card is exact, never rounded.** A mixed payment (10 DT cash + card) leaves the card the exact rest (7,427) and needs no Arrondi (`vendu-mixte`).
-- **One-tap hint reworded.** « dès que le total est couvert » is false now: « 17,420 » commits below the total. Since only covering notes are shown, every one-tap key on the sheet records the sale. **Proposal: « Un appui enregistre la vente, sauf « Autre montant ». »** (`Payment.OneTapHint`).
+- **One-tap hint reworded.** « dès que le total est couvert » is false now: « 17,420 » commits below the total. Since only notes that reach the nearest amount are shown, every one-tap key on the sheet records the sale. **« Un appui enregistre la vente, sauf « Autre montant ». »** (`Payment.OneTapHint`; kept by the lead, ADR-014 is aligned to it).
 
 ### Rules this mockup sets for later screens (proposed, also in `UI-UX Principles.md`)
 - **One green per screen:** the action that moves the sale forward (« Encaisser », or inside a task: « Valider », « Ajouter au ticket »). While a task is open, the pay slot is empty, so there is never a second green.
-- **One notice slot per panel**, fixed height: a notice replaces what was there, it never pushes content.
-- **A key says what it will do** at ≥ 18 px for words and ≥ 24 px for figures, figures in ink.
+- **One notice slot per panel**, fixed height: a notice replaces what was there, it never pushes content; a newer notice replaces an older one (an undo it carried is lost). A payment error shows in the payment sheet, a scan error in the ticket.
+- **Tender and task keys say what they will do** at ≥ 18 px for words and ≥ 24 px for figures, figures in ink. Scope: tender keys, « Compte juste », notes, « Carte », task buttons (« Valider », « Ajouter au ticket »). Quick keys (16 px names at 1024, 16 px prices) and ticket buttons (`.btn`, 17 px, 16 at 1024) are outside it: they name a thing, they don't state a result.
+- **Safety text** (the one-tap hint, notice bodies, the card hint) at 18 px.
 - **Units « DT » / « kg »:** 42 % of their figure, never under 14 px.
 
-### States (V2)
+### States (V2.1)
 | Group | State in the page | Template state |
 |---|---|---|
 | Caisse | Panier vide (pay slot empty, « Dernier ticket … Réimprimer ») | Empty |
@@ -61,23 +72,29 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Caisse | Balance non connectée (amber in the bar and the panel) | Scale offline |
 | Caisse | Remise : code PIN incorrect | No permission |
 | Paiement | Paiement 17,427 (two « Compte juste », 20 and 50) | — |
-| Paiement | Paiement 4,927 (all four notes) · 8,780 (one « Compte juste ») | — |
+| Paiement | Paiement 4,927 (all four notes) · 8,780 (one « Compte juste », cell of 5 empty) | — |
+| Paiement | Reste 0,008 après 5 DT (only « 0,010 »; ADR-014 example 8, partial-rest choice pending) | Partial |
 | Paiement | Autre montant : 10 DT tapés (« Reste à payer 7,427 ») · Reste 7,427 après 10 DT | Partial |
-| Paiement | Erreur : vente non enregistrée (cart kept, tenders live for a retry) | Error (system) |
-| Paiement | Contrôle : total à 7 chiffres (no covering note) | — |
-| Vendu | 20 DT (rendu 2,570, Arrondi +0,003) · 17,500 (rendu 0,070, +0,003) · compte juste 17,420 (Rien à rendre, −0,007) · carte · 10 DT + carte | Done |
+| Paiement | Autre montant : 17,427 tapés (« Rien à rendre ») · 17,425 tapés, refusé (`Payment.Cash.MultipleOf10`) | Error (input) |
+| Paiement | Erreur : vente non enregistrée (notice in the sheet's message slot, tenders unmoved for a retry) | Error (system) |
+| Paiement | Contrôle : total à 7 chiffres (no note reaches it) | — |
+| Vendu | 20 DT (rendu 2,570, Arrondi 0,003) · 17,500 (rendu 0,070, Arrondi 0,003) · compte juste 17,420 (Rien à rendre, Arrondi −0,007) · carte · 10 DT + carte | Done |
 | Vendu | Imprimante : plus de papier · Imprimante non connectée | Printer out of paper / offline |
 
 - [x] Empty · [x] Error · [x] Printer out of paper / offline · [x] Scale unstable / overload / offline / timeout · [x] No permission · Loading: no spinner anywhere, the after-sale line says « envoyé à l'imprimante », never "printed" (V1.1 rule kept).
 - [ ] **Offline (no server): not applicable** (MVP has no server, as V1.1).
 - **Not redrawn in V2** (V1.1 layout carries over in G3's look, no new decision): scan in progress with highlight timing, search results, line touched (quantity, line discount, remove), line removed with « Remettre », scale zero, missing price, removal refused, the abandon confirmation, the typed-weight keypad. They take the same slots: right-column panels as the weighing sheet, notices in the fixed slot.
 
-### Texts, V2 (new or changed; everything else as V1.1 and `Directions.md` round 1)
+### Texts, V2.1 (new or changed; everything else as V1.1 and `Directions.md` round 1)
 | Resource key | FR | EN | New? (needs OK) |
 |---|---|---|---|
 | Payment.OneTapHint | Un appui enregistre la vente, sauf « Autre montant ». | One tap saves the sale, except "Other amount". | **changed** (was « … dès que le total est couvert. ») |
 | Payment.Exact | Compte juste | Exact amount | no (now the label above the two keys) |
-| Payment.Exact.A11y | Compte juste {0} DT | Exact amount {0} DT | yes (spoken name of each key) |
+| Payment.Exact.A11y | Compte juste, {0} DT | Exact amount, {0} DT | yes (spoken name of each key; comma added in V2.1) |
+| Payment.Cash.MultipleOf10 | Montant en espèces : un multiple de 10 millimes, ou le montant exact dû. | Cash amount: a multiple of 10 millimes, or the exact amount due. | yes, **en attente ADR-014** (§2) |
+| Payment.Typed.NoChange | Rien à rendre | No change to give | no (reuses Payment.Done.NoChange's text) |
+| Checkout.Done.Next | Scannez l'article suivant ou touchez « Nouveau ticket ». | Scan the next item or tap "New ticket". | **changed in V2.1** |
+| Checkout.LastTicket | Dernier ticket {0} (line 2) {1} DT · rendu {2} DT · {3} | Last ticket {0} (line 2) {1} DT · change {2} DT · {3} | **changed in V2.1** (adds the change; « rendu » part only for a cash sale with change) |
 | Payment.Banknote.A11y | {0} DT, rendu {1} DT (« 20 DT, rendu 2,570 DT ») | {0} DT, change {1} DT | **changed** (no « reste » any more) |
 | Payment.Key.Remaining | reste | left | **dropped** (no partial note key) |
 | Payment.NoBanknote | Aucun billet ne couvre ce montant. Pour plusieurs billets, touchez « Autre montant ». | No banknote covers this amount. For several banknotes, tap "Other amount". | yes |
@@ -91,22 +108,24 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Checkout.Scan.Unknown.Title | Code-barres inconnu | Unknown barcode | **changed** (the code moves to the body) |
 | Checkout.Scan.Unknown.Body | {0} · Rien n'a été ajouté. | {0} · Nothing was added. | **changed** (the search advice is the button's job) |
 | Payment.SaveFailed.Title | Vente non enregistrée | Sale not saved | yes |
-| Payment.SaveFailed.Body | Le panier est gardé. Touchez à nouveau le moyen de paiement. | The cart is kept. Tap the payment method again. | yes |
-| Checkout.Done.PrintFailed (cause « imprimante non connectée ») | Impression impossible : imprimante non connectée | Can't print: printer not connected | yes |
+| Payment.SaveFailed.Body | Le panier est gardé. Touchez à nouveau le moyen de paiement. Si cela continue, appelez le responsable. | The cart is kept. Tap the payment method again. If it keeps happening, call the manager. | yes (last sentence added in V2.1) |
+| Checkout.Done.PrintFailed.Offline | Impression impossible : imprimante non connectée | Can't print: printer not connected | yes (key named in V2.1) |
 | Checkout.Done.PrintFailedBody.Offline | La vente est bien enregistrée. Vérifiez le câble et l'alimentation, puis réimprimez. | The sale is saved. Check the cable and power, then reprint. | yes |
 | Checkout.Weigh.Amount | Montant {0} DT | Amount {0} DT | yes |
 
-### Decisions for the product owner (V2)
-1. **Covering notes only, in a two-column drawer grid** (`5 10 / 20 50`, rows without a key not drawn). Recommendation: **yes**. A key that can't finish the sale was a mis-tap waiting to happen, and the column of each note never moves. The press-sourced set (5, 10, 20, 50) is ⚠️ until the compliance researcher confirms it; it is one line of data either way.
+### Decisions for the product owner (V2.1)
+1. **Only the notes that reach the nearest payable amount, in a fixed 2 × 2 drawer grid** (`5 10 / 20 50`, an empty cell where a note doesn't reach). Recommendation: **yes**. A key that can't finish the sale was a mis-tap waiting to happen, and each note always sits in the same cell. The press-sourced set (5, 10, 20, 50) is ⚠️ until the compliance researcher confirms it; it is one line of data either way.
 2. **The total card goes neutral after the sale.** Recommendation: **yes**. It is the only way the change wins without shrinking it, and the card's job ends when nothing is due.
-3. **« Nouveau ticket » in the pay slot after a sale** (instead of a greyed « Encaisser » or an empty slot). Recommendation: **yes**. It answers the loose-item-first ticket; the alternative (an empty slot) is safer by 0 taps but leaves no way to the quick keys except scanning.
-4. **One fixed notice slot in the ticket** (buttons hidden while a notice shows). Recommendation: **yes**. The cashier's place in the lines matters more than two buttons that are one « OK » away.
-5. **« Arrondi » shown signed from the shop's side** (+0,003 / −0,007). Recommendation: **yes**, whatever sign ADR-014 stores.
+3. **« Nouveau ticket » in the pay slot after a sale** (instead of a greyed « Encaisser » or an empty slot). Recommendation: **yes**. It brings back the quick keys for a ticket that starts with a loose item; with an empty slot, the only way back to them is to scan something.
+4. **One fixed notice slot per panel** (ticket buttons hidden while a scan notice shows; the payment error in the payment sheet's message slot). Recommendation: **yes**. The cashier's place in the lines and her finger's place on the tenders matter more than two buttons that are one « OK » away.
+5. **« Arrondi » as ADR-014 §8 prints it** (money received − amount sold: « 0,003 », « −0,007 »), and the sold list in the receipt's order (Total, Arrondi, Espèces reçues). Recommendation: **yes**: the screen and the paper then read the same.
 6. **One-tap hint wording** (above). Recommendation: **« Un appui enregistre la vente, sauf « Autre montant ». »**
 7. **One green per screen** (task « Valider » / « Ajouter au ticket » green, pay slot empty during tasks). Recommendation: **yes**; it is how V1.1's "green = main action only" survives a screen with tasks.
 
 ### Costs, stated
-- The fixed slots and covering-only notes make the sheet change shape with the amount (one row or two). Test with cashiers whether the moving row matters; the column doesn't move.
+- The fixed note grid leaves an empty first row on most totals above 10 DT (≈ 60 px of plain sheet). Test with cashiers whether it reads as space or as "missing keys".
+- The payment sheet's message slot is 96 px (116 at 1024) even when it only holds the one-line hint: that is the price of tenders that never move when the error shows.
+- In the error state the « Compte juste » label gives its place to the notice; the two amount keys stand alone for that moment.
 - « Nouveau ticket » is a live control where the pay button lives; a sloppy double tap on « Carte » can't reach it (≈ 69 px away), but a habit of tapping that slot "to pay" could clear the change before it's read. Watch it in the test.
 - Brand-blue rule bent? No. Blue stays on the four agreed surfaces; V2 removes the card's blue after the sale.
 
@@ -264,16 +283,17 @@ Sky ground wash (OKLCH chroma ≤ 0.035), blue logo tile, blue avatar, blue tota
 | Checkout.NoItems | Aucun article | No items | yes |
 | Checkout.Pay | Encaisser | Take payment | yes |
 | Checkout.Done.Change | Rendu | Change | yes |
-| Checkout.Done.Received | Espèces reçues {0} DT · Total {1} DT | Cash received {0} DT · Total {1} DT | yes |
+| Checkout.Done.Received | Espèces reçues {0} DT · Total {1} DT | Cash received {0} DT · Total {1} DT | **superseded** by the V2.1 sold list (Total / Arrondi / Espèces reçues rows) |
 | Checkout.Done.Sent | Ticket envoyé à l'imprimante | Receipt sent to the printer | yes (V1.1, replaces « Impression du ticket… ») |
 | Checkout.Done.SentBody | Ticket {0} · vente enregistrée. Rien n'est sorti ? Réimprimez. | Ticket {0} · sale saved. Nothing came out? Reprint. | yes (V1.1) |
 | Checkout.Done.PrintFailed | Impression impossible : plus de papier | Can't print: out of paper | **changed** from Sale finalisation l.166 (« Vente enregistrée. Impression impossible : (cause) »): split in a title and the line below |
 | Checkout.Done.PrintFailedBody | La vente est bien enregistrée. Changez le rouleau, puis réimprimez. | The sale is saved. Change the roll, then reprint. | yes |
-| Checkout.Done.Next | Scannez l'article suivant pour commencer un nouveau ticket. | Scan the next item to start a new ticket. | yes |
+| Checkout.Done.Next | Scannez l'article suivant pour commencer un nouveau ticket. | Scan the next item to start a new ticket. | **changed in V2.1** (see the V2.1 texts table) |
 
 ## Versions
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | V1 | 2026-12-05 | First version: 10 walkthrough states for the shop 01 visit + 7 device, error and permission states, at 1366×768 and 1024×768 | — |
+| V2.1 | 2026-12-06 | Reviewer's pass, new file (V2 kept). Settlement on the nearest payable amount (ADR-014 §2–§4): cash kept rounded half away from zero, change derived from it (20 DT on 17,425 → 2,570); only the upper « Compte juste » key under 10 millimes (`reste8`). Fixed 2 × 2 note grid, empty cells for notes that don't reach the amount. « Vente non enregistrée » in the payment sheet's fixed message slot, with « Si cela continue, appelez le responsable. »; tenders identical in position with and without it. Refused typed amount (`refus`) and exact typed amount (`exact`). Hint, notice bodies and card hint 18 px; two-row card key. Sold list Total / Arrondi / Espèces reçues (§8). Last-ticket line with the change; `Checkout.Done.Next` reworded; neutral text selection. Audit: ADR-014 examples recomputed, tender positions compared. 27 states. | Reviewer, via the lead |
 | V2 | 2026-12-06 | Checkout **and Payment** redrawn in direction G3 (product owner's choice), 24 states. Weak points fixed: covering banknotes only, set as data (5/10/20/50, press ⚠️), two-column drawer grid; change leads after the sale (total card neutral, 40 px vs change 104 px); key consequences 18 px word / 26 px ink figure; pay slot rule (« Encaisser » only when something is due, « Nouveau ticket » after a sale); fixed 72 px notice slot (lines measured at the same y with and without a notice). Cash rounding en attente ADR-014: two « Compte juste » keys, change rounded to 10 millimes, « Arrondi » in the sold state. New states: small ticket, round total, typed amount, partial, save failed, card, mixed, printer offline, weighing set and PIN in G3. In-page audit (`#audit`). | Lead (G3 critique, cash-rounding review), product owner (G3, 2026-12-06) |
 | V1.1 | 2026-12-05 | Default after-sale « Ticket envoyé à l'imprimante » (no spinner); printer states only for status-reporting connections. « Remettre » only for unit lines without discount; weighed removal state. Scale zero and timeout → manual weight. Weighing state marked pending decision 1. « ≤ 3 » caption and Payment brief. Negative stock and missing-price states. Error sound. Copy: « Ligne supprimée : … », « Code du responsable requis. », « sam. 5 déc. ». Targets ≥ 48 px. One colour rule per meaning; destructive actions neutral; panel close « × » removed (« Annuler » kept). | Reviewer, via the lead |
