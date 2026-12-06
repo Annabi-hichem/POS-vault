@@ -30,7 +30,7 @@ If one of these changes, the requirements listed against it change with it. The 
 - RCPT-050, 051, 052, 053: refund as its own ticket, negated lines and payments, §4;
 - RCPT-090: the payload is derived from the §2 number format.
 
-**[[ADR-012 Users roles and permissions]] (proposed):**
+**[[ADR-012 Users roles and permissions]] (accepted 2026-12-06):**
 - RCPT-012: the ticket's cashier is the user at payment (USER-016, §7);
 - RCPT-060: the audit entry is written before the action, §6, USER-052;
 - RCPT-080: the printer profile is a Manager-only `Settings` action, §2.

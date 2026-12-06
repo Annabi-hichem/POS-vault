@@ -14,7 +14,7 @@ date: 2026-12-06
 - **Rejected input.** The product owner first proposed typing what was received and what was given back on every cash sale. The lead advised against it and the product owner agreed: it breaks the one-tap rule ([[Sale finalisation]], "One-tap tenders and mis-taps"; [[Checkout]] decisions 1 and 4), doubles the typing at 20–50 customers a day, and the change is computable.
 - **Settings or code.** [[ADR-013 Shop fiscal settings]] §1 (proposed, l.52–56): a setting only for what differs per shop; rules are code. Its l.76 and follow-up 4 (l.187) still keep the cash-rounding opt-in in `StoreSettings` until Q16. This ADR settles that point (§6).
 
-The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Two points inside it are still the product owner's to choose; each is marked **« choix du product owner en attente »** with the recommended option written in.
+The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Four points inside it are still the product owner's to choose (listed in Status); each is marked **« choix du product owner en attente »** with the recommended option written in.
 
 ## Decision
 
@@ -39,22 +39,25 @@ The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: acce
 - When the cash due ends in 0, there is one key.
 - When the lower payable amount would be 0 (a cash due under 10 millimes), only the upper key shows.
 - **The lower key** keeps 17,420; the shop gives up 7 millimes. **The upper key** keeps 17,430; the shop keeps 3 more. No change is given either way.
+- **The keys are the only discretion.** Settling below the nearest payable amount needs the lower key; keeping above it needs the upper key. Banknotes and typed amounts follow the nearest payable amount (§4).
 - Each key has an accessible name that says both: « Compte juste, 17,420 DT » (texts in "Changes").
 
 ### 4. A banknote key or a typed amount
 For cash handed over **T** (cumulative, §1) on a cash due **d**:
-- **T below the lower payable amount:** a partial tender. Nothing commits; d − T stays due, exact. Nothing is rounded yet.
 - **T equal to the exact cash due** (typed): settled with no rounding (§2).
-- **T equal to the lower payable amount:** settled, as the lower key. Cash kept = T, change = 0. **This holds for a banknote key too:** 5,008 paid with « 5 DT » keeps 5,000, with `CashRounding` +8. *(M5, **choix du product owner en attente**; recommended: keep. The other way, the panel would show « reste 0,008 », which no coin in use can pay.)*
 - **T at or above the nearest payable amount:** settled. **Cash kept = the nearest payable amount; change = T − cash kept.**
-- In short: cash kept = the smaller of T and the nearest payable amount. Only the upper « Compte juste » key keeps more than the nearest payable amount.
+- **Any other T is a partial tender**, including T equal to a lower payable amount that is below the nearest one. Nothing commits; d − T stays due, exact, and the keys show the payable amounts around it. Nothing is rounded yet.
+  - **If the payment sheet shows only notes that reach the nearest payable amount** (Checkout V2, designer's decision 1, pending the product owner), a note key never makes a partial tender below it: there is no « 5 DT » key on 5,008. The case below is then reached only by typing 5,000 through « Autre montant », or not at all.
+  - Example: 5,008 with 5,000 handed over leaves « reste 0,008 », and only the « 0,010 » key shows (§3). The customer adds a 10-millime coin: cash handed over 5,010, kept 5,010, `CashRounding` −2. Or the shop lets the 8 millimes go: « Annuler », then the lower key « 5,000 » (or the cashier taps « 5,000 » instead of « 5 DT » in the first place).
+  - *(M5, **choix du product owner en attente**; recommended: partial, as written. Reason in open point 3.)*
+- In short: a banknote or typed amount keeps the nearest payable amount (or the exact due). Only the « Compte juste » keys keep anything else.
 - **At exactly 5 millimes, the cash kept rounds away from zero:** 17,425 paid with 20 DT keeps 17,430 and gives back 2,570. The change is derived from the cash kept, never rounded on its own.
   - **Why round the cash kept, not the change:** the cash kept is the fiscal amount (on the `Cash` row and in the Z's expected cash), so it gets the rule. The same function rounds a refund (§7). So **for a sale paid with a banknote**, a full refund gives back exactly the cash kept: 17,430 for a 17,425 sale. Rounding the change half away from zero (75 → 80) would keep 17,420 on that sale and pay back 17,430 on its refund.
   - Cost: at exactly 5 the shop keeps 5 millimes on a sale. With an even spread of last digits, that is about +0,5 millime per note-paid ticket: about 25 millimes a day at 50 tickets.
 - A typed amount keeps its « Valider » (decision 4), which shows the change before the commit.
 - **No 10-millime coin for the change.** If the drawer can't make the change shown, the cashier keeps the shortfall. The till recorded the change it showed, so the drawer is over and the Z's cash difference shows it ([[Legal & Fiscal Compliance]] l.62).
 
-**The one-tap rule changes with this.** Today: "the tender that makes the payments cover the amount due commits". With rounding, a cash tender commits when the cash handed over **reaches the lower payable amount** (or equals the exact cash due), and « Carte » commits by covering the rest exactly. This rewords a product-owner decision (decision 4); its effect is the same: one tap commits once nothing payable is left. Changes listed below.
+**The one-tap rule changes with this.** Today: "the tender that makes the payments cover the amount due commits". With rounding, a cash tender commits when the cash handed over **reaches the nearest payable amount** (or equals the exact cash due); a « Compte juste » key commits at its own amount; « Carte » commits by covering the rest exactly. This rewords a product-owner decision (decision 4); its effect is the same: one tap commits once nothing payable is left. With notes shown only when they reach the nearest payable amount (Checkout V2 decision 1, pending), it reduces to: **every key commits in one tap, except « Autre montant »**, which keeps its « Valider ». Changes listed below.
 
 ### 5. The rounding line
 - The difference between the ticket total and what was paid (cash kept + card) is recorded **automatically on its own payment row**, method `CashRounding`. `Amount` = ticket total − Σ other payments. It is between **−9 and +9 millimes**, never 0 (no row when there is no rounding).
@@ -62,14 +65,18 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
   - **Negative:** the shop kept more than the total.
 - **The payments still sum exactly to the ticket total.** This is today's `Finalise` check, unchanged.
 - **The ticket total stays exact. VAT is unchanged:** computed on the ticket total by BR-007, as for any ticket. The rounding settles the payment; it doesn't change a price.
-- **A gap of 10 millimes or more is not rounding.** It is a ticket discount, with its permission (`TicketDiscount`: override for a Cashier, [[Users & Roles]] l.74; [[ADR-012 Users roles and permissions]] §2). §4 enforces this: a tender below the lower payable amount never settles.
+- **A gap of 10 millimes or more is not rounding.** It is a ticket discount, with its permission (`TicketDiscount`: override for a Cashier, [[Users & Roles]] l.74; [[ADR-012 Users roles and permissions]] §2). §3 and §4 enforce this: nothing settles below the lower payable amount.
 - **Who computes it:** a pure function in Pos.Domain (`CashSettlement`), called by the cart for the screen. The cashier never types a rounding amount.
-- **`TicketFinalisation` re-checks the settlement** before writing, with d = ticket total − Σ card:
-  - `Cash.Amount + Cash.Change = Cash.Tendered`;
-  - `Cash.Amount` is one of the payable amounts of d, or d itself (the §2 exception);
-  - `Change > 0` ⇒ `Cash.Amount` = the nearest payable amount of d;
-  - at most one `CashRounding` row, only with a `Cash` row, between −9 and +9, never 0;
-  - Σ payments = ticket total.
+- **`TicketFinalisation` re-checks the settlement** before writing, with d = ticket total − Σ card.
+  - **Sales:**
+    - `Cash.Amount + Cash.Change = Cash.Tendered`;
+    - `Cash.Amount ≠ 0`;
+    - `Cash.Amount` is one of the payable amounts of d, or d itself (the §2 exception);
+    - `Change > 0` ⇒ `Cash.Amount` = the nearest payable amount of d.
+  - **Refunds:**
+    - `Cash.Amount` = the nearest payable amount of d: never d itself, never the other payable amount;
+    - `Tendered` and `Change` are null.
+  - **Both:** at most one `CashRounding` row, only with a `Cash` row, between −9 and +9, never 0; Σ payments = ticket total.
   - **On any failure it refuses: nothing is written and no number is used**, like the other `Finalise` validations ([[Sale finalisation]], diagram, "validate" step).
 - **No audit entry, no new permission.** Settling cash is part of the `Sale` action (yes for every role, audited "record"). The `CashRounding` row on a ticket that carries `CashierId` is the record (ADR-012 §6). The [[Users & Roles]] `Sale` row must say so (Changes), because its l.93 makes any unlisted action Manager-only.
 
@@ -114,7 +121,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - Why print it: without it, the customer sees 3 millimes the receipt doesn't explain. Whether it must be printed is Q16b; it costs one row either way.
 
 ### 11. Business rule
-**BR-014** (to add on acceptance): *Cash is settled in multiples of 10 millimes, or at the exact amount due when it is typed. « Compte juste » offers the two payable amounts around what is still due. A cash tender below the lower payable amount stays partial. Any other cash tender keeps the smaller of the cash handed over and the cash due rounded to 10 millimes half away from zero (never 0 when something is due), and gives the rest as change. Refunds give back the cash due rounded the same way. The difference from the ticket total (−9 to +9 millimes) is its own `CashRounding` payment row: the ticket total and its VAT never change. A gap of 10 millimes or more is a discount, not rounding. Card amounts are exact.* Source: ADR-014 (assumption A4, Q16).
+**BR-014** (to add on acceptance): *Cash is settled in multiples of 10 millimes, or at the exact amount due when it is typed. « Compte juste » offers the two payable amounts around what is still due, and each key settles at its amount. Any other cash tender settles only when the cash handed over reaches the cash due rounded to 10 millimes half away from zero (never 0 when something is due), or equals the exact due; it keeps that amount and gives the rest as change. Below it, the tender stays partial. Refunds give back the cash due rounded the same way. The difference from the ticket total (−9 to +9 millimes) is its own `CashRounding` payment row: the ticket total and its VAT never change. A gap of 10 millimes or more is a discount, not rounding. Card amounts are exact.* Source: ADR-014 (assumption A4, Q16).
 
 ## Worked examples
 All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always equals the ticket total. Receipts print « Arrondi » as −`Amount` (§8).
@@ -128,7 +135,8 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | 5 | 17,423 DT, « 20 DT » key | 17,420 / 20,000 / 2,580 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 20,000 · Rendu 2,580 |
 | 6 | 17,425 DT, « 20 DT » key (exactly 5) | 17,430 / 20,000 / 2,570 | `CashRounding` −5 | 17,425 | Arrondi 0,005 · Espèces 20,000 · Rendu 2,570 |
 | 7 | 17,423 DT, customer hands 17,430 (typed) | 17,420 / 17,430 / 10 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 17,430 · Rendu 0,010 |
-| 8 | 5,008 DT, « 5 DT » key (M5) | 5,000 / 5,000 / 0 | `CashRounding` +8 | 5,008 | Arrondi -0,008 · Espèces 5,000 |
+| 8 | 5,008 DT, 5,000 typed through « Autre montant » (partial, « reste 0,008 »; no « 5 DT » key if Checkout V2 decision 1 holds), then « 0,010 » for the customer's 10-millime coin (M5) | 5,010 / 5,010 / 0 | `CashRounding` −2 | 5,008 | Arrondi 0,002 · Espèces 5,010 |
+| 8b | 5,008 DT, the shop lets 8 millimes go: lower key « 5,000 » | 5,000 / 5,000 / 0 | `CashRounding` +8 | 5,008 | Arrondi -0,008 · Espèces 5,000 |
 | 9 | 17,427 DT, customer pays exactly, 17,427 typed (Point 1) | 17,427 / 17,427 / 0 | none | 17,427 | Espèces 17,427 |
 | 10 | Mixed, 17,427 DT: « 10 DT » key (partial; keys now « 7,420 » / « 7,430 »), then « Carte » | 10,000 / 10,000 / 0 | `Card` 7,427 | 17,427 | Espèces 10,000 · Carte 7,427 |
 | 11 | Refund of one cash-paid line of 2,427 DT | −2,430 / — / — | `CashRounding` +3 | −2,427 | Arrondi -0,003 · Espèces rendues 2,430 |
@@ -158,7 +166,7 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 ### Compromises (each with its real fix)
 | # | Compromise | Why accepted now | Real fix → Feature Backlog (lead to add) | Trigger |
 |---|---|---|---|---|
-| C1 | **Cashier discretion within 9 millimes, with no control.** A cashier who taps the lower key when the customer handed the upper amount can pocket up to 10 millimes; the drawer still balances. At most about 0,500 DT a day at 50 cash tickets. | It is the practice at the counter; the amounts are tiny; every rounding is already on a row with the cashier | **"Cash rounding per cashier":** the X and Z reports show the count and sum of `CashRounding` rows per cashier. It shows a pattern (one cashier's rounding always against the shop); it can't prove an individual skim. The data exists; it's a query and a report line | A pilot shop where someone other than the owner works the till, or the owner asks |
+| C1 | **A 10-millime choice per ticket, with no control.** The two keys let the cashier pick either payable amount. A cashier who taps the lower key when the customer handed the upper amount can pocket up to 10 millimes; the drawer still balances. At most about 0,500 DT a day at 50 cash tickets. | It is the practice at the counter; the amounts are tiny; every rounding is already on a row with the cashier | **"Cash rounding per cashier":** the X and Z reports show the count and sum of `CashRounding` rows per cashier. It shows a pattern (one cashier's rounding always against the shop); it can't prove an individual skim. The data exists; it's a query and a report line | A pilot shop where someone other than the owner works the till, or the owner asks |
 | C2 | **No sub-10 coins in a tender with change.** With Point 1, an exact payment is recorded. What remains: a customer who hands over 1, 2 or 5-millime coins **and** expects change (17,505 on 17,427) can't be recorded as such; the cashier types the nearest multiple of 10, and the drawer differs by the sub-10 part. | These coins are not in practical use ([[Legal & Fiscal Compliance]] l.43, ⚠️); a tender that mixes them with change is rarer still | **"Cash below 10 millimes":** accept any typed cash amount to the millime; the rounding rule applies only to what is left | A pilot shop takes 1, 2 or 5-millime coins in such tenders, or the accountant (Q16e) says any legal-tender amount must be recordable |
 
 ## Changes to accepted text
@@ -194,9 +202,9 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 6. **[[Sale finalisation]]** (cited by section; its line numbers move):
    - diagram, step "insert Payments": "cash rounding if on" → "`CashRounding` when not 0 (BR-014)";
    - diagram, step "validate": add the settlement re-check of §5;
-   - header change note, decision 4 text, and "One-tap tenders and mis-taps", "The rule": "the tender that covers the amount due commits" → "the tender that brings the cash handed over to the lower payable amount (or the exact amount due), or « Carte » for the rest, commits" (**a rewording of a product-owner decision**: same effect, needs the product owner's OK);
+   - header change note, decision 4 text, and "One-tap tenders and mis-taps", "The rule": "the tender that covers the amount due commits" → "a « Compte juste » key, cash that brings the cash handed over to the nearest payable amount (or the exact amount due), or « Carte » for the rest, commits"; with covering-only notes (Checkout V2 decision 1), simply "every key commits in one tap, except « Autre montant »" (**a rewording of a product-owner decision**: same effect, needs the product owner's OK);
    - "The rule", « Compte juste » bullet: two keys, the payable amounts around what is still due (one when it ends in 0; upper only when the lower is 0);
-   - "The rule", banknote bullet: cash kept = the smaller of the cash handed over and the nearest payable amount; change = the rest;
+   - "The rule", banknote bullet: settles when the cash handed over reaches the nearest payable amount, which it keeps; change = the rest; below it, partial;
    - "The rule", cash-row bullet: `Amount` = cash kept, `Tendered` and `Change` multiples of 10 (or the exact due);
    - mis-tap table: new row "wrong « Compte juste » key": records right except the rounding split; drawer off by 10 millimes; nothing to recover;
    - "Rules this flow relies on": add BR-014; the ADR-010 §8 entry becomes ADR-014.
@@ -225,8 +233,9 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
     - Receipt V1.1.html l.149 (the "not drawn" note) and l.288 (`paid - total` computes the change: it must use the cash kept and print the « Arrondi » row). The history row (l.115) and Receipt V1.html stay as history.
 12. **[[Checkout]] and Directions** (ux-designer):
     - « Compte juste » as two keys, each with its accessible name (`Payment.Exact.A11y`); Directions.md l.103 (one-tap rule, reworded as in item 6), l.111, l.131 (`Payment.Exact`);
-    - **`Payment.OneTapHint`** (Directions.md l.130), « Un appui enregistre la vente dès que le total est couvert. »: with rounding, the total is never "covered" by the lower key. Proposed: « Un appui enregistre la vente dès que le montant est réglé. » / "One tap saves the sale once the amount is settled." **A change to a product-owner decision's wording: needs the product owner's OK;**
-    - banknote preview (Directions.md l.104, « rendu 2,573 »): the rounded change, « rendu 2,570 »; a key equal to the lower payable amount previews as settling (example 8);
+    - **`Payment.OneTapHint`** (Directions.md l.130), « Un appui enregistre la vente dès que le total est couvert. »: with rounding, the total is never "covered" by the lower key. Proposed (the designer's, Checkout V2): « Un appui enregistre la vente, sauf « Autre montant ». » / "One tap saves the sale, except "Other amount"." Not « … dès que le montant est réglé »: whether the amount is settled is exactly what the cashier is trying to judge (reviewer). **True only with covering-only notes** (Checkout V2 decision 1): a note that left something due would be a tap that saves nothing. **A change to a product-owner decision's wording: needs the product owner's OK;**
+    - banknote preview (Directions.md l.104, « rendu 2,573 »): the rounded change, « rendu 2,570 »; a note below the nearest payable amount is not shown (conditional on Checkout V2 decision 1);
+    - Directions.md l.286: « Rendu 2,573 DT » → « Rendu 2,570 DT », and the singular « Compte juste » → the two keys;
     - `Payment.Banknote.A11y` example (Directions.md l.334): « 20 DT, rendu 2,570 DT »;
     - Checkout.md l.49 « Rendu 2,573 DT » → « Rendu 2,570 DT »; Checkout V1.1.html l.481 `2,573` → `2,570` (Checkout V1.html stays as history).
 13. **[[Questions for the accountant]] Q16** (compliance-researcher): the rewording already covers sub-questions 16b–16e. Left: the "Pourquoi" (l.94) still says « l'arrondi est aujourd'hui désactivé par défaut »; with ADR-014 it reads « le logiciel arrondit par défaut (hypothèse A4) ; aucun magasin ne vend avant votre réponse ».
@@ -242,16 +251,15 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | A cash due of 1–4 (or a refund of −1…−4) gives a nearest payable amount of ±10, never 0 | `BR014_Nearest_payable_never_zero_for_nonzero_due` |
 | Keys: payable amounts around what is still due; one key on a due ending in 0; upper only under 10; after a 10 DT partial, 7,420 / 7,430 | `BR014_Exact_keys_are_payable_amounts_around_due` |
 | Lower key: rounding +7; upper key: rounding −3 | `BR014_Exact_keys_record_rounding_either_way` |
-| « 5 DT » on 5,008 settles at 5,000, rounding +8 (M5) | `BR014_Tender_equal_to_lower_payable_settles` |
-| Typed 17,430 on 17,423 gives 10 back | `BR014_Typed_tender_keeps_smaller_of_tender_and_nearest` |
+| 5,000 handed over on 5,008 stays partial; only « 0,010 » shows; then 5,010 kept, rounding −2 (M5) | `BR014_Tender_below_nearest_payable_stays_partial` |
+| Typed 17,430 on 17,423 gives 10 back | `BR014_Tender_at_or_above_nearest_keeps_nearest` |
 | Cash handed over is cumulative across cash tenders | `BR014_Cash_handed_over_is_cumulative` |
-| A tender below the lower payable amount is partial | `BR014_Tender_below_lower_payable_is_partial` |
 | A typed amount equal to the exact due is recorded with no rounding row (Point 1) | `BR014_Typed_exact_due_recorded_without_rounding` |
 | Any other typed amount not a multiple of 10 is refused | `BR014_Typed_cash_must_be_multiple_of_10_or_exact_due` |
 | Card is exact; mixed cash + card rounds nothing | `BR014_Card_part_is_never_rounded` |
 | Ticket total and VAT lines equal those of the same cart paid by card | `BR014_Rounding_changes_neither_total_nor_vat` |
 | Payments sum to the ticket total, sale and refund | `BR014_Payments_sum_to_ticket_total` |
-| `Finalise` refuses an inconsistent settlement (change ≠ tendered − amount, amount not payable, change with a non-nearest amount); nothing written, no number used | `BR014_Finalise_refuses_inconsistent_settlement` |
+| `Finalise` refuses an inconsistent settlement; nothing written, no number used. Sales: change ≠ tendered − amount, a zero cash amount, an amount neither payable nor the exact due, change with a non-nearest amount. Refunds: an amount other than the nearest payable (the exact due or the other payable amount), a non-null `Tendered` or `Change` | `BR014_Finalise_refuses_inconsistent_settlement` |
 | At most one `CashRounding` row, only with a `Cash` row | `BR014_At_most_one_rounding_row_only_with_cash` |
 | Refund of 2,427 gives back 2,430, rounding +3 | `BR014_Refund_cash_rounds_to_nearest` |
 | Receipt and Z print −`Amount`; the printed column sums | `BR014_Rounding_printed_as_received_minus_sold` |
@@ -261,10 +269,20 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 ## Open points
 1. **Midpoint (refines the agreed design, doesn't change it).** §4 rounds the **cash kept**, not the change. At exactly 5 the two differ: rounding the change half away from zero gives 80 back on 17,425 paid with 17,500; this ADR gives 70. Recommendation: this ADR's rule, so a banknote-paid sale and its full refund mirror exactly (reason in §4).
 2. **Point 1, exact typed amount** — **choix du product owner en attente.** Recommended: accept it (§2), because 1, 2 and 5-millime coins are legal tender and a till that can't record an exact payment would invent a rounding. Alternative: refuse it, and C2 grows back to "no exact cash below 10 millimes".
-3. **M5, banknote equal to the lower payable amount settles** — **choix du product owner en attente.** Recommended: keep (example 8), because the alternative leaves « reste 0,008 » that no coin in use can pay.
+3. **M5, a banknote or typed amount equal to a lower payable amount below the nearest one** — **choix du product owner en attente.**
+   - (a) **It stays partial** *(recommended, written in §4)*. On 5,008 with 5,000 handed over, « reste 0,008 » shows with the « 0,010 » key only. If Checkout V2 decision 1 holds, there is no « 5 DT » key on 5,008, so this only happens through « Autre montant ». Either the customer adds a 10-millime coin and the shop collects 2 more (example 8), or the shop lets 8 go with « Annuler » + « 5,000 » (two more taps), or the cashier taps « 5,000 » instead of « 5 DT » in the first place (no extra tap).
+   - (b) **It settles at the lower amount**: one tap, and the shop gives up 5–9 millimes without the customer being asked for a coin.
+   - **Why (a):** one rule per path. The keys are the only discretion (§3); notes and typed amounts follow the nearest payable amount. Every rounding against the shop above 5 millimes then traces to an explicit lower-key tap, which is what C1's report would look for. The cost of (a) falls only on a cashier who taps the note out of habit and then forgives the millimes, and the lower key on the same panel avoids it. *(The first version of this ADR recommended (b) because « reste 0,008 » couldn't be paid with the coins in use. That was wrong: a 10-millime coin pays it, keeping 5,010.)*
 4. **Typed amount equal to the upper payable amount on a cash due ending in 1–4** gives 10 millimes back (example 7). Recommendation: keep; the confirm shows the change, and the upper key exists for "keep it".
 
 ## Status
-proposed (2026-12-06; revised the same day after the review). Direction agreed by the product owner the same day, relayed by the lead. A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Decided before or together with ADR-013 ("Sequencing"). Pilot gate: Q16 answered before the first real sale (§6).
+proposed (2026-12-06; revised twice the same day after the reviews). Direction agreed by the product owner the same day, relayed by the lead.
+**Four product-owner choices pending (« choix du product owner en attente »), the recommended option written in:**
+1. Point 1: accept a typed cash amount equal to the exact due (§2; open point 2).
+2. M5: a note or typed amount below the nearest payable amount stays partial (§4; open point 3).
+3. The decision-4 rewording of the one-tap rule (§4, "The one-tap rule changes with this"; Changes item 6).
+4. The `Payment.OneTapHint` text, « Un appui enregistre la vente, sauf « Autre montant ». » (Changes item 12), which depends on Checkout V2 decision 1 (covering-only notes).
+
+ A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Decided before or together with ADR-013 ("Sequencing"). Pilot gate: Q16 answered before the first real sale (§6).
 
 Sources: [[Legal & Fiscal Compliance]], "Cash denominations and cash rounding (added 2026-12-06)" (l.39–62, all ⚠️: press citing the Banque Centrale, no BCT text read). Main article: [Tunisie Numérique, 06/05/2026](https://www.tunisienumerique.com/tunisie-les-pieces-de-1-2-et-5-millimes-toujours-en-circulation-malgre-leur-quasi-disparition/), whose 2025 table by denomination the compliance note extracted (l.39–40).

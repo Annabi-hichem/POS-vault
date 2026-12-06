@@ -32,7 +32,7 @@ updated: 2026-12-06
 ### Banknotes and coins in circulation
 | Finding | Source (date) | Status |
 |---|---|---|
-| **Banknotes in circulation at end 2025: 5, 10, 20 and 50 DT**, nothing else. Values outstanding: 50 DT 8 805 MDT, 20 DT 12 939 MDT, 10 DT 4 512 MDT, 5 DT 94 MDT. | Tunisie Numérique (06/05/2026), table from "a recent BCT report" (2025 data) | ⚠️ (press quoting the BCT) |
+| **Banknotes in circulation at end 2025: 5, 10, 20 and 50 DT**, nothing else. Values outstanding: 50 DT 8 805.0 MDT, 20 DT 12 939.2 MDT, 10 DT 4 512.5 MDT, 5 DT 94.5 MDT. | Tunisie Numérique (06/05/2026), table from "a recent BCT report" (2025 data) | ⚠️ (press quoting the BCT) |
 | Recent banknote issues, all circulating **alongside** the older notes of the same value (no withdrawal announced): 50 DT type 2022 from 23/09/2025; 10 DT type 2020 reprint from 17/10/2025; 20 DT type 2017 reprint from 16/02/2026; **5 DT type 2022 from 10/04/2026**, « ayant cours légal et pouvoir libératoire ». | L'Économiste Maghrébin (10/04/2026); allAfrica (24/09/2025); webdo (search summaries) | ⚠️ |
 | **No 100 DT note.** The only mention found is a 2016 article saying one was "under study". | webdo (2016); no BCT issue found | ⚠️ (absence) |
 | **5 DT exists both as a coin and as a note**, both outstanding in 2025 (coins 149 MDT, notes 94 MDT). The 5 DT and ½ DT coins were (re)issued from 23/03/2022 « ayant cours légal et pouvoir libératoire », alongside the existing coins. | Tunisie Numérique (06/05/2026); managers.tn (07/04/2022, quoting the BCT communiqué of 21/03/2022) | ⚠️ |

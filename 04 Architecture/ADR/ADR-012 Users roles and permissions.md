@@ -1,6 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
+accepted: 2026-12-06
 ---
 # ADR-012 Users, roles and permissions
 
@@ -224,9 +225,11 @@ Two review findings land here:
 
 ## Conflicts and notes on other notes
 - **[[ADR-008 Hardware abstraction]] §3** (accepted): "manager role" for manual weight is what Sprint 1 implements (§3). No note needed unless the Sprint 4 choice moves away from (a).
-- **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1** (proposed): reworded on 2026-12-03 to "at most one open session per till". No conflict left.
+- **[[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1** (accepted 2026-12-06): reworded on 2026-12-03 to "at most one open session per till". No conflict left.
 - **[[Legal & Fiscal Compliance]] l.77** still proposes a no-op `IFiscalRecorder`. [[ADR-007 Solution structure]] now carries a dated note replacing it: `TicketFinalisation` is the only writer of ticket rows, and Z close is the second fiscal seam (Team review #13). Updating l.77 is the compliance-researcher's job.
 - **[[Users & Roles]]:** the product-analyst aligns the spec with this ADR (the `ProductEdit` rename, audit when the action happens, manual weight (a) for Sprint 1).
 
 ## Status
-proposed (2026-12-03; revised the same day after the D1 review). Accept after the overnight re-read and a review (Team review decision 3). §8 stays open until Sprint 8.
+**accepted 2026-12-06** by the product owner, after the overnight re-read and the D1 review. §8 (recovery code) stays open until Sprint 8; its constraint (checkable outside the database) is accepted.
+
+History: proposed 2026-12-03; revised the same day after the D1 review.

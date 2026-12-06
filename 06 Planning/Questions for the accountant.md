@@ -82,7 +82,7 @@ lang: fr
     Est concernée toute vente en espèces dont le total ne finit pas par 0 (en général, dès qu'il y a un article pesé).
     **Ce que le logiciel propose d'enregistrer :**
     - le **total du ticket reste exact** (17,427 DT), et la **TVA est calculée sur ce total exact**, par taux, comme pour toute vente ;
-    - le montant encaissé en espèces est toujours un multiple de 10 millimes (17,430 ou 17,420 DT) ;
+    - le montant encaissé en espèces est toujours un multiple de 10 millimes (17,430 ou 17,420 DT), sauf paiement exact (voir 16e) ;
     - l'écart, **au plus 9 millimes dans un sens ou dans l'autre**, est enregistré automatiquement comme une **ligne de paiement distincte « Arrondi »** sur le ticket (ici 3 millimes en faveur du magasin, ou 7 millimes en faveur du client) ; il n'est ni une remise ni un supplément de prix ;
     - le **rapport Z** affiche le **total des arrondis de la journée**, avec les montants par mode de paiement.
     **Questions :**

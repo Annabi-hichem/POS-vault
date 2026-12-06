@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 ## Waiting on the product owner
 Only you can do these. Oldest first.
-- [ ] **Re-read and accept ADR-012, then ADR-013** (the overnight wait has passed for 012; 013 was written 2026-12-05). Sprint 1 is blocked until both are accepted. *ADR-011 accepted 2026-12-06; BR-004 and BR-010 rewritten, BR-011 added.*
+- [ ] **Decide ADR-014 (cash rounding) and ADR-013** (014 before or with 013; 014's earliest acceptance 2026-12-07). Sprint 1 is blocked until both are accepted. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*
 - [ ] **GitHub settings (Sprint 0 task 8):** squash merging only, PR title + description as the default message, automatically delete head branches. Before the next PR.
 - [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
@@ -35,9 +35,9 @@ Only you can do these. Oldest first.
 | Product owner | you | decisions, merges | see "Waiting on the product owner" | — | accept ADR-011/012/013; validate mockups |
 | Lead (PM, tech lead) | main session | shared notes: Sprint Plan, Progress, Home, Open Questions; code with test-engineer | PR checks, review fixes, this round | running | — |
 | Design | ux-designer | `05 Design/` | **direction rounds 1–2**: 8 visual directions A–H on Checkout and Payment, `05 Design/Directions/`; no violet; Fluent 2 digest in `05 Design/References/` | done 2026-12-06; designer recommends F « Affiche » | your pick (+ font, after-sale placement, fixed banknote keys, inert pay slot); reviewer on the full set in the chosen direction | your pick, then every screen of the inventory in that direction |
-| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: interview guide receipt questions, backlog "Arabic receipt as raster image", Payments spec |
+| Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: align Users & Roles with accepted ADR-012 (`ProductEdit` rename, audit when the action happens, manual weight (a) for Sprint 1) and the remaining "ADR-012 (proposed)" mentions in Receipts & Printing (l.107, l.141, l.155, l.239); interview guide receipt questions and cash-handling questions (how the shop settles millimes, which direction, whether it has 10-millime coins for change; ADR-014 review M4), backlog "Arabic receipt as raster image", Payments spec |
 | Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4, then review fixes (double tap, printing, mis-taps, card rule) | done 2026-12-05 | your 3 flow decisions (weight at the tap, wrong method, card) |
-| Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5a–c, Q19 extended, Q20–Q23, call order; Legal & Fiscal Compliance sources | done 2026-12-05 | after the call: record answers (expert opinion unless he cites a text) |
+| Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5a–c, Q19 extended, Q20–Q23, call order; Legal & Fiscal Compliance sources | done 2026-12-05 | after the call: record answers (expert opinion unless he cites a text); Legal & Fiscal Compliance l.77 (no-op `IFiscalRecorder` replaced, ADR-012 accepted) |
 | Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7 merged (PR #7); CLAUDE.md team model (#6) and no-violet merged; `main` = `35d4bea`, no open branch | idle | task 9 learning notes; Sprint 0 bilan |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
@@ -85,8 +85,8 @@ gantt
 ### ADRs ([[ADR Index]])
 | Status | ADRs |
 |---|---|
-| Accepted | 001–011 (011 on 2026-12-06) |
-| Proposed | 012 (overnight wait passed), 013 (written 2026-12-05) |
+| Accepted | 001–012 (011 and 012 on 2026-12-06) |
+| Proposed | 013 (written 2026-12-05), 014 cash rounding (written and reviewed 2026-12-06; 4 choices for you; decide before or with 013; earliest acceptance 2026-12-07) |
 
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |

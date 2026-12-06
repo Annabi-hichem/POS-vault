@@ -15,13 +15,24 @@ status: idea
 - **No violet** *(product owner, 2026-12-06)*: no violet, purple, lavender, plum, mauve or violet-leaning indigo anywhere (accent, ground, gradient, tint); it reads as "not human"
 - **Status only when the till can know it** *(proposed 2026-12-05)*: no "ready" or "printing" claim a device can't report (CLAUDE.md: motion only when it tells the truth)
 
+### Direction G3 rules (product owner chose G3, 2026-12-06; reference: `Mockups/Checkout/Checkout V2.html`)
+- **Brand blue on four non-interactive surfaces only** *(agreed by the product owner 2026-12-06, not yet written in CLAUDE.md)*: a light sky wash on the ground (OKLCH chroma ≤ 0.035), the logo tile, the user's avatar, the total card. Never on a control, a category or a state; green, red and amber keep their meanings. The total card is blue only while something is due; after the sale it goes neutral so the change leads (Checkout V2).
+- **Tabular figures on numbers only, never on names** *(agreed 2026-12-06)*: amounts, quantities, weights, codes, prices, clock. Rubik's `tnum` also widens « ( ) », so names keep proportional glyphs.
+- **The pay slot stays empty during payment** *(agreed 2026-12-06)*: a double tap on « Encaisser » lands on nothing.
+- **Pay slot rule, extended** *(proposed 2026-12-06, Checkout V2)*: « Encaisser » only when something is due; empty while a task is open in the right column (payment, weighing, Manager approval) and on an empty cart; « Nouveau ticket » (neutral) after a sale. No greyed « Encaisser ».
+- **One green per screen** *(proposed 2026-12-06)*: the action that moves the sale forward (« Encaisser », or inside a task « Valider », « Ajouter au ticket »).
+- **One fixed notice slot** *(proposed 2026-12-06)*: an error notice replaces what sits in its slot (the ticket's action row, 72 px); it never pushes the lines.
+- **A key says what it will do, at till distance** *(proposed 2026-12-06)*: words ≥ 18 px, figures ≥ 24 px in ink. Units « DT » / « kg » at 42 % of their figure, never under 14 px.
+- **Show only the tenders that finish the sale** *(proposed 2026-12-06)*: banknote keys only for notes that cover what is due, from a data list of notes in service; partial cash goes through « Autre montant ».
+- G3 tokens: edge `#5F6B75` (3.26:1 with glare on the darkest ground), secondary `#404D57`, ink `#161E24`, green `#128357`→`#0D6E4C`, red `#B42318`, amber `#8A5800`; radius 12 (keys, buttons, card) and 16 (panels); pill only for « Encaisser »; Rubik.
+
 ## Screen inventory (proposed 2026-12-03)
 > Mockups live in `05 Design/Mockups/<Screen>/` (template **Mockup**). A screen is coded only after its mockup is **validated**.
 
 | Screen | User / role | Sprint | Mockup version | Status |
 |---|---|---|---|---|
-| Checkout (scan, weigh, quick keys, discount) | Cashier | 5 | V1.1 (2026-12-05) | v1.1 to validate |
-| Payment (cash with change, card recorded) | Cashier | 5 | — | to do (brief: a one-tap tender commits without a separate confirm, see the Checkout note) |
+| Checkout (scan, weigh, quick keys, discount) | Cashier | 5 | V2 (2026-12-06, direction G3) | v2 to validate |
+| Payment (cash with change and rounding, card recorded) | Cashier | 5 | in Checkout V2 (2026-12-06) | v2 to validate; cash rounding en attente ADR-014 |
 | Receipt (printed layout) | Customer | 2 | V1.1 (2026-12-05) | v1.1 to validate |
 | Product management (barcode, price, VAT, by weight, min. stock) | Manager | 3 | — | to do |
 | Register open / cash in-out / close + Z report | Cashier, manager | 6 | — | to do |
