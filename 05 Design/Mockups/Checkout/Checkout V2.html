@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout V2 · Caisse et paiement, direction G3 · Millime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Checkout V2: Checkout and Payment redrawn in direction G3 (product owner, 2026-12-06), the reference for every later screen.
+   Kept from G3: sky ground (chroma <= 0.035), blue logo tile, blue avatar, blue total card; 3:1 edges (#5F6B75), no blur,
+   oldest-first lines, drawer-ordered banknotes, empty pay slot during payment, tabular figures on figures only.
+   New in V2: covering banknotes only (the set is data), two « Compte juste » keys around the total (cash rounding,
+   en attente ADR-014), change dominant after the sale (total card goes neutral), key consequences at 18/26 px in ink,
+   « Nouveau ticket » instead of a greyed « Encaisser », error notice in the fixed actions row (lines never move).
+   Spacing on the 4 px ramp; radius 12 (keys, tenders, buttons, card) and 16 (panels); pill only for « Encaisser ». */
+:root {
+  --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ground-1: #DDEBF2; --ground-2: #E8F0F3; --ground-3: #F1F5F6; --sky: rgb(150 200 222 / .4);
+  --sheet: rgb(255 255 255 / .8);
+  --tile-1: #FFFFFF; --tile-2: #F5F7F8; --press: #E4EBEF;
+  --edge: #5F6B75; --hair: rgb(22 30 36 / .12); --hair-2: rgb(22 30 36 / .2);
+  --ink: #161E24; --ink-2: #404D57; --ink-3: #8A949B;
+  --sea-1: #0D3757; --sea-2: #124B70; --sea-3: #175A84; --on-sea: #FFFFFF; --on-sea-2: #DCE8F1;
+  --go-1: #128357; --go-2: #0D6E4C; --go-ink: #FFFFFF;
+  --err: #B42318; --warn: #8A5800;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #CDD2D4; color: var(--ink); font: 18px/1.35 var(--font); -webkit-font-smoothing: antialiased; }
+/* tabular figures on figures only (G3 rule): amounts, quantities, weights, codes, clock. Never on names. */
+.num, .l-amt, .l-detail, .balance strong, .t-a, .bill, .t-sub .f, .change, .brk dd, .clock, .w-fig, .field, .pad .d { font-variant-numeric: tabular-nums; }
+::selection { background: #CFE2EC; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 20px; height: 20px; }
+.ic-m { width: 28px; height: 28px; }
+
+/* review strip: outside the till, for the product owner */
+.review { display: grid; grid-template-columns: auto auto 1fr auto auto; align-items: center; gap: 6px 16px; padding: 8px 16px; background: #FAFAF8; color: #1C1F24; border-bottom: 1px solid #CFCBC4; font: 15px/1.35 "Segoe UI", system-ui, sans-serif; }
+.review b { font-weight: 600; } .review .meta { color: #565B63; }
+.review .nav { display: flex; align-items: center; gap: 6px; }
+.review select { font: inherit; padding: 6px 8px; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; min-width: 320px; }
+.review .step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; }
+.review .seg { display: flex; gap: 4px; align-items: center; color: #565B63; }
+.review .seg button { padding: 5px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: #1C1F24; }
+.review .seg button[aria-pressed="true"] { border-color: #1C1F24; }
+.review .caption { grid-column: 1 / -1; color: #3E434A; margin: 0; }
+.review .caption em { font-style: normal; color: #7A4A00; font-weight: 600; }
+.stage { padding: 12px; display: flex; justify-content: center; }
+.scaler { transform-origin: 0 0; }
+body.clean .review { display: none; }
+body.clean .stage { padding: 0; justify-content: flex-start; }
+body.clean * { animation: none !important; }
+
+.till {
+  width: var(--w); height: 768px; overflow: hidden; position: relative; isolation: isolate;
+  container-type: inline-size; container-name: till;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: 60px minmax(0, 1fr) 100px;
+  grid-template-areas: "bar bar" "ticket side" "ticket pay"; gap: 16px; padding: 0 16px 16px;
+  background:
+    radial-gradient(640px 420px at 8% -4%, var(--sky), transparent 70%),
+    radial-gradient(760px 480px at 82% -12%, rgb(255 255 255 / .45), transparent 70%),
+    linear-gradient(160deg, var(--ground-1) 0%, var(--ground-2) 55%, var(--ground-3) 100%);
+}
+.till[data-w="1366"] { --w: 1366px; --side: 500px; }
+.till[data-w="1024"] { --w: 1024px; --side: 380px; }
+
+/* status bar */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 16px; padding-top: 4px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
+.brand svg { width: 32px; height: 32px; color: var(--sea-1); }
+.brand .wm { font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+.who { height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 0 16px 0 4px; border-radius: 22px;
+  background: rgb(255 255 255 / .8); border: 1px solid var(--hair); }
+.who .av { width: 36px; height: 36px; border-radius: 50%; background: var(--sea-2); color: var(--on-sea); display: grid; place-items: center; font-weight: 600; font-size: 16px; }
+.who .role { color: var(--ink-2); }
+.bar-btn { height: 48px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bar-btn:active { background: var(--press); }
+.devices { flex: 1; display: flex; justify-content: flex-end; gap: 8px; min-width: 0; }
+.dev { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border-radius: 12px; background: var(--tile-1); font-weight: 500; }
+.dev.warn { color: var(--warn); border: 2px solid var(--warn); }
+.clock { color: var(--ink-2); white-space: nowrap; }
+
+/* ticket */
+.ticket { grid-area: ticket; display: flex; flex-direction: column; min-height: 0; border-radius: 16px; overflow: hidden; padding: 8px;
+  background: var(--sheet); border: 1px solid var(--edge); }
+.balance { flex: none; border-radius: 12px; padding: 16px 24px; color: var(--on-sea);
+  background: linear-gradient(135deg, var(--sea-1) 0%, var(--sea-2) 55%, var(--sea-3) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
+.balance .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; gap: 16px; }
+.balance .top b { font-weight: 600; }
+.balance .top > span { color: var(--on-sea-2); font-size: 16px; }
+.balance .amt { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 4px; min-height: 68px; }
+.balance .amt > span { font-size: 20px; color: var(--on-sea-2); }
+.balance strong { font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.balance.long strong { font-size: 48px; }
+/* the unit « DT » / « kg »: 42 % of its figure, never under 14 px */
+.balance strong small, .t-a small, .change small, .w-fig small, .field small, .got b small, .effect b small, .w-amt b small { font-size: max(.42em, 14px); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+.balance .sub { font-size: 16px; color: var(--on-sea-2); margin-top: 4px; }
+/* after the sale the card's job is done: same box (lines don't jump), no blue, the total steps back so the change leads */
+.balance.closed { background: none; box-shadow: none; color: var(--ink); border: 1px solid var(--hair-2); padding: 15px 23px; }
+.balance.closed .top > span, .balance.closed .amt > span, .balance.closed .sub { color: var(--ink-2); }
+.balance.closed strong { font-size: 40px; font-weight: 500; color: var(--ink-2); letter-spacing: -0.01em; }
+
+/* actions row: a fixed 72 px slot under the card. Buttons, the after-sale line, or an error notice all fit it,
+   so nothing below it moves when a notice appears. */
+.actions { flex: none; height: 72px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 4px; }
+.actions.left { justify-content: flex-start; gap: 16px; }
+.actions .meta { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.3; }
+.actions.warn .meta .ic, .actions.warn .meta b { color: var(--warn); }
+.actions .meta b { font-weight: 600; }
+.btn { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-size: 17px; font-weight: 500; flex: none; }
+.btn:active { background: var(--press); }
+.btn:disabled { color: var(--ink-3); border-color: var(--hair-2); background: transparent; cursor: default; }
+.btn.quiet { border-color: transparent; background: none; min-width: 56px; }
+
+/* error notice: white, 2 px red edge, red icon and title; the only red on the screen. Same height as the actions row. */
+.notice { flex: 1; min-width: 0; height: 68px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 0 6px 0 14px; background: var(--tile-1); border-radius: 12px; border: 2px solid var(--err); }
+.notice > .ic { color: var(--err); }
+.n-title { margin: 0; font-size: 18px; font-weight: 600; color: var(--err); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the body may take two lines (1024); its parts wrap as units, never inside a code or a sentence */
+.n-body { margin: 0; font-size: 16px; line-height: 1.25; color: var(--ink-2); }
+.n-body > span { white-space: nowrap; }
+.n-actions { display: flex; gap: 4px; }
+
+/* lines: oldest first, like the printed receipt */
+.list { list-style: none; margin: 0; padding: 0 0 4px; overflow: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.line { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 60px; padding: 4px 16px 4px 12px; border-radius: 12px; border: 1px solid transparent; }
+.line + .line::before { content: ""; position: absolute; left: 68px; right: 16px; top: -1px; border-top: 1px solid var(--hair); }
+.line.newest { background: var(--tile-1); border-color: var(--edge); animation: arrive .32s cubic-bezier(.2, .8, .2, 1); }
+.line.newest::before, .line.newest + .line::before { display: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+.src { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--hair-2); background: var(--tile-1); color: var(--ink-2); }
+.src .ic { width: 22px; height: 22px; }
+.l-name { font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-detail { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-amt { font-size: 24px; font-weight: 600; text-align: right; }
+.empty { margin: auto; text-align: center; padding: 24px; }
+.empty b { display: block; font-size: 26px; font-weight: 500; }
+.empty span { font-size: 18px; color: var(--ink-2); }
+
+/* pay slot: « Encaisser » only when there is something to pay; empty during any open task; « Nouveau ticket » after a sale */
+.pay { grid-area: pay; display: flex; }
+.go { flex: 1; border: 0; border-radius: 50px; color: var(--go-ink); font-size: 32px; font-weight: 600; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, var(--go-1), var(--go-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.go:active { background: var(--go-2); }
+.pay.after { align-items: flex-end; }
+.next-btn { flex: 1; height: 64px; border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  font-size: 22px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.next-btn:active { background: var(--press); }
+
+/* side column: search and quick keys */
+.side { grid-area: side; position: relative; display: flex; flex-direction: column; min-height: 0; gap: 12px; }
+.search { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 12px; color: var(--ink-2);
+  background: var(--tile-1); border: 1px solid var(--edge); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 18px; color: var(--ink); }
+.search input::placeholder { color: var(--ink-2); }
+.k-title { margin: 0 4px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+.key { position: relative; text-align: left; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); }
+.key:active { background: var(--press); }
+.key .kn { font-size: 18px; font-weight: 500; line-height: 1.2; }
+.key .ic-s + .kn { padding-right: 24px; }
+.key .kp { font-size: 16px; color: var(--ink-2); }
+.key .ic-s { position: absolute; top: 12px; right: 12px; color: var(--ink-2); }
+
+/* task sheets laid over the keys (payment, weighing, approval): the only overlay, so the only shadow; solid, no blur */
+.sheet { position: absolute; inset: 0; z-index: 2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FA 100%); border: 1px solid var(--edge);
+  box-shadow: 0 2px 4px rgb(22 30 36 / .08), 0 16px 28px -8px rgb(22 30 36 / .28); animation: rise .24s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { transform: translateY(24px); opacity: .6; } }
+.p-head { display: flex; align-items: center; gap: 12px; min-height: 48px; flex: none; padding-left: 4px; }
+.p-head h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; flex: 1; min-width: 0; text-wrap: balance; }
+.p-head.long h2 { font-size: 24px; }
+.hint { margin: 0 4px; color: var(--ink-2); font-size: 16px; flex: none; }
+.got { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 4px; font-size: 18px; color: var(--ink-2); }
+.got b { color: var(--ink); font-size: 26px; font-weight: 600; white-space: nowrap; }
+
+.tender { border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  display: flex; align-items: center; gap: 12px; padding: 0 20px; text-align: left; min-height: 56px; min-width: 0; }
+.tender:active { background: var(--press); }
+.t-l { flex: 1; font-size: 22px; font-weight: 500; min-width: 0; }
+.t-l small { display: block; font-size: 18px; color: var(--ink-2); font-weight: 400; }
+.t-a { font-size: 28px; font-weight: 600; white-space: nowrap; }
+.g-l { margin: 4px 4px 0; font-size: 16px; font-weight: 500; color: var(--ink-2); flex: none; }
+/* « Compte juste »: the two amounts payable in coins around the total (lower, higher); one key when the total ends in 0 */
+.cj { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cj.one { grid-template-columns: 1fr; }
+.cj .tender { height: 72px; justify-content: center; padding: 0 12px; }
+.cj .t-a { font-size: 30px; }
+.cj.long .t-a { font-size: 26px; }
+/* banknotes: two columns, filled from the end in the drawer's order (5 10 / 20 50), so 20 and 50 always share the last row
+   and each note keeps its column. Only notes that cover what is still due get a key; a row with no key is not drawn. */
+.notes { flex: 1; min-height: 104px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.notes .tender { flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; padding: 8px 16px; }
+.notes .none { grid-column: 1 / -1; align-self: center; margin: 0 4px; font-size: 18px; color: var(--ink-2); }
+.bill { position: relative; flex: none; width: 88px; height: 52px; border: 2px solid var(--ink); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.bill::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--hair-2); border-radius: 4px; }
+.bill > span { position: relative; line-height: 1; white-space: nowrap; }
+.bill b { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.bill small { font-size: 14px; font-weight: 500; margin-left: 4px; }
+/* what the key will do, read at arm's length: the word 18 px secondary, the figure 26 px ink */
+.t-sub { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
+.t-sub .w { font-size: 18px; color: var(--ink-2); }
+.t-sub .f { font-size: 26px; font-weight: 600; color: var(--ink); }
+.other { flex: none; height: 64px; }
+.split { flex: none; border-top: 1px solid var(--hair-2); margin-top: 4px; padding-top: 12px; }
+.tender.card { width: 100%; height: 80px; }
+
+/* typed amount and PIN: a field and a keypad */
+.field { flex: none; height: 64px; border: 2px solid var(--ink); border-radius: 12px; background: var(--tile-1); display: flex; align-items: center; padding: 0 16px;
+  font-size: 40px; font-weight: 600; }
+.field .caret { width: 2px; height: 40px; background: var(--ink); margin-left: 2px; }
+.field small { margin-left: auto; color: var(--ink-2); font-size: 18px; }
+.field.bad { border-color: var(--err); }
+.field .dots { letter-spacing: .25em; }
+.effect { flex: none; margin: 0 4px; font-size: 22px; color: var(--ink-2); }
+.effect b { color: var(--ink); font-weight: 600; }
+.err-line { flex: none; margin: 0 4px; display: flex; align-items: center; gap: 8px; color: var(--err); font-size: 18px; font-weight: 600; }
+.pad { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(48px, 1fr); gap: 8px; }
+.pad button { border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); font-size: 26px; font-weight: 500;
+  display: grid; place-items: center; }
+.pad button:active { background: var(--press); }
+.ok { flex: none; height: 64px; border: 0; border-radius: 12px; color: var(--go-ink); font-size: 24px; font-weight: 600;
+  background: linear-gradient(180deg, var(--go-1), var(--go-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.ok:disabled { background: transparent; color: var(--ink-3); border: 1px solid var(--hair-2); box-shadow: none; cursor: default; }
+.pad .ok { height: auto; border: 0; font-size: 22px; color: var(--go-ink); background: linear-gradient(180deg, var(--go-1), var(--go-2)); }
+.pad .ok:disabled { background: transparent; color: var(--ink-3); border: 1px solid var(--hair-2); }
+.field .ph { font-size: 18px; font-weight: 400; color: var(--ink-2); }
+.lines2 { flex: none; margin: 0 4px; font-size: 18px; color: var(--ink-2); }
+.lines2 b { color: var(--ink); font-weight: 600; }
+
+/* weighing */
+.w-read { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 4px; }
+.w-fig { font-size: 72px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.w-fig.moving { color: var(--ink-2); }
+.w-st { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 500; }
+.w-st.warn { color: var(--warn); font-weight: 600; }
+.w-amt { font-size: 22px; color: var(--ink-2); }
+.w-amt b { color: var(--ink); font-weight: 600; }
+.w-hint { font-size: 18px; color: var(--ink-2); margin: 0; }
+.w-manual { flex: none; height: 64px; justify-content: center; }
+.w-manual + .lines2 { text-align: center; }
+
+/* after the sale: information only, where the tenders were. The change leads. */
+.done { position: absolute; inset: 0; z-index: 2; border-radius: 16px; padding: 28px 28px 24px; display: flex; flex-direction: column;
+  background: var(--sheet); border: 1px solid var(--edge); }
+.done .method { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; }
+.done .lbl { margin-top: 28px; font-size: 22px; color: var(--ink-2); }
+.change { font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; margin-top: 4px; }
+.change.words { font-size: 56px; line-height: 1.1; letter-spacing: -0.02em; margin-top: 36px; }
+.brk { margin: 24px 0 0; display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 40px; row-gap: 6px; font-size: 20px; }
+.brk dt { color: var(--ink-2); }
+.brk dd { margin: 0; text-align: right; font-weight: 500; white-space: nowrap; }
+.done hr { border: 0; border-top: 1px solid var(--hair-2); margin: auto 0 16px; width: 100%; }
+.done .next { margin: 0; font-size: 18px; color: var(--ink-2); }
+
+/* review-only audit page */
+.audit { padding: 16px 24px 32px; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #161E24; background: #fff; }
+.audit h1 { font-size: 20px; margin: 0 0 8px; }
+.audit h2 { font-size: 16px; margin: 20px 0 6px; }
+.audit table { border-collapse: collapse; width: 100%; }
+.audit th, .audit td { border-bottom: 1px solid #DDD; padding: 3px 8px 3px 0; text-align: left; vertical-align: top; }
+.audit td.bad { color: #B42318; font-weight: 600; }
+.audit .n { font-variant-numeric: tabular-nums; }
+
+@container till (max-width: 1100px) {
+  .bar { gap: 8px; }
+  .who .role, .clock .date, .brand .wm { display: none; }
+  .who { padding-right: 12px; }
+  .l-name { font-size: 18px; }
+  .l-amt { font-size: 22px; }
+  .line { column-gap: 12px; }
+  .line + .line::before { left: 64px; }
+  .balance { padding: 16px 20px; }
+  .balance.closed { padding: 15px 19px; }
+  .balance .amt { min-height: 56px; }
+  .balance strong { font-size: 52px; }
+  .balance.long strong { font-size: 40px; }
+  .balance.closed strong { font-size: 34px; }
+  .btn { padding: 0 16px; font-size: 16px; }
+  .go { font-size: 28px; }
+  .key .kn { font-size: 16px; }
+  .key { padding: 8px; }
+  .key .kp { white-space: nowrap; }
+  .key .ic-s { top: 8px; right: 8px; width: 18px; height: 18px; }
+  .p-head h2 { font-size: 24px; }
+  .t-a { font-size: 24px; }
+  .t-l { font-size: 20px; }
+  .cj .t-a { font-size: 26px; }
+  .tender.card .t-l small { font-size: 16px; line-height: 1.2; }
+  .tender.card.long .t-a { font-size: 21px; }
+  .cj.long .t-a { font-size: 21px; }
+  .tender { padding: 0 16px; }
+  .notes .tender { padding: 8px 10px; gap: 8px; }
+  .t-sub .f { font-size: 24px; }
+  .bill { width: 52px; height: 46px; }
+  /* the notice body: code and sentence on their own lines, no dangling separator */
+  .n-body > span { display: block; }
+  .n-body .sep { display: none; }
+  .bill b { font-size: 24px; }
+  .bill small { display: none; }
+  .done { padding: 24px 20px 20px; }
+  .done .method { font-size: 22px; }
+  .change { font-size: 80px; }
+  .change.words { font-size: 44px; }
+  .brk { font-size: 18px; column-gap: 24px; }
+  .w-fig { font-size: 60px; }
+  .field { font-size: 34px; }
+  .effect { font-size: 20px; }
+  .next-btn { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="currentColor"/><path d="M7 18.5v-8.2M7 12.2a3 3 0 0 1 6 0v6.3M13 12.2a3 3 0 0 1 6 0v6.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/><path d="M8.7 6v12M18.2 6v12" stroke-width="0.9"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6"/><path d="M12 16.5h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.6"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<header class="review" id="review">
+  <span><b>Checkout V2 · Caisse et paiement, direction G3</b> <span class="meta">pas validé · 4 surfaces bleues (règle G3 proposée pour CLAUDE.md) · 06/12/2026</span></span>
+  <span class="nav">
+    <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
+    <select id="pick" aria-label="État affiché"></select>
+    <button class="step" id="next" aria-label="État suivant"><svg class="ic ic-s"><use href="#i-right"/></svg></button>
+  </span>
+  <span></span>
+  <span class="seg" role="group" aria-label="Billets en service">Billets
+    <button data-notes="std" aria-pressed="true">5 · 10 · 20 · 50</button>
+    <button data-notes="three" aria-pressed="false">10 · 20 · 50</button>
+  </span>
+  <span class="seg" role="group" aria-label="Taille d'écran">Écran
+    <button data-w="1366" aria-pressed="true">1366 × 768</button>
+    <button data-w="1024" aria-pressed="false">1024 × 768</button>
+  </span>
+  <p class="caption" id="caption"></p>
+</header>
+<div class="stage" id="stage"><div class="scaler" id="scaler"><div class="till" id="till" data-w="1366"></div></div></div>
+
+<script>
+/* ---------- money, weights, cash rounding ---------- */
+const rnd = (n, d) => Math.floor((2 * n + d) / (2 * d));            /* half away from zero for n >= 0 (BR-008) */
+const NB = ' ';
+const fmt = m => { const neg = m < 0; m = Math.abs(m);
+  return (neg ? '−' : '') + String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + String(m % 1000).padStart(3, '0'); };
+const fmtS = m => (m > 0 ? '+' : '') + fmt(m);
+/* Cash rounding (en attente ADR-014): smallest coin 10 millimes. Data, not code: */
+const COIN_STEP = 10;
+const NOTE_SETS = { std: [5, 10, 20, 50], three: [10, 20, 50] };  /* banknotes in service, DT (press source, unconfirmed); data, not code */
+const lower = d => d - d % COIN_STEP;                                /* « Compte juste » low key */
+const higher = d => d % COIN_STEP ? lower(d) + COIN_STEP : d;        /* « Compte juste » high key */
+const changeOf = (t, d) => t <= d ? 0 : rnd(t - d, COIN_STEP) * COIN_STEP; /* change payable in coins, half up (ADR-014) */
+const arrondi = (t, d) => t - changeOf(t, d) - d;                   /* + : the customer paid a few millimes more */
+
+const P = {
+  lait: { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350 },
+  spag: { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980 },
+  bag:  { name: 'Baguette', qty: 2, unit: 190 },
+  eau:  { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750 },
+  pois: { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900 },
+  har:  { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200 },
+  oli:  { name: 'Olives noires', label: true, amount: 4320 },
+  huile: { name: 'Huile d\'olive extra vierge 5 L', qty: 24, unit: 42500 },
+  lait72: { name: 'Lait Délice demi-écrémé 1 L', qty: 72, unit: 1350 },
+  eau48: { name: 'Eau minérale Safia 1,5 L', qty: 48, unit: 750 },
+  cafe: { name: 'Café moulu Bondin 250 g', qty: 10, unit: 7900 },
+  pois2: { name: 'Pois chiches (vrac)', grams: 483, perKg: 4900 }
+};
+const amt = l => l.label ? l.amount : l.grams ? rnd(l.perKg * l.grams, 1000) : l.qty * l.unit;
+const detail = l => l.label ? 'Étiquette balance' : l.grams ? `${fmt(l.grams)}${NB}kg × ${fmt(l.perKg)}${NB}DT/kg` : `${l.qty} × ${fmt(l.unit)}${NB}DT`;
+const how = l => l.label ? 'tag' : l.grams ? 'scale' : 'barcode';
+const HOW = { tag: 'Étiquette balance', scale: 'Pesé sur la balance', barcode: 'Code-barres' };
+const KEYS = [
+  { n: 'Baguette', p: 190 }, { n: 'Œuf (pièce)', p: 380 }, { n: 'Persil (botte)', p: 500 },
+  { n: 'Tomates', p: 2490, kg: 1 }, { n: 'Pommes de terre', p: 1900, kg: 1 }, { n: 'Oignons', p: 1600, kg: 1 },
+  { n: 'Piments', p: 3200, kg: 1 }, { n: 'Bananes', p: 6500, kg: 1 }, { n: 'Pommes', p: 5900, kg: 1 },
+  { n: 'Sucre (vrac)', p: 1400, kg: 1 }, { n: 'Pois chiches (vrac)', p: 4900, kg: 1 }, { n: 'Amandes', p: 38000, kg: 1 }
+];
+const FULL = ['lait', 'spag', 'bag', 'eau', 'pois', 'har', 'oli'];
+const FIVE = FULL.slice(0, 5);
+const ROUND = ['lait', 'bag', 'eau', 'har'];       /* 8,780 DT: a total that ends in 0 */
+const SMALL = ['bag', 'spag', 'har', 'pois2'];      /* 4,927 DT: every note covers */
+const BIG = ['huile', 'lait72', 'eau48', 'cafe', 'pois2'];
+const DISCOUNT = 500;
+const sum = keys => keys.reduce((s, k) => s + amt(P[k]), 0);
+const DUE = sum(FULL) - DISCOUNT;                   /* 17,427 */
+
+/* ---------- pieces ---------- */
+let notesKey = 'std';
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const money = m => `<span class="num">${fmt(m)}</span><small>DT</small>`;
+const bar = (o = {}) => `<header class="bar">
+    <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm">Millime</span></span>
+    <span class="who"><span class="av" aria-hidden="true">S</span><b>Sami</b><span class="role">Caissier</span></span>
+    <button class="bar-btn">${icon('swap', 'ic-s')}Changer d'utilisateur</button>
+    <span class="devices">${o.paper ? `<span class="dev warn" role="status">${icon('printer', 'ic-s')}Imprimante : plus de papier</span>` : ''}${o.printerOff ? `<span class="dev warn" role="status">${icon('printer', 'ic-s')}Imprimante non connectée</span>` : ''}${o.scaleOff ? `<span class="dev warn" role="status">${icon('scale', 'ic-s')}Balance non connectée</span>` : ''}</span>
+    <span class="clock"><span class="date">dim. 6 déc. · </span>10:42</span>
+    <button class="bar-btn">${icon('menu')}Menu</button></header>`;
+const line = (k, newest) => { const l = P[k], h = how(l);
+  return `<li class="line${newest ? ' newest' : ''}"><span class="src" role="img" aria-label="${HOW[h]}" title="${HOW[h]}">${icon(h)}</span>
+    <div style="min-width:0"><div class="l-name">${l.name}</div><div class="l-detail">${detail(l)}</div></div><div class="l-amt">${fmt(amt(l))}</div></li>`; };
+
+/* o: { keys, discount, lock, paid, paper, printerOff, notice, highlight, pendingDiscount } */
+function ticket(o) {
+  const keys = o.keys || [], sub = sum(keys), disc = o.discount || 0, due = sub - disc, n = keys.length;
+  const head = o.paid ? 'Ticket S01-T01-00000042' : 'Ticket en cours';
+  const count = n ? `${n} lignes` : 'Aucun article';
+  const subl = !n ? '' : disc ? `Sous-total <span class="num">${fmt(sub)}</span>${NB}DT · Remise sur le ticket <span class="num">${fmt(-disc)}</span>${NB}DT` : `Sous-total <span class="num">${fmt(sub)}</span>${NB}DT`;
+  let actions;
+  if (o.notice) actions = `<div class="actions left">${o.notice}</div>`;
+  else if (o.paid) {
+    const fail = o.paper ? ['plus de papier', 'Changez le rouleau, puis réimprimez.'] : o.printerOff ? ['imprimante non connectée', 'Vérifiez le câble et l\'alimentation, puis réimprimez.'] : null;
+    actions = `<div class="actions left${fail ? ' warn' : ''}"><button class="btn">Réimprimer</button>
+        <div class="meta">${fail
+          ? `${icon('alert')}<span><b>Impression impossible : ${fail[0]}</b><br>La vente est bien enregistrée. ${fail[1]}</span>`
+          : `${icon('printer')}<span>Vente enregistrée, ticket envoyé à l'imprimante.<br>Rien n'est sorti ? Réimprimez.</span>`}</div></div>`;
+  } else if (!n) actions = `<div class="actions left"><button class="btn">Réimprimer</button><div class="meta">${icon('printer')}<span>Dernier ticket S01-T01-00000042 · <span class="num">17,427</span>${NB}DT · <span class="num">10:41</span></span></div></div>`;
+  else actions = `<div class="actions"><button class="btn" ${o.lock ? 'disabled' : ''}>Remise sur le ticket</button><button class="btn" ${o.lock ? 'disabled' : ''}>Annuler le ticket</button></div>`;
+  const list = n ? `<ul class="list" id="list">${keys.map((k, i) => line(k, o.highlight && i === n - 1)).join('')}</ul>`
+    : `<div class="list" id="list" style="display:flex"><div class="empty"><b>Scannez un article</b><span>ou touchez une touche rapide.</span></div></div>`;
+  return `<section class="ticket" aria-label="Ticket">
+    <div class="balance${due >= 10000000 ? ' long' : ''}${o.paid ? ' closed' : ''}"${o.lock ? ' aria-live="polite"' : ''}><div class="top"><b>${head}</b><span>${count}</span></div>
+      <div class="amt"><span>Total</span><strong>${money(due)}</strong></div>
+      <div class="sub">${subl || '&nbsp;'}</div></div>
+    ${actions}
+    ${list}</section>`;
+}
+const quick = () => `<label class="search">${icon('search')}<input placeholder="Chercher un article (nom ou code)"></label>
+    <h2 class="k-title">Touches rapides</h2>
+    <div class="keys">${KEYS.map(k => `<button class="key">${k.kg ? icon('scale', 'ic-s') : ''}<span class="kn">${k.n}</span><span class="kp"><span class="num">${fmt(k.p)}</span>${NB}DT${k.kg ? '/kg' : ''}</span></button>`).join('')}</div>`;
+
+/* Payment sheet. o: { due, cashIn (already received, uncommitted), error } */
+function sheet(o) {
+  const due = o.due, rem = due - (o.cashIn || 0), set = NOTE_SETS[notesKey];
+  const lo = lower(rem), hi = higher(rem), long = rem >= 1000000;
+  const cjKey = t => `<button class="tender" aria-label="Compte juste ${fmt(t)} DT"><span class="t-a">${money(t)}</span></button>`;
+  const cj = `<p class="g-l" id="cj-l">Compte juste</p><div class="cj${lo === hi ? ' one' : ''}${long ? ' long' : ''}" role="group" aria-labelledby="cj-l">${lo === hi ? cjKey(lo) : cjKey(lo) + cjKey(hi)}</div>`;
+  /* cells filled from the end: with 4 notes 5 10 / 20 50, with 3 notes · 10 / 20 50. Each note keeps its column. */
+  const rows = Math.ceil(set.length / 2), off = 2 * rows - set.length;
+  const cells = set.map((v, i) => ({ v, r: Math.floor((off + i) / 2), c: (off + i) % 2 })).filter(x => x.v * 1000 >= lo);
+  const used = [...new Set(cells.map(x => x.r))];
+  const slots = cells.map(({ v, r, c }) => { const ch = changeOf(v * 1000, rem);
+    return `<button class="tender" style="grid-row:${used.indexOf(r) + 1};grid-column:${c + 1}" aria-label="${v} DT, rendu ${fmt(ch)} DT"><span class="bill" aria-hidden="true"><span><b>${v}</b><small>DT</small></span></span>
+      <span class="t-sub"><span class="w">rendu</span><span class="f">${fmt(ch)}</span></span></button>`; }).join('');
+  const notes = cells.length ? slots : `<p class="none">Aucun billet ne couvre ce montant. Pour plusieurs billets, touchez «${NB}Autre montant${NB}».</p>`;
+  const top = o.cashIn
+    ? `<div class="got"><span>Espèces reçues <span class="num">${fmt(o.cashIn)}</span>${NB}DT</span><span>Reste <b>${money(rem)}</b></span></div>`
+    : `<p class="hint">Un appui enregistre la vente, sauf «${NB}Autre${NB}montant${NB}».</p>`;
+  return `<section class="sheet" aria-label="Paiement">
+    <div class="p-head"><h2>Paiement</h2><button class="btn">Annuler</button></div>
+    ${top}
+    ${cj}
+    <div class="notes" style="grid-template-rows:repeat(${Math.max(1, used.length)}, minmax(0, 1fr))">${notes}</div>
+    <button class="tender other">${icon('keypad')}<span class="t-l">Autre montant</span></button>
+    <div class="split"><button class="tender card${long ? ' long' : ''}">${icon('card', 'ic-m')}<span class="t-l">Carte<small>Après l'accord du terminal</small></span><span class="t-a">${money(rem)}</span></button></div>
+  </section>`;
+}
+const pad = (last) => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="d">${d}</button>`).join('')}${last}</div>`;
+/* typed cash amount: keeps « Valider » (decision 4) */
+const typed = (due, typedText, value) => { const c = value >= due, r = due - value;
+  return `<section class="sheet" aria-label="Autre montant">
+    <div class="p-head"><h2>Autre montant</h2><button class="btn">Retour</button></div>
+    <p class="g-l">Espèces reçues</p>
+    <div class="field" role="textbox" aria-label="Espèces reçues">${typedText}<span class="caret"></span><small>DT</small></div>
+    <p class="effect">${c ? `Rendu <b>${money(changeOf(value, due))}</b>` : `Reste à payer <b>${money(r)}</b>`}</p>
+    ${pad(`<button class="d" aria-label="Virgule">,</button><button class="d">0</button><button aria-label="Effacer">${icon('del')}</button>`)}
+    <button class="ok">Valider</button>
+  </section>`; };
+/* weighing in the column. st: stable | unstable | over | off | timeout */
+function weigh(st) {
+  const g = st === 'unstable' ? 1250 : 1245, a = rnd(2490 * g, 1000);
+  const read = {
+    stable: `<div class="w-fig">${money(g)}</div><div class="w-st">${icon('check')}Poids stable</div><div class="w-amt">Montant <b>${money(a)}</b></div>`,
+    unstable: `<div class="w-fig moving">${money(g).replace('DT', 'kg')}</div><div class="w-st">Le poids bouge…</div><p class="w-hint">Laissez l'article immobile sur le plateau. L'ajout est possible dès que le poids est stable.</p>`,
+    over: `<div class="w-st warn">${icon('alert')}Surcharge</div><p class="w-hint">Trop lourd pour la balance. Retirez une partie des articles et pesez en deux fois.</p>`,
+    off: `<div class="w-st warn">${icon('alert')}Balance non connectée</div><p class="w-hint">Vérifiez le câble et l'alimentation de la balance. La pesée reprend dès qu'elle répond.</p>`,
+    timeout: `<div class="w-st warn">${icon('alert')}Pas de poids stable après 10 secondes</div><p class="w-hint">Vérifiez que rien ne touche le plateau, ou saisissez le poids lu sur l'afficheur de la balance.</p>`
+  }[st].replace(/<small>DT<\/small>/, st === 'stable' ? '<small>kg</small>' : '<small>DT</small>');
+  const manual = (st === 'timeout' || st === 'off') ? `<button class="tender w-manual">${icon('keypad')}<span class="t-l" style="flex:none">Saisir le poids à la main</span></button><p class="lines2">Code du responsable requis.</p>` : '';
+  return `<section class="sheet" aria-label="Pesée">
+    <div class="p-head"><h2>Tomates</h2><button class="btn">Annuler</button></div>
+    <p class="hint"><span class="num">2,490</span>${NB}DT/kg · posez l'article sur la balance</p>
+    <div class="w-read" role="status">${read}</div>
+    ${manual}
+    <button class="ok" ${st === 'stable' ? '' : 'disabled'}>Ajouter au ticket</button>
+  </section>`;
+}
+/* Manager approval for a ticket discount, wrong PIN (no permission) */
+const approval = () => `<section class="sheet" aria-label="Autorisation du responsable">
+    <div class="p-head long"><h2>Autorisation du responsable</h2><button class="btn">Annuler</button></div>
+    <p class="lines2"><b>Remise de <span class="num">0,500</span>${NB}DT sur le ticket</b><br>Total <span class="num">17,927</span>${NB}DT → <span class="num">17,427</span>${NB}DT · demandée par Sami</p>
+    <p class="lines2">Responsable : <b>Mounir</b></p>
+    <div class="field bad" role="textbox" aria-label="Code PIN" aria-invalid="true"><span class="ph">Code PIN (4 à 6 chiffres)</span></div>
+    <p class="err-line" role="alert">${icon('stop', 'ic-s')}Code PIN incorrect.</p>
+    ${pad(`<button aria-label="Effacer">${icon('del')}</button><button class="d">0</button><button class="ok" disabled>Valider</button>`)}
+  </section>`;
+
+/* After the sale. o: { kind: cash | card | mixed, due, cash, card } */
+function done(o) {
+  const due = o.due; let method, big, rows;
+  if (o.kind === 'card') { method = [icon('card', 'ic-m'), 'Payé par carte'];
+    big = `<div class="change words">Rien à rendre</div>`; rows = [['Carte', o.card]]; }
+  else if (o.kind === 'mixed') { method = [icon('cash', 'ic-m'), 'Payé en espèces et par carte'];
+    big = `<div class="change words">Rien à rendre</div>`; rows = [['Espèces reçues', o.cash], ['Carte', o.card], ['Total', due]]; }
+  else { const c = changeOf(o.cash, due), a = arrondi(o.cash, due); method = [icon('cash', 'ic-m'), 'Payé en espèces'];
+    big = c ? `<div class="lbl">Rendu</div><div class="change">${money(c)}</div>` : `<div class="change words">Rien à rendre</div>`;
+    rows = [['Espèces reçues', o.cash], ['Total', due]]; if (a) rows.push(['Arrondi', a, 1]); }
+  return `<section class="done" role="status">
+    <div class="method">${method[0]}${method[1]}</div>
+    ${big}
+    <dl class="brk">${rows.map(r => `<dt>${r[0]}</dt><dd>${r[2] ? fmtS(r[1]) : fmt(r[1])}${NB}DT</dd>`).join('')}</dl>
+    <hr>
+    <p class="next">Scannez l'article suivant pour commencer un nouveau ticket.</p>
+  </section>`;
+}
+const side = (over = '') => `<aside class="side" aria-label="Articles sans code-barres">${over ? '' : quick()}${over}</aside>`;
+const payGo = () => `<div class="pay"><button class="go">Encaisser</button></div>`;
+const payEmpty = () => `<div class="pay" aria-hidden="true"></div>`;
+const payNext = () => `<div class="pay after"><button class="next-btn">${icon('plus')}Nouveau ticket</button></div>`;
+const unknown = `<div class="notice" role="alert">${icon('stop')}<div style="min-width:0"><p class="n-title">Code-barres inconnu</p><p class="n-body"><span class="num">6191234567890</span><i class="sep" style="font-style:normal"> · </i><span>Rien n'a été ajouté.</span></p></div><div class="n-actions"><button class="btn">Chercher par nom</button><button class="btn quiet">OK</button></div></div>`;
+/* a failed save at payment: same slot as every notice; nothing written, the cart stays, the tenders stay live for a retry */
+const saveFailed = `<div class="notice" role="alert">${icon('stop')}<div style="min-width:0"><p class="n-title">Vente non enregistrée</p><p class="n-body"><span>Le panier est gardé.</span> <span>Touchez à nouveau le moyen de paiement.</span></p></div><span></span></div>`;
+const R14 =' <em>En attente ADR-014</em> (pas d\'arrondi, sens et règle du demi).';
+
+/* ---------- states ---------- */
+const S = [
+  { id: 'vide', g: 'Caisse', t: 'Panier vide',
+    cap: 'Rien à encaisser : la place d\'« Encaisser » est vide, pas de bouton grisé. Le dernier ticket reste en haut avec « Réimprimer ».',
+    html: () => bar() + ticket({ keys: [] }) + side() + payEmpty() },
+  { id: 'pret', g: 'Caisse', t: 'Prêt à encaisser',
+    cap: 'Le ticket se lit comme le ticket imprimé : la dernière ligne en bas, mise en avant. « Encaisser » est le seul vert.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, highlight: 1 }) + side() + payGo() },
+  { id: 'scan', g: 'Caisse', t: 'Scan en cours (5 lignes)', check: 1,
+    cap: 'Contrôle : le même ticket que « Code-barres inconnu », sans l\'avis. Les lignes sont au même endroit dans les deux états.',
+    html: () => bar() + ticket({ keys: FIVE, highlight: 1 }) + side() + payGo() },
+  { id: 'inconnu', g: 'Caisse', t: 'Code-barres inconnu',
+    cap: 'Rien n\'est ajouté. L\'avis rouge prend la place des boutons du ticket, à la même hauteur : les lignes ne bougent pas, la caissière ne perd pas sa place.',
+    html: () => bar() + ticket({ keys: FIVE, notice: unknown }) + side() + payGo() },
+  { id: 'pesee', g: 'Caisse', t: 'Pesée : poids stable',
+    cap: 'Pesée dans la colonne de droite, le ticket reste visible. Un appui sur « Ajouter au ticket ». « Encaisser » attend la fin de la pesée.',
+    html: () => bar() + ticket({ keys: FIVE }) + side(weigh('stable')) + payEmpty() },
+  { id: 'instable', g: 'Caisse', t: 'Pesée : poids instable',
+    cap: 'Le poids bouge : le chiffre est gris, « Ajouter au ticket » attend un poids stable.',
+    html: () => bar() + ticket({ keys: FIVE }) + side(weigh('unstable')) + payEmpty() },
+  { id: 'surcharge', g: 'Caisse', t: 'Balance : surcharge',
+    cap: 'Surcharge : la balance a besoin d\'attention, donc ambre. Rien n\'est ajouté.',
+    html: () => bar() + ticket({ keys: FIVE }) + side(weigh('over')) + payEmpty() },
+  { id: 'balance', g: 'Caisse', t: 'Balance non connectée',
+    cap: 'La balance ne répond pas : ambre dans la barre et dans la pesée. Saisie à la main avec le code du responsable.',
+    html: () => bar({ scaleOff: 1 }) + ticket({ keys: FIVE }) + side(weigh('off')) + payEmpty() },
+  { id: 'delai', g: 'Caisse', t: 'Pesée : pas de poids stable (délai)',
+    cap: 'Après 10 secondes sans poids stable, la saisie à la main apparaît (code du responsable requis).',
+    html: () => bar() + ticket({ keys: FIVE }) + side(weigh('timeout')) + payEmpty() },
+  { id: 'pin', g: 'Caisse', t: 'Remise : code PIN incorrect',
+    cap: 'Pas d\'autorisation : le code du responsable est faux. Le rouge dit ce qui n\'a pas marché ; rien n\'est appliqué.',
+    html: () => bar() + ticket({ keys: FULL, lock: 1 }) + side(approval()) + payEmpty() },
+  { id: 'paiement', g: 'Paiement', t: 'Paiement 17,427 DT',
+    cap: 'Deux touches « Compte juste » : les deux montants payables en pièces autour du total. Seuls les billets qui couvrent le total sont affichés (ici 20 et 50), chacun dans sa colonne du tiroir ; le rendu est écrit en grand. Toute touche enregistre la vente d\'un appui, sauf « Autre montant ».' + R14 + ' <em>Billets en service : source presse, à confirmer.</em>',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, lock: 1 }) + side(sheet({ due: DUE })) + payEmpty() },
+  { id: 'petit', g: 'Paiement', t: 'Paiement 4,927 DT (petit ticket)',
+    cap: 'Petit ticket : les quatre billets couvrent le total, sur deux rangées comme dans le tiroir (5 10 / 20 50). Chaque billet garde sa colonne.' + R14,
+    html: () => bar() + ticket({ keys: SMALL, lock: 1 }) + side(sheet({ due: sum(SMALL) })) + payEmpty() },
+  { id: 'rond', g: 'Paiement', t: 'Paiement 8,780 DT (total rond)',
+    cap: 'Un total qui finit par 0 se paie juste : une seule touche « Compte juste ». Le billet de 5 ne couvre pas : sa place reste vide, 10 reste dans sa colonne.' + R14,
+    html: () => bar() + ticket({ keys: ROUND, lock: 1 }) + side(sheet({ due: sum(ROUND) })) + payEmpty() },
+  { id: 'montant', g: 'Paiement', t: 'Autre montant : 10 DT tapés',
+    cap: 'Un montant tapé garde « Valider ». Ici, 10 DT ne couvrent pas le total : rien n\'est enregistré, le reste s\'affiche.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, lock: 1 }) + side(typed(DUE, '10', 10000)) + payEmpty() },
+  { id: 'partiel', g: 'Paiement', t: 'Reste 7,427 DT après 10 DT',
+    cap: 'Après 10 DT en espèces, il reste 7,427 DT : la carte paie le reste exact, ou les espèces avec l\'arrondi.' + R14,
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, lock: 1 }) + side(sheet({ due: DUE, cashIn: 10000 })) + payEmpty() },
+  { id: 'erreur', g: 'Paiement', t: 'Erreur : vente non enregistrée',
+    cap: 'L\'écriture a échoué : rien n\'est enregistré, le panier est gardé. L\'avis rouge prend la place des boutons du ticket, comme un code inconnu ; les moyens de paiement restent actifs pour réessayer.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, lock: 1, notice: saveFailed }) + side(sheet({ due: DUE })) + payEmpty() },
+  { id: 'grand', g: 'Paiement', t: 'Contrôle : total à 7 chiffres', check: 1,
+    cap: 'Contrôle de taille : 1 234,567 DT. Aucun billet ne couvre ce total, les espèces passent par « Autre montant ».' + R14,
+    html: () => { const d = sum(BIG); return bar() + ticket({ keys: BIG, lock: 1 }) + side(sheet({ due: d })) + payEmpty(); } },
+  { id: 'vendu-billet', g: 'Vendu', t: 'Vendu : 20 DT, rendu 2,570',
+    cap: 'Après « 20 DT » : le rendu mène, en grand. Le total passe en retrait (plus de bleu, plus petit). Le rendu est arrondi aux 10 millimes ; l\'arrondi est noté.' + R14,
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done({ kind: 'cash', due: DUE, cash: 20000 })) + payNext() },
+  { id: 'vendu-17500', g: 'Vendu', t: 'Vendu : 17,500 reçus, rendu 0,070',
+    cap: 'Le client donne 17,500 : rendu 0,070 en pièces de 10 millimes, arrondi +0,003. Le total du ticket reste exact.' + R14,
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done({ kind: 'cash', due: DUE, cash: 17500 })) + payNext() },
+  { id: 'vendu-juste', g: 'Vendu', t: 'Vendu : compte juste 17,420',
+    cap: 'Le client donne 17,420 : rien à rendre, arrondi −0,007.' + R14,
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done({ kind: 'cash', due: DUE, cash: 17420 })) + payNext() },
+  { id: 'vendu-carte', g: 'Vendu', t: 'Vendu : carte',
+    cap: 'Payé par carte, écrit en toutes lettres. Montant exact, pas d\'arrondi, rien à rendre.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done({ kind: 'card', due: DUE, card: DUE })) + payNext() },
+  { id: 'vendu-mixte', g: 'Vendu', t: 'Vendu : 10 DT espèces + carte',
+    cap: '10 DT en espèces, 7,427 DT par carte : la carte paie le reste exact, donc pas d\'arrondi.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done({ kind: 'mixed', due: DUE, cash: 10000, card: DUE - 10000 })) + payNext() },
+  { id: 'papier', g: 'Vendu', t: 'Imprimante : plus de papier',
+    cap: 'La vente est enregistrée mais rien ne s\'imprime : ambre dans la barre et sur le ticket. Le rendu reste affiché.',
+    html: () => bar({ paper: 1 }) + ticket({ keys: FULL, discount: DISCOUNT, paid: 1, paper: 1 }) + side(done({ kind: 'cash', due: DUE, cash: 20000 })) + payNext() },
+  { id: 'imprimante', g: 'Vendu', t: 'Imprimante non connectée',
+    cap: 'Même cas, autre cause (seulement si la connexion de l\'imprimante sait le dire).',
+    html: () => bar({ printerOff: 1 }) + ticket({ keys: FULL, discount: DISCOUNT, paid: 1, printerOff: 1 }) + side(done({ kind: 'card', due: DUE, card: DUE })) + payNext() }
+];
+
+/* ---------- page ---------- */
+const till = document.getElementById('till'), pick = document.getElementById('pick');
+const params = new URLSearchParams(location.hash.slice(1));
+let cur = Math.max(0, S.findIndex(s => s.id === params.get('state')));
+let width = params.get('w') === '1024' ? '1024' : '1366';
+if (params.get('notes') === '3') notesKey = 'three';
+if (params.has('clean')) document.body.classList.add('clean');
+pick.innerHTML = ['Caisse', 'Paiement', 'Vendu'].map(g => `<optgroup label="${g}">${S.map((s, i) => s.g === g ? `<option value="${i}">${s.check ? '· ' : ''}${s.t}</option>` : '').join('')}</optgroup>`).join('');
+const pin = () => { const l = document.getElementById('list'); if (l) l.scrollTop = l.scrollHeight; };
+function show() {
+  const s = S[cur]; till.dataset.w = width; till.innerHTML = s.html(); pick.value = cur;
+  document.getElementById('caption').innerHTML = s.cap;
+  document.querySelectorAll('[data-w]').forEach(b => b.tagName === 'BUTTON' && b.setAttribute('aria-pressed', String(b.dataset.w === width)));
+  document.querySelectorAll('[data-notes]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.notes === notesKey)));
+  const p = new URLSearchParams({ state: s.id, w: width }); if (notesKey === 'three') p.set('notes', '3');
+  ['clean'].forEach(f => { if (params.has(f)) p.set(f, ''); });
+  history.replaceState(null, '', '#' + p.toString().replace(/=(&|$)/g, '$1'));
+  pin(); fit();
+}
+function fit() {
+  const sc = document.getElementById('scaler');
+  if (document.body.classList.contains('clean')) { sc.style.transform = ''; return; }
+  const w = +width, k = Math.min(1, (innerWidth - 24) / w, (innerHeight - document.getElementById('review').offsetHeight - 24) / 768);
+  sc.style.transform = k < 1 ? `scale(${k})` : ''; sc.style.width = w * k + 'px'; sc.style.height = 768 * k + 'px';
+}
+
+/* ---------- review only: audit of every state at both sizes (#audit) ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b, glare = 0) => { const [x, y] = [lum(a) + glare, lum(b) + glare].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+function check(s) {
+  const out = {};
+  const leaf = [...till.querySelectorAll('*')].filter(e => !(e instanceof SVGElement) && e.clientWidth > 0 && getComputedStyle(e).overflow !== 'auto' && !e.closest('.list ul') );
+  out.over = leaf.filter(e => e.scrollWidth > e.clientWidth + 1 && !e.matches('.list')).map(e => e.className || e.tagName);
+  out.cut = [...till.querySelectorAll('.l-name, .l-detail, .n-title, .n-body, .p-head h2')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 24));
+  const boxes = [...till.querySelectorAll('.sheet, .done, .ticket, .bar, .pay, .tender, .key, .btn, .notice')];
+  out.esc = [];
+  boxes.forEach(b => { const br = b.getBoundingClientRect();
+    b.querySelectorAll('*').forEach(e => { if (e instanceof SVGElement || e.closest('.list')) return; const r = e.getBoundingClientRect(); if (!r.width) return;
+      if (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.left < br.left - 1 || r.top < br.top - 1) out.esc.push(e.className || e.tagName); }); });
+  out.small = [...till.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && Math.min(r.width, r.height) < 48; }).map(e => (e.textContent.trim() || e.getAttribute('aria-label') || e.className) + ' ' + Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+  let minF = 99, minT = '';
+  const tw = document.createTreeWalker(till, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const n = tw.currentNode; if (!n.textContent.trim()) continue; const el = n.parentElement; if (!el.getClientRects().length) continue;
+    const f = parseFloat(getComputedStyle(el).fontSize); if (f < minF) { minF = f; minT = n.textContent.trim().slice(0, 20); } }
+  out.minF = minF + ' px (' + minT + ')';
+  const list = till.querySelector('ul.list');
+  if (list && list.lastElementChild) { const a = list.lastElementChild.getBoundingClientRect(), b = list.getBoundingClientRect();
+    out.newest = a.bottom <= b.bottom + 1 && a.top >= b.top - 1 ? 'oui' : 'NON'; out.lastY = Math.round(a.top - till.getBoundingClientRect().top); } else out.newest = '—';
+  const ch = till.querySelector('.change'), tot = till.querySelector('.balance strong .num');
+  const ink = e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return Math.round(b.width) + '×' + Math.round(b.height); };
+  if (ch) out.lead = `rendu ${getComputedStyle(ch).fontSize} ${ink(ch.querySelector('.num') || ch)} · total ${getComputedStyle(tot).fontSize} ${ink(tot)} (${till.querySelector('.balance').classList.contains('closed') ? 'neutre' : 'bleu'})`;
+  const sub = till.querySelector('.notes .t-sub');
+  if (sub) { const r = till.querySelector('.notes .tender').getBoundingClientRect(); out.lead = `touche billet ${Math.round(r.width)}×${Math.round(r.height)} · « rendu » ${getComputedStyle(sub.querySelector('.w')).fontSize} · chiffre ${getComputedStyle(sub.querySelector('.f')).fontSize}`; }
+  const cj = till.querySelector('.cj .tender'); if (cj) { const r = cj.getBoundingClientRect(); out.lead = (out.lead ? out.lead + ' · ' : '') + `compte juste ${Math.round(r.width)}×${Math.round(r.height)}`; }
+  const nb = till.querySelector('.next-btn'); if (nb) { const r = nb.getBoundingClientRect(), d = till.querySelector('.done').getBoundingClientRect(); out.lead = (out.lead || '') + ` · « Nouveau ticket » ${Math.round(r.height)} px, ${Math.round(r.top - d.bottom)} px sous le panneau`; }
+  return out;
+}
+function audit() {
+  document.body.classList.add('clean');
+  const rows = [], keep = notesKey;
+  for (const nk of ['std', 'three']) for (const w of ['1366', '1024']) for (const s of S) {
+    if (nk === 'three' && !['paiement', 'petit', 'rond', 'partiel', 'grand'].includes(s.id)) continue;
+    notesKey = nk; till.dataset.w = w; till.innerHTML = s.html(); pin();
+    rows.push({ id: s.id + (nk === 'three' ? ' (10·20·50)' : ''), w, ...check(s) });
+  }
+  notesKey = keep;
+  const y = id => rows.filter(r => r.id === id).map(r => r.w + ': ' + r.lastY + ' px');
+  const P2 = [['Encre / fond de touche', '#161E24', '#F5F7F8'], ['Secondaire / fond de touche', '#404D57', '#F5F7F8'], ['Secondaire / feuille (bas)', '#404D57', '#F7F9FA'],
+    ['Secondaire / feuille du ticket', '#404D57', '#F3F8FB'], ['Total en retrait (secondaire) / feuille du ticket', '#404D57', '#F3F8FB'], ['Rendu (encre) / panneau vendu', '#161E24', '#F3F8FB'],
+    ['Bord / fond le plus sombre', '#5F6B75', '#C1DDEA'], ['Bord / fond de touche', '#5F6B75', '#F5F7F8'], ['Blanc / vert (haut)', '#FFFFFF', '#128357'], ['Blanc / vert (bas)', '#FFFFFF', '#0D6E4C'],
+    ['Rouge / blanc', '#B42318', '#FFFFFF'], ['Ambre / blanc', '#8A5800', '#FFFFFF'], ['Ambre (bord) / fond le plus sombre', '#8A5800', '#C1DDEA'],
+    ['Blanc / carte bleue (bout clair)', '#FFFFFF', '#175A84'], ['Secondaire carte / bout clair', '#DCE8F1', '#175A84'], ['Ancien texte G3 « reste » 16 px secondaire / touche', '#404D57', '#F5F7F8']];
+  document.getElementById('stage').innerHTML = `<div class="audit"><h1>Audit Checkout V2 (relevé dans la page, Rubik chargée)</h1>
+    <p>Lignes « Scan en cours » vs « Code-barres inconnu », haut de la dernière ligne : ${y('scan').join(' / ')} vs ${y('inconnu').join(' / ')}</p>
+    <table><tr><th>État</th><th>Écran</th><th>Débord.</th><th>Hors cadre</th><th>Coupés (…)</th><th>Cibles &lt; 48</th><th>Plus petit texte</th><th>Dernière ligne</th><th>Mesures</th></tr>
+    ${rows.map(r => `<tr><td>${r.id}</td><td class="n">${r.w}</td><td class="${r.over.length ? 'bad' : ''}">${r.over.length ? r.over.join(', ') : 0}</td><td class="${r.esc.length ? 'bad' : ''}">${r.esc.length ? [...new Set(r.esc)].join(', ') : 0}</td><td class="${r.cut.length ? 'bad' : ''}">${r.cut.join(' · ') || 0}</td><td class="${r.small.length ? 'bad' : ''}">${r.small.join(', ') || 0}</td><td class="n">${r.minF}</td><td>${r.newest}</td><td class="n">${r.lead || ''}</td></tr>`).join('')}</table>
+    <h2>Contrastes (WCAG 2) · reflet = +0,05 de luminance sur les deux couleurs</h2>
+    <table><tr><th>Paire</th><th>Couleurs</th><th>Contraste</th><th>Avec reflet</th></tr>${P2.map(p => `<tr><td>${p[0]}</td><td class="n">${p[1]} / ${p[2]}</td><td class="n">${ratio(p[1], p[2]).toFixed(2)}:1</td><td class="n">${ratio(p[1], p[2], 0.05).toFixed(2)}:1</td></tr>`).join('')}</table></div>`;
+}
+
+pick.addEventListener('change', () => { cur = +pick.value; show(); });
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + S.length) % S.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % S.length; show(); };
+document.querySelectorAll('button[data-w]').forEach(b => b.onclick = () => { width = b.dataset.w; show(); });
+document.querySelectorAll('button[data-notes]').forEach(b => b.onclick = () => { notesKey = b.dataset.notes; show(); });
+addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') document.getElementById('next').click(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); });
+addEventListener('resize', fit);
+/* the audit starts on an empty till, so Rubik must be requested explicitly before measuring */
+if (params.has('audit')) Promise.all(['400', '500', '600'].map(w => document.fonts.load(`${w} 20px Rubik`))).then(audit); else show();
+</script>
+</body>
+</html>

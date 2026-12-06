@@ -13,10 +13,10 @@ lang: fr
 **Contexte à donner :** je développe un logiciel de caisse (point de vente) pour les commerces en Tunisie. Il fonctionne hors ligne, avec une imprimante de tickets, un lecteur de codes-barres et une balance électronique. La première version vise l'alimentation de détail (épicerie, supérette, vente au poids), **sans espace de consommation sur place**.
 
 ## Ordre de l'appel (mis à jour le 2026-12-06)
-1. **Utiles dès le Sprint 1** (calcul et enregistrement des ventes et retours ; sans réponse, on code sur l'hypothèse nommée) : Q14, Q15, **Q16** (arrondi en espèces : touche presque chaque vente en espèces), Q18.
+1. **Utiles dès le Sprint 1** (calcul et enregistrement des ventes et retours ; sans réponse, on code sur l'hypothèse nommée) : Q14, Q15, **Q16** (arrondi en espèces : touche toute vente en espèces dont le total ne finit pas par 0), Q18. **Q16 doit avoir sa réponse avant la première vente réelle** (condition du pilote), même si le code est écrit avant sur l'hypothèse A4.
 2. **Sprint 2** (impression du ticket) : Q5 (avec 5a, 5b, 5c), Q19, Q21, Q22.
 3. **Plus tard** : Q20 (Sprint 3, paramètres du magasin), Q23 (Sprint 5, paiement), Q17 (Sprint 6, rapport Z), Q12 (Sprint 8, sauvegardes).
-4. **Avant le pilote** : Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, Q7, Q11.
+4. **Avant le pilote** : Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, Q7, Q11, et Q16 si elle n'a pas encore de réponse.
 5. **Hors première version** : Q2, Q3 (seulement si Q1 = oui), Q8 à Q10 (factures), Q13 (fidélité).
 
 ## A. Caisse enregistreuse fiscale (NACEF)
@@ -75,11 +75,11 @@ lang: fr
     *Pourquoi :* tout le calcul de la TVA part du prix TTC (hypothèse A1).
 15. Sur un ticket, la TVA peut-elle être calculée **par taux sur le total du ticket** (une seule fois par taux), ou faut-il la calculer **ligne par ligne** ? Quel arrondi est admis (au millime le plus proche) ?
     *Pourquoi :* hypothèse A3 ; elle change chaque montant de TVA imprimé et le rapport Z.
-16. **Arrondi en espèces** *(réécrite le 2026-12-06, hypothèse A4, [[ADR-010 Money VAT rounding and Z report]] §8)*
-    **La pratique au comptoir :** la plus petite pièce qu'on utilise en magasin est celle de 10 millimes. Un total comme **17,427 DT** ne peut donc pas être payé exactement en espèces. L'arrondi se règle au comptoir, **dans les deux sens** :
+16. **Arrondi en espèces** *(réécrite le 2026-12-06, hypothèse A4, [[ADR-010 Money VAT rounding and Z report]] §8, ADR-014 en projet)*
+    **La pratique au comptoir :** la plus petite pièce qu'on utilise en magasin est celle de 10 millimes. En pratique, un total comme **17,427 DT** ne se paie donc pas exactement en espèces (voir 16e pour les pièces de 1, 2 et 5 millimes). L'arrondi se règle au comptoir, **dans les deux sens** :
     - certains clients donnent 17,500 DT et reprennent 0,070 DT : le magasin encaisse 17,430 DT, soit **3 millimes de plus** que le total ;
     - d'autres donnent 17,420 DT directement : le magasin encaisse **7 millimes de moins** que le total.
-    Presque chaque vente en espèces est concernée (tout total qui ne finit pas par 0).
+    Est concernée toute vente en espèces dont le total ne finit pas par 0 (en général, dès qu'il y a un article pesé).
     **Ce que le logiciel propose d'enregistrer :**
     - le **total du ticket reste exact** (17,427 DT), et la **TVA est calculée sur ce total exact**, par taux, comme pour toute vente ;
     - le montant encaissé en espèces est toujours un multiple de 10 millimes (17,430 ou 17,420 DT) ;
@@ -91,7 +91,8 @@ lang: fr
     - **16c.** L'arrondi change-t-il la **base de la TVA** ? Nous supposons que **non** : la TVA reste calculée sur le total exact du ticket (17,427 DT), et non sur le montant encaissé.
     - **16d.** Pour un **retour remboursé en espèces**, même règle : remboursement arrondi aux 10 millimes, et écart sur une ligne « Arrondi » du ticket de retour ?
     - **16e.** Les pièces de 1, 2 et 5 millimes ont encore cours légal. Si un client paie le montant exact avec ces pièces, le commerçant doit-il les accepter, et faut-il alors enregistrer le paiement exact, sans arrondi ?
-    *Pourquoi :* l'arrondi est aujourd'hui désactivé par défaut (hypothèse A4). Sans lui, chaque vente en espèces laisse quelques millimes d'écart entre la caisse et le tiroir, qui s'additionnent en écart de caisse au rapport Z. Et la ligne « Arrondi » fait partie de l'enregistrement de la vente, qui ne se modifie plus une fois écrit : la changer après les premières ventes coûte cher.
+    - **16f.** Encaisser jusqu'à 9 millimes de plus que le total affiché (arrondi en faveur du magasin) est-il permis au regard de la réglementation des prix ? Sinon, à qui poser la question ?
+    *Pourquoi :* le logiciel doit savoir s'il enregistre l'arrondi, et comment (hypothèse A4). Sans arrondi enregistré, chaque vente en espèces laisse quelques millimes d'écart entre la caisse et le tiroir, qui s'additionnent en écart de caisse au rapport Z. Et la ligne « Arrondi » fait partie de l'enregistrement de la vente, qui ne se modifie plus une fois écrit : la changer après les premières ventes coûte cher.
     *Déjà trouvé :* **aucun texte tunisien** sur l'arrondi des paiements en espèces, ni sur la façon de l'enregistrer (recherche du 2026-12-06, ⚠️). La presse décrit un arrondi surtout en faveur du commerçant, faute de petite monnaie (La Presse, 17/09/2026, ⚠️). Les pièces de 1, 2 et 5 millimes restent officiellement en circulation mais ne sont plus utilisées (presse citant la BCT, 2019 à 2026, ⚠️).
 17. **Rapport Z :** quelles informations l'expert-comptable attend-il ? Proposition :
     - ventes TTC, remises, retours;

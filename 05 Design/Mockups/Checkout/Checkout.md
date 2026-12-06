@@ -1,13 +1,13 @@
 ---
 type: mockup
 screen: Checkout
-version: V1.1
+version: V2
 status: to validate
 validated: 
 ---
-# Mockup: Checkout
+# Mockup: Checkout (and Payment)
 
-> Files next to this note: `Checkout V1.html`, `Checkout V1.1.html` (current), kept side by side, **never overwritten**.
+> Files next to this note: `Checkout V1.html`, `Checkout V1.1.html`, `Checkout V2.html` (current, direction G3, Checkout **and** Payment), kept side by side, **never overwritten**. Renders of V2: `png/V2-<state>.png` (1366×768, every state) and `png/V2-<state>-1024.png` (six key states at 1024×768; every state was rendered and checked at 1024).
 > Static HTML at the till size: designed for **1366×768 touch**, checked at **1024×768**. Built with the `impeccable` skill.
 > Open it in a browser. The strip at the top (outside the till) picks the state and the screen size, with a one-line French caption for the shop owner; arrow keys step through the states. `#state=pret&w=1024&clean` opens one state without the strip, at its real pixel size.
 > A **validated** mockup is the source of truth for Sprint 5.
