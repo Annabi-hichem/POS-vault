@@ -146,19 +146,19 @@ table.widths tr.max td { font-weight: 600; }
 
   <section id="nonvat">
     <h2>Sale, shop not VAT-registered (possibly shop 01: « n'utilise pas la TVA », regime to confirm)</h2>
-    <p>The reference sale. The VAT engine still computes and stores one line per VAT code (ADR-013 §2b); this regime only hides the block. <strong>Nothing is printed in its place</strong>: no placeholder, no reserved space (RCPT-041; the wording, if any, is accountant Q19). Paid with a 20 DT note: under ADR-014 the drawer keeps 17,430, so « Arrondi 0,003 » prints first and the change is 2,570.</p>
+    <p>The reference sale. The VAT engine still computes and stores one line per VAT code (ADR-013 §2b); this regime only hides the block. <strong>Nothing is printed in its place</strong>: no placeholder, no reserved space (RCPT-041; the wording, if any, is accountant Q19). Paid with a 20 DT note: under ADR-014 the drawer keeps 17,430, so « Arrondi +0,003 » prints first and the change is 2,570.</p>
     <div class="row" data-doc="sale" data-regime="none"></div>
   </section>
 
   <section id="vat">
     <h2>Sale, VAT-registered</h2>
-    <p>Same ticket. Total labelled TTC; VAT detail per VAT code (RCPT-040), after the ticket discount, as stored in TicketVatLines (BR-007). The exempt row reads « Exonéré », never « 0 % »; the other rows print the stored rate. No code tag: no two rows share a rate. The label column has no header word: « Taux » is wrong for « Exonéré », and the row labels explain themselves.</p>
+    <p>Same ticket. Total labelled TTC; VAT detail per VAT code (RCPT-040), after the ticket discount, as stored in TicketVatLines (BR-007). The exempt row reads « Exonéré », never « 0 % »; the other rows print the stored rate. No code tag: no two rows share a rate. The label column has no header word (decision L, 2026-12-06): « Taux » is wrong for « Exonéré », and the row labels explain themselves.</p>
     <div class="row" data-doc="sale" data-regime="vat"></div>
   </section>
 
   <section id="refund">
     <h2>Refund, VAT-registered</h2>
-    <p>Refund of two whole lines of S01-T01-00000042 (water and the weighed chickpeas). Each line mirrors its original, negated. The total keeps the sale's label, « TOTAL TTC -8,114 DT » (decision 3); the title already says REMBOURSEMENT. « Remise d'origine (part) » prints its effect on the total (+0,233). Under ADR-014 the drawer pays out 8,110 and « Arrondi 0,004 » makes the column add up: -8,114 + 0,004 = -8,110 handed back. VAT is the refund ticket's own. No barcode: a refund can't be refunded.</p>
+    <p>Refund of two whole lines of S01-T01-00000042 (water and the weighed chickpeas). Each line mirrors its original, negated. The total keeps the sale's label, « TOTAL TTC -8,114 DT » (decision 3); the title already says REMBOURSEMENT. « Remise d'origine (part) » prints its effect on the total (+0,233). Under ADR-014 the drawer pays out 8,110 and « Arrondi +0,004 » makes the column add up: -8,114 + 0,004 = -8,110 handed back. VAT is the refund ticket's own. No barcode: a refund can't be refunded.</p>
     <div class="row" data-doc="refund" data-regime="vat"></div>
   </section>
 
@@ -176,7 +176,7 @@ table.widths tr.max td { font-weight: 600; }
 
   <section id="linedisc">
     <h2>Sale with a line discount, paid by card, VAT-registered</h2>
-    <p>S01-T01-00000043. The milk line has a 0,200 line discount: an indented « Remise » row under its amount prints −stored, « -0,200 » (decision 5a, RCPT-022). No ticket discount, so no « Sous-total » row (see the tag). « Thon à l'huile d'olive 160 g » is RCPT-023's example: at 32 columns its amount goes on a row of its own. Card is exact, so no rounding row.</p>
+    <p>S01-T01-00000043. The milk line has a 0,200 line discount: an indented « Remise » row under its amount prints −stored, « -0,200 » (decision 5a, RCPT-022). No ticket discount, so no « Sous-total » row: the lines go straight to the « = » rule (decision K, 2026-12-06). « Thon à l'huile d'olive 160 g » is RCPT-023's example: at 32 columns its amount goes on a row of its own. Card is exact, so no rounding row.</p>
     <div class="row" data-doc="linedisc" data-regime="vat"></div>
   </section>
 
@@ -188,7 +188,7 @@ table.widths tr.max td { font-weight: 600; }
 
   <section id="mixed">
     <h2>Mixed cash + card, cashier with a long name, not VAT-registered</h2>
-    <p>S01-T01-00000044: the reference sale's lines, paid with a 10 DT note (partial), then « Carte » for the rest (ADR-014 example 10: no rounding, since the card covers the exact rest). The cashier's display name « Mohamed Amine Ben Salah » is 23 characters: « Servi par : » leaves 20 at 32 columns, so the name wraps at a word boundary, never truncated (decision 10a). Continuing under the value rather than at column 0 is our proposal (tag « prop. »; Decisions 3 in the note). At 35 columns it fits on one row.</p>
+    <p>S01-T01-00000044: the reference sale's lines, paid with a 10 DT note (partial), then « Carte » for the rest (ADR-014 example 10: no rounding, since the card covers the exact rest). The cashier's display name « Mohamed Amine Ben Salah » is 23 characters: « Servi par : » leaves 20 at 32 columns, so the name wraps at a word boundary, never truncated, and continues indented under the value (decision 10a, refined by decision M, 2026-12-06). At 35 columns it fits on one row.</p>
     <div class="row" data-doc="mixed" data-regime="none"></div>
   </section>
 
@@ -200,7 +200,7 @@ table.widths tr.max td { font-weight: 600; }
 
   <section id="bigrefund">
     <h2>Refund of 100 DT or more, weighed items at 10 DT/kg or more, VAT-registered</h2>
-    <p>S01-T01-00000061 refunds three lines of S01-T01-00000060 (not drawn): minced veal and Gouda by weight, and a 5 L olive oil. Two paths no other ticket reaches at 32 columns. The weighed detail rows (« -0,785 kg x 28,500 DT/kg » and the amount need 34) put the amount on a row of its own and <strong>keep their indent</strong>. The VAT amounts reach 8 characters (« -114,373 »), more than a 32-column amount column holds, so the block switches to its fallback: the label on its own row, the three amounts under it. At 35 columns and wider the block is the usual one row per code. Cash refund: under ADR-014, 114,370 handed back, « Arrondi 0,003 ».</p>
+    <p>S01-T01-00000061 refunds three lines of S01-T01-00000060 (not drawn): minced veal and Gouda by weight, and a 5 L olive oil. Two paths no other ticket reaches at 32 columns. The weighed detail rows (« -0,785 kg x 28,500 DT/kg » and the amount need 34) put the amount on a row of its own and <strong>keep their indent</strong>. The VAT amounts reach 8 characters (« -114,373 »), more than a 32-column amount column holds, so the block switches to its fallback: the label on its own row, the three amounts under it. At 35 columns and wider the block is the usual one row per code. Cash refund: under ADR-014, 114,370 handed back, « Arrondi +0,003 ».</p>
     <div class="row" data-doc="bigrefund" data-regime="vat"></div>
   </section>
 
@@ -235,8 +235,9 @@ const VAT_CODES = {
   R7:     { label: 'Taux réduit',        tag: 'réd.' },
   EXEMPT: { label: 'Exonéré' }
 };
-/* « Arrondi » format, the product owner's choice pending: false prints « Arrondi 0,003 », true « Arrondi +0,003 ». */
-const ARRONDI_SIGNED = false;
+/* « Arrondi » prints with its sign, « Arrondi +0,003 » (product owner, 2026-12-06, decision N; same convention as the
+   discount rows, ADR-014 §8). false would print the unsigned form « Arrondi 0,003 ». */
+const ARRONDI_SIGNED = true;
 const CODE_ORDER = ['STD', 'R13', 'R7', 'EXEMPT'];   // ADR-013 §4 display order, for rows sharing a rate
 
 const REF_LINES = [
@@ -279,8 +280,7 @@ const TAGS = {
   'Q5c':     ['', 'Exempt row wording « Exonéré » (the label of the EXEMPT code): accountant Q5c.'],
   'A3':      ['', 'VAT computed per VAT code on the ticket total, not per line: ADR-010 assumption A3, accountant Q15.'],
   [R14]:     ['', 'ADR-014 Cash rounding is proposed (acceptance planned 2026-12-07, with six product-owner choices pending). Rows drawn as its §8 and §10 say: « Arrondi » first in the payments block, printed as money received − amount sold; change and cash handed back from the rounded cash. Totals and VAT don\'t change. The « not applied » switch at the top shows the receipts without it.'],
-  'sous-total ?': ['prop', 'Design reading, not in the spec text: « Sous-total » and the ticket-discount row print only when the ticket has a ticket discount. RCPT-030 says « when the ticket has any discount », which would print « Remise sur le ticket -0,000 » here. Reported to the lead.'],
-  'prop.':   ['prop', 'Our proposal, not decided. On the barcode: a digits-only payload (store no. + till no. + sequence, 12 digits) in Code 128 set C, so a refund starts with one scan (RCPT-090); about 30 mm wide; bars illustrative until the Sprint 3 kickoff. On the VAT header row: no word over the label column (Decisions 2). On a « 19 % gén. » / « 19 % int. » row: the code tag texts, pending the compliance check. On the continuation of a wrapped ticket-block value: its column, under the value (decision 10a; continuation column proposed, Decisions 3).']
+  'prop.':   ['prop', 'Not settled yet. On the barcode: our proposal, a digits-only payload (store no. + till no. + sequence, 12 digits) in Code 128 set C, so a refund starts with one scan (RCPT-090, decision 2, conditional on the Sprint 2 spike); about 30 mm wide; bars illustrative until the Sprint 3 kickoff fixes the payload. On a « 19 % gén. » / « 19 % int. » row: the code tag texts, pending the compliance check (labels from the VAT Code, ADR-013 §4).']
 };
 
 /* ---------- money rules ---------- */
@@ -406,7 +406,7 @@ function layout(doc, regime, W) {
   const kv = (label, value, tags = []) => {
     const p = label + ' : ';
     if (p.length + value.length <= W) return add(p + value, '', tags);
-    wrap(value, W - p.length).forEach((s, i) => add((i ? ' '.repeat(p.length) : p) + s, '', i ? [...tags, 'prop.'] : tags));
+    wrap(value, W - p.length).forEach((s, i) => add((i ? ' '.repeat(p.length) : p) + s, '', tags));
   };
 
   if (doc.duplicate) addC('DUPLICATA', 'dwh', ['Q5a']);
@@ -445,7 +445,6 @@ function layout(doc, regime, W) {
     lr(doc.kind === 'refund' ? 'Remise d\'origine (part)' : 'Remise sur le ticket', signed(-doc.ticketDisc));
   }
   rule('=');   // without subtotal rows, the lines go straight to the « = » rule
-  if (!doc.ticketDisc && doc.lines.some(l => l.lineDisc)) R[R.length - 1].tags = ['sous-total ?'];
   big(regime === 'vat' ? 'TOTAL TTC' : 'TOTAL', money(total) + ' DT');   // decision 3: the sale's label on a refund too
   rule('=');
 
@@ -486,12 +485,12 @@ function layout(doc, regime, W) {
       const rw = W - 3 * cw;
       const line = (a, v, tags) => add(a.padEnd(rw) + v.map(s => s.padStart(cw)).join(''), '', tags,
                                        a.length + v.reduce((s, x) => s + 1 + x.length, 0));
-      line('', HEAD, ['prop.']);
+      line('', HEAD, []);
       rows.forEach(r => line(r.label, r.v, r.tags));
     } else {   // fallback: an amount too wide for the columns; the label on its own row, the amounts under it
       const c3 = Math.floor(W / 3), pad = W - 3 * c3;
       const amounts = (v, tags) => add(' '.repeat(pad) + v.map(s => s.padStart(c3)).join(''), '', tags, v.reduce((s, x) => s + 1 + x.length, 0));
-      amounts(HEAD, ['prop.']);
+      amounts(HEAD, []);
       rows.forEach(r => { add(r.label, '', r.tags); amounts(r.v, []); });
     }
   }

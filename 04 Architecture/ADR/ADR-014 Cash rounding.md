@@ -104,9 +104,10 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 ### 8. One sign convention for print: « Arrondi » = money received − amount sold
 - **Stored:** `CashRounding.Amount` = total − other payments, so the payments sum to the total (§5).
 - **Printed, on the receipt and on the Z: −`Amount`**, the money received minus the amount sold. One rule, so the printed column always reads as a sum: **amount sold + Arrondi = money received.**
-  - Receipt, sale: TOTAL 17,427 + Arrondi 0,003 = Espèces 17,500 − Rendu 0,070.
-  - Receipt, refund: TOTAL −8,114 + Arrondi 0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup, Layout rules, "Signs on a refund").
-  - Z: net sales 49,854 + Arrondi −0,004 = cash 49,850 (session example below).
+- **Always printed with its sign, `+` or `-`** (product owner decision N, 2026-12-06): rounding goes either way, so an unsigned amount doesn't say which. Same convention as the discount rows (« Remise d'origine (part) +0,233 »).
+  - Receipt, sale: TOTAL 17,427 + Arrondi +0,003 = Espèces 17,500 − Rendu 0,070. A sale rounded down prints e.g. « Arrondi -0,002 ».
+  - Receipt, refund: TOTAL −8,114 + Arrondi +0,004 = −8,110, the « Espèces rendues 8,110 » handed back. It matches the refund's « Remise d'origine (part) +0,233 », which also prints its effect on the column sum ([[Receipt]] mockup, Layout rules, "Signs on a refund").
+  - Z: net sales 49,854 + Arrondi -0,004 = cash 49,850 (session example below). **The Z line « Arrondi espèces » (`Z.Payment.Rounding`) is signed the same way**, for the same reason: a session's rounding sum can also go either way.
 - **Why not labels such as « en faveur du client / du magasin »:** « Arrondi en faveur du magasin » is 28 characters before the amount, so it wraps at 32 columns, and the Z would need two lines for one figure. A signed number in one convention is shorter and adds up.
 
 ### 9. Z report
@@ -116,7 +117,7 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - Layout and wording of the Z: Cash Register spec, Sprint 6.
 
 ### 10. Receipt
-- **« Arrondi » is printed when the ticket has a `CashRounding` row**, with −`Amount` (§8). RCPT-001 allows a negation of a stored field.
+- **« Arrondi » is printed when the ticket has a `CashRounding` row**, with −`Amount`, signed (§8). RCPT-001 allows a negation of a stored field.
 - It is the first row of the payments block, before « Espèces » (or « Espèces rendues »).
 - Why print it: without it, the customer sees 3 millimes the receipt doesn't explain. Whether it must be printed is Q16b; it costs one row either way.
 
@@ -138,23 +139,23 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - **What changes:** `CashSettlement` (the cart and the `Finalise` re-check call it); the §5 `Finalise` re-check rule "`Change > 0` ⇒ `Cash.Amount` = the nearest payable amount of d", which becomes "= the lower payable amount", the sale rule "`Cash.Amount` is one of the payable amounts of d, or d itself", which loses the upper amount, and the refund rule "`Cash.Amount` = the nearest payable amount of d", which becomes "= d rounded away from zero to 10", all three with their test `BR014_Finalise_refuses_inconsistent_settlement`, and the `CashSettlement` tests of the Tests table (note, midpoint, keys, partial, refund); the payment panel (one key instead of two, and the texts of Changes items 9–12), and BR-014's wording before it is added. Rows already written keep their rounding (append-only); the `Payment` CHECKs still hold (+1…+9 is inside −9…+9), so no migration. Changing direction later touches only `CashSettlement`, the panel and future rows.
 
 ## Worked examples
-All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always equals the ticket total. Receipts print « Arrondi » as −`Amount` (§8).
+All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always equals the ticket total. Receipts print « Arrondi » as −`Amount`, always signed (§8).
 
 | # | Case | Cash row (Amount / Tendered / Change) | Other rows | Σ | Receipt (payments block) |
 |---|---|---|---|---|---|
-| 1 | 17,427 DT, customer hands 17,500 (typed, « Valider ») | 17,430 / 17,500 / 70 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 17,500 · Rendu 0,070 |
+| 1 | 17,427 DT, customer hands 17,500 (typed, « Valider ») | 17,430 / 17,500 / 70 | `CashRounding` −3 | 17,427 | Arrondi +0,003 · Espèces 17,500 · Rendu 0,070 |
 | 2 | 17,427 DT, lower key « 17,420 » | 17,420 / 17,420 / 0 | `CashRounding` +7 | 17,427 | Arrondi -0,007 · Espèces 17,420 |
-| 3 | 17,427 DT, upper key « 17,430 » | 17,430 / 17,430 / 0 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 17,430 |
-| 4 | **Reference sale** ([[Receipts & Printing]], Requirements, "Reference tickets"): 17,427 DT, « 20 DT » key | 17,430 / 20,000 / 2,570 | `CashRounding` −3 | 17,427 | Arrondi 0,003 · Espèces 20,000 · Rendu 2,570 |
+| 3 | 17,427 DT, upper key « 17,430 » | 17,430 / 17,430 / 0 | `CashRounding` −3 | 17,427 | Arrondi +0,003 · Espèces 17,430 |
+| 4 | **Reference sale** ([[Receipts & Printing]], Requirements, "Reference tickets"): 17,427 DT, « 20 DT » key | 17,430 / 20,000 / 2,570 | `CashRounding` −3 | 17,427 | Arrondi +0,003 · Espèces 20,000 · Rendu 2,570 |
 | 5 | 17,423 DT, « 20 DT » key | 17,420 / 20,000 / 2,580 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 20,000 · Rendu 2,580 |
-| 6 | 17,425 DT, « 20 DT » key (exactly 5) | 17,430 / 20,000 / 2,570 | `CashRounding` −5 | 17,425 | Arrondi 0,005 · Espèces 20,000 · Rendu 2,570 |
+| 6 | 17,425 DT, « 20 DT » key (exactly 5) | 17,430 / 20,000 / 2,570 | `CashRounding` −5 | 17,425 | Arrondi +0,005 · Espèces 20,000 · Rendu 2,570 |
 | 7 | 17,423 DT, customer hands 17,430 (typed) | 17,420 / 17,430 / 10 | `CashRounding` +3 | 17,423 | Arrondi -0,003 · Espèces 17,430 · Rendu 0,010 |
-| 8 | 5,008 DT, 5,000 typed through « Autre montant » (partial, « reste 0,008 »; no « 5 DT » key if Checkout V2 decision 1 holds), then « 0,010 » for the customer's 10-millime coin (M5) | 5,010 / 5,010 / 0 | `CashRounding` −2 | 5,008 | Arrondi 0,002 · Espèces 5,010 |
+| 8 | 5,008 DT, 5,000 typed through « Autre montant » (partial, « reste 0,008 »; no « 5 DT » key if Checkout V2 decision 1 holds), then « 0,010 » for the customer's 10-millime coin (M5) | 5,010 / 5,010 / 0 | `CashRounding` −2 | 5,008 | Arrondi +0,002 · Espèces 5,010 |
 | 8b | 5,008 DT, the shop lets 8 millimes go: lower key « 5,000 » | 5,000 / 5,000 / 0 | `CashRounding` +8 | 5,008 | Arrondi -0,008 · Espèces 5,000 |
 | 9 | 17,427 DT, customer pays exactly, 17,427 typed (Point 1) | 17,427 / 17,427 / 0 | none | 17,427 | Espèces 17,427 |
 | 10 | Mixed, 17,427 DT: « 10 DT » key (partial; keys now « 7,420 » / « 7,430 »), then « Carte » | 10,000 / 10,000 / 0 | `Card` 7,427 | 17,427 | Espèces 10,000 · Carte 7,427 |
 | 11 | Refund of one cash-paid line of 2,427 DT | −2,430 / — / — | `CashRounding` +3 | −2,427 | Arrondi -0,003 · Espèces rendues 2,430 |
-| 12 | **Reference refund** (Receipts & Printing, Requirements, "Reference tickets"): total −8,114 DT, cash | −8,110 / — / — | `CashRounding` −4 | −8,114 | Arrondi 0,004 · Espèces rendues 8,110 |
+| 12 | **Reference refund** (Receipts & Printing, Requirements, "Reference tickets"): total −8,114 DT, cash | −8,110 / — / — | `CashRounding` −4 | −8,114 | Arrondi +0,004 · Espèces rendues 8,110 |
 
 - **Example 7** is deliberate: the customer handed 17,430, so the till gives 10 millimes back and keeps the nearest payable amount. If the customer means "keep it", the cashier taps the upper « Compte juste » key instead.
 - **Example 10, other order:** today « Carte » always covers the rest ([[Sale finalisation]], "One-tap tenders and mis-taps", the « Carte » bullet), so card is the last tender and no rounding happens. If the Payment spec ever allows a typed partial card amount (card 7,000 first), the cash due becomes 10,427 and the keys show « 10,420 » and « 10,430 ».
@@ -236,13 +237,13 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
    | Z.Payment.Rounding | Arrondi espèces | Cash rounding |
 10. **[[Receipts & Printing]]** (product-analyst):
     - Requirements, "Reference tickets": the reference sale gains "cash kept 17,430, change 2,570, `CashRounding` −3"; the reference refund gains "cash given back 8,110, `CashRounding` −4";
-    - RCPT-031 (D. Totals, payments, footer): « Arrondi » prints −`Amount`, first row of the payments block, only when the row exists; drop "(off by default, A4)"; acceptance « Espèces 20,000 » and « Rendu 2,573 » → « Arrondi 0,003 », « Espèces 20,000 », « Rendu 2,570 »; source ADR-010 §8 → ADR-014 / BR-014;
+    - RCPT-031 (D. Totals, payments, footer): « Arrondi » prints −`Amount`, always signed (§8), first row of the payments block, only when the row exists; drop "(off by default, A4)"; acceptance « Espèces 20,000 » and « Rendu 2,573 » → « Arrondi +0,003 », « Espèces 20,000 », « Rendu 2,570 »; source ADR-010 §8 → ADR-014 / BR-014;
     - Receipt content proposal, row « Montant payé par le client et montant rendu »: « Rendu 2,573 » → « Rendu 2,570 »;
-    - RCPT-052 (F. Refund receipt): « Espèces rendues 8,114 » → « Arrondi 0,004 », « Espèces rendues 8,110 ». The refund total, −8,114, is unchanged (RCPT-051, RCPT-053, mismatch M2, decision 3);
+    - RCPT-052 (F. Refund receipt): « Espèces rendues 8,114 » → « Arrondi +0,004 », « Espèces rendues 8,110 ». The refund total, −8,114, is unchanged (RCPT-051, RCPT-053, mismatch M2, decision 3);
     - RCPT-001's negation list gains « Arrondi »; mismatch M3 (Mismatches, "With Receipt V1.1") stays until drawn.
 11. **[[Receipt]] mockup** (ux-designer):
     - Other assumptions, "Not printed": drop "cash rounding (Q16, off, A4)";
-    - What the page shows (Refund row), Layout rules ("Signs on a refund") and Open questions item 5: « Espèces rendues 8,114 » → 8,110, with « Arrondi 0,004 »;
+    - What the page shows (Refund row), Layout rules ("Signs on a refund") and Open questions item 5: « Espèces rendues 8,114 » → 8,110, with « Arrondi +0,004 »;
     - Receipt V1.1.html: the « Arrondi » item of "Not printed in V1.1, on purpose", and the script's « Rendu » row (`paid - total`), which must use the cash kept and print the « Arrondi » row. The Versions row V1.1 and Receipt V1.html stay as history.
 12. **[[Checkout]] and [[Directions]]** (ux-designer). Checkout V2 already draws the two keys, the reworded hint and covering-only notes (Checkout, V2, "Cash rounding"); what is left is the older text:
     - « Compte juste » as two keys, each with its accessible name (`Payment.Exact.A11y`): Directions, "Payment, first draft", the one-tap bullet (reworded as in item 6) and the "Not drawn yet" bullet (« cash rounding line when ADR-010 §8 is on »); Directions, "Texts (resource files, new for Payment)", `Payment.Exact`;
@@ -275,7 +276,7 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | `Finalise` refuses an inconsistent settlement; nothing written, no number used. Sales: change ≠ tendered − amount, a zero cash amount, an amount neither payable nor the exact due, change with a non-nearest amount. Refunds: an amount other than the nearest payable (the exact due or the other payable amount), a non-null `Tendered` or `Change` | `BR014_Finalise_refuses_inconsistent_settlement` |
 | At most one `CashRounding` row, only with a `Cash` row | `BR014_At_most_one_rounding_row_only_with_cash` |
 | Refund of 2,427 gives back 2,430, rounding +3 | `BR014_Refund_cash_rounds_to_nearest` |
-| Receipt and Z print −`Amount`; the printed column sums | `BR014_Rounding_printed_as_received_minus_sold` |
+| Receipt and Z print −`Amount`, always signed (+0,003, -0,007); the printed column sums | `BR014_Rounding_printed_as_received_minus_sold` |
 | Z: expected cash uses cash kept and signed cash movements; Σ methods + rounding = net sales | `BR014_Z_rounding_line_and_identity` |
 | CHECKs reject a cash amount not a multiple of 10 (unless tendered = amount, not null), and a rounding outside −9…9 (real SQLite file) | `BR014_Payment_checks_reject_bad_cash_rows` (`Pos.Data.Tests`) |
 
@@ -316,5 +317,6 @@ None of these changes the decision of §1–§12; the overnight wait is unchange
 - Status, "Pending": the list is complete, six choices (was four): Checkout V2 decision 1 joins the `Payment.OneTapHint` text; the four resource texts of Changes item 9 and open points 1 and 4 are added. Context's last paragraph gives the same count and both markers.
 - §12: the exact typed amount is marked "if Point 1 is accepted" (twice); "What changes" lists the three §5 `Finalise` re-check rules the fallback changes (sale: `Change > 0` ⇒ lower payable amount, as the reviewer asked; and two the reviewer didn't list but which follow from §12: a sale's cash amount can no longer be the upper payable amount, and a refund rounds away from zero, decision A) and their test `BR014_Finalise_refuses_inconsistent_settlement`.
 - *Reviewer recheck:* §12 "What changes" reads "all three, with their test" and adds the `CashSettlement` tests of the Tests table (note, midpoint, keys, partial, refund).
+*2026-12-06: product owner decision N, « Arrondi » printed signed.* §8 (new "Always printed with its sign" bullet; the Z line « Arrondi espèces » signed the same way), §10, the worked-examples intro and rows 1, 3, 4, 6, 8 and 12, Changes items 10 and 11, and the print test row now show the sign (« Arrondi +0,003 », « Arrondi -0,002 »). Stored values and the `CashRounding` sign are unchanged; only the printed form changes.
 
 Sources: [[Legal & Fiscal Compliance]], "Cash denominations and cash rounding (added 2026-12-06)" (all ⚠️: press citing the Banque Centrale, no BCT text read), and the research round of 2026-12-06, R2, R7 and R9. Main article: [Tunisie Numérique, 06/05/2026](https://www.tunisienumerique.com/tunisie-les-pieces-de-1-2-et-5-millimes-toujours-en-circulation-malgre-leur-quasi-disparition/), whose 2025 table by denomination the compliance note extracted ("Banknotes and coins in circulation").
