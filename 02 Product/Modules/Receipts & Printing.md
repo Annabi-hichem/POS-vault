@@ -25,7 +25,7 @@ This note decides **behaviour and content**. The [[Receipt]] mockup (V1.1, to va
 ### Dependencies on proposed decisions
 If one of these changes, the requirements listed against it change with it. The risk table refers here.
 
-**[[ADR-011 Ticket lifecycle numbering refunds and data folder]] (proposed):**
+**[[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06):**
 - RCPT-011: number format, §2;
 - RCPT-050, 051, 052, 053: refund as its own ticket, negated lines and payments, §4;
 - RCPT-090: the payload is derived from the §2 number format.

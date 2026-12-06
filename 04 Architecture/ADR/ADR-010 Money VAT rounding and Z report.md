@@ -57,6 +57,7 @@ A refund is a **new ticket** (BR-001) that reverses the selected lines of the or
 - **Cash rounding step** (e.g. 10 millimes) is a store setting, **off by default**. When on, the ticket total stays exact; the rounding difference is recorded as its own payment line ("arrondi").
 - **Ticket stamp duty**: a configurable fixed amount per ticket, **off by default**. LF 2026 shows a "droit sur les tickets de vente" exists, but its amount and scope are unknown.
 - 🅰️ A4 / A5: both off until the accountant answers.
+- *Note 2026-12-06:* [[ADR-014 Cash rounding]] (**proposed**) would replace the cash-rounding bullet. Customers use no coin below 10 millimes (product owner, 2026-12-06), so "off" records cash that never entered the drawer. ADR-014 makes cash rounding a rule in code: always on, a 10-millime step, no store setting, with the difference on a `CashRounding` payment line. The stamp bullet is not affected. The note also covers §9's "cash rounding total if on". Until ADR-014 is accepted, this section stands as written.
 
 ### 9. Z report and X report
 - An **X report** reads the current totals without closing anything.

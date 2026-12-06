@@ -26,7 +26,7 @@ updated: 2026-12-03
 | Device interfaces, simulators, commit before print | [[ADR-008 Hardware abstraction]] |
 | SQLite (WAL, `synchronous=FULL`), append-only triggers, backups | [[ADR-009 Local database and backup]] |
 | Money in millimes, VAT per rate, rounding, Z report | [[ADR-010 Money VAT rounding and Z report]] |
-| Fiscal rows written once at payment; numbering; refunds; data folder | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (proposed) |
+| Fiscal rows written once at payment; numbering; refunds; data folder | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06) |
 | Users, roles, permissions, audit log | [[ADR-012 Users roles and permissions]] (proposed) |
 
 ## Context (C4 level 1)

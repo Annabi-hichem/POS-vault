@@ -5,7 +5,7 @@ updated: 2026-12-03
 ---
 # Data Model (second draft, MVP)
 
-> Aligned with [[ADR-005 Data ownership and sync]], [[ADR-009 Local database and backup]], [[ADR-010 Money VAT rounding and Z report]], [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (proposed) and [[ADR-012 Users roles and permissions]] (proposed). Replaces the first draft (Team review #16).
+> Aligned with [[ADR-005 Data ownership and sync]], [[ADR-009 Local database and backup]], [[ADR-010 Money VAT rounding and Z report]], [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06) and [[ADR-012 Users roles and permissions]] (proposed). Replaces the first draft (Team review #16).
 > Scope: the MVP till, one shop, one till, no server ([[Architecture Overview]]). Flows that write these tables: [[Sale finalisation]], [[Refund]].
 
 ## Conventions
