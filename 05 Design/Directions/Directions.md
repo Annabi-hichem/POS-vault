@@ -7,6 +7,7 @@ validated:
 ---
 # Visual directions (rounds 1 and 2)
 
+> **G2 (2026-12-06), the reworked G the owner asked for, is in round 2 right after Direction G.**
 > **Round 2 (2026-12-06) is at the end of this note**: five new directions D–H, measured fonts and colours, and one recommendation among all eight. Round 1 below is kept as written, except the palettes of A and C (no violet, 2026-12-06) and the measured Readex Pro result.
 
 > The product owner finds Checkout V1.1 right in substance but too plain. This round shows **three visual directions on the same screens, data and texts**, so he can pick one. After his pick, every screen is redone in that direction. Nothing here is validated.
@@ -274,6 +275,69 @@ The method measures what the browser renders from Google Fonts. The bundled font
 - **Cost:** the highest. `backdrop-filter` blur costs GPU on the low-end PCs Tunisian shops use, inside WebView2 (ADR-007). Newest-first contradicts the printed receipt and Checkout V1.1, and that's a misread risk when a customer compares them. Tile edges fail 3:1.
 - **Caption (FR):** « Comme une appli de banque : le total sur une carte bleu mer, des feuilles translucides, la dernière ligne en haut. Moderne et doux ; plus fragile sous une forte lumière, et le ticket à l'écran n'est plus dans l'ordre du ticket imprimé. Cette version enfreint la règle « couleur calme ». »
 
+## Direction G2: « Douceur », reworked (2026-12-06) (**enfreint la règle couleur calme (CLAUDE.md)** on one element: the total card)
+> The product owner likes G and asked for a G he could ship. G2 keeps G's softness, the sea-blue total card, calm gradients and the per-line source badges, and fixes G's till problems. Files: `Direction G2.html` (states `pret`, `inconnu`, `paiement`, `vendu`, plus two checks: `grand` for a 7-digit total and `papier` for the amber warning; add `&measure` to the hash for a measured overlay), `png/G2-*.png` (1366×768). Every state was also rendered and checked at 1024×768. Nothing is validated.
+
+**What changed from G, and why**
+1. **Edges.** Every key, tender, panel, search field and button has a solid 1 px edge `#67737C`: **3.93:1 against the darkest ground, 3.38:1 with glare** (G: 1.27:1). Fills are fuller: keys go from white to `#F5F7F8`, and the ticket sheet is 80 % white. Under bright light a key now keeps its outline, not just its label.
+2. **No blur.** No `backdrop-filter` and no `filter: blur` (G blurred the keys behind the payment sheet). The "translucent" feel comes from a semi-opaque sheet (80 % white) over a gradient, and from top-to-bottom gradients on keys. On a cheap PC in WebView2 that costs about the same as a flat fill.
+3. **Line order.** Oldest first, as on the printed receipt. The newest line is at the bottom, drawn as a white row with the 3:1 edge; it slides in over 320 ms (with reduced motion it doesn't move, the highlight stays), and the list scrolls so it's always in view (`Dernière ligne visible : oui` in the overlay, both sizes). « Le plus récent en haut » is gone. After an unknown barcode, no line is highlighted: the failed scan added nothing, and the highlight must not suggest it did. Source badges (barcode, scale, scale label) are kept, now with a spoken label.
+4. **Calm colour.** The ground is three near-greys (OKLCH chroma 0.0041–0.0080; G's sky and sand patches were 0.042–0.044, a real colour). Sea blue is only on the total card: the logo, the avatar and the focus ring are now ink. « Encaisser » is the only green. Red and amber appear only for an error or a warning, on white with a 2 px edge, so they are the only saturated warm hues on screen.
+5. **Payment.** H's cash drawer inside G's sheet: « Compte juste », four drawn banknotes 5/10/20/50 in the drawer's order, each with « reste x » or « rendu x » (bold when it covers), « Autre montant », then a rule, 24 px and « Carte » (« Après l'accord du terminal »). The sheet rises over the keys (240 ms, none with reduced motion) and is the only shadow. The ticket stays visible, its buttons disabled; the pay slot shows « À payer » with no button. After the sale the sheet turns into information only: « Payé en espèces » in words, « Rendu 2,573 DT » at 88 px, nothing tappable where the tenders were. « Réimprimer » sits on the far left of the paid ticket, about 700 px from the banknotes and from « Encaisser ».
+6. **Total size, measured.** `1 234,567 DT` takes 352 px of 691 px at 1366 (64 px type) and 288 px of 477 px at 1024 (52 px). « À payer », « Compte juste », « Carte » and every « reste 1 229,567 » fit on one line at both sizes (overflow count 0). **Rule:** the card total stays at 64 px (52 px at 1024) up to 9 999,999 DT; from 10 000 DT it steps to 48 px (40 px). The step is coded but no 8-digit ticket was drawn, so the payment sheet at that size is untested.
+7. **Font.** Rubik is kept: tabular figures measured at 26.0 px for 0/1/4/7 at 40 px (`Directions.html`), OFL, with Arabic in the same family. Known cost: Rubik draws wide parentheses, so « (vrac) » looks spaced.
+8. **No violet.** Every hex and rgb value in `Direction G2.html` is in the audit in `Directions.html`. 105 colours checked across all directions, no hue in 250–330°. The rgb() values are white or ink `#161E24` at an alpha.
+9. **Fluent digest.** Spacing on the 4 px ramp in the till (the review strip above it, which isn't part of the till, still uses 5–6 px). 3 px ink focus ring. Radii 12 (keys, tenders, buttons, card) and 16 (ticket and payment sheets); Fluent says 8 for keys, so G2 is softer on purpose. The pill shape is kept for « Encaisser » only, and is still the only pill on screen. Labels and buttons have no full stop; sentences (hints, error body) keep theirs.
+
+**Palette** (WCAG 2; "glare" = 5 % white added to both colours, the round 2 model)
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Ground stops (darkest → lightest) | `#E3E8EA` / `#EAEBE8` / `#EFEBE6` | chroma 0.0060 / 0.0041 / 0.0080 | |
+| Ticket sheet (80 % white on the darkest stop) / key fill | `#F9FAFB` / `#FFFFFF`→`#F5F7F8` | | |
+| Ink / secondary on the sheet | `#161E24` / `#4B5862` | 16.14:1 / 7.00:1 | 9.40:1 / 5.45:1 |
+| Secondary on the ground (darkest) | `#4B5862` | 5.92:1 | 4.65:1 |
+| **Edge against the ground** (darkest / lightest) | `#67737C` | **3.93:1 / 4.10:1** | **3.38:1 / 3.51:1** |
+| Edge against the key fill / the sheet | `#67737C` | 4.52:1 / 4.65:1 | 3.86:1 / 3.97:1 |
+| Total card (gradient) | `#0D3757` → `#124B70` → `#175A84` | white 7.42:1, secondary `#DCE8F1` 5.95:1 (lightest end) | 5.74:1 / 4.66:1 |
+| « Encaisser » (white, 32 px) | `#128357` → `#0D6E4C` | 4.76:1 | 4.07:1 (large text, 3:1 floor) |
+| Error red on white / its 2 px edge on the sheet | `#B42318` | 6.57:1 / 6.29:1 | 5.25:1 / 5.03:1 |
+| Warning amber on white / its 2 px edge on the ground | `#8A5800` | 6.04:1 / 4.89:1 | 4.91:1 / 4.02:1 |
+
+Hue separation (OKLab ΔE): card blue / action green 16.7 (hue gap 81°; G was 11.1); error red / warning amber 12.5 (42°, also kept apart by icon, place and words).
+
+**The blue card and Fluent's "no brand colour on large surfaces".** Measured: 800 × 153 px = **11.7 % of the screen** at 1366, 578 × 140 px = **10.3 %** at 1024. G2 accepts it because (1) it is the one brand surface; there's no frame, bar or chip in blue; (2) it holds the screen's most important figure, which cashier and customer both look for, so the colour marks a place, not decoration; (3) it is never a control, and its blue is 81° from the action green, so nobody will take it for a button; (4) it is dark, so the white total reads at 7.42:1 (5.74:1 with glare). It is still colour on a large surface, and a tenth of the screen in saturated blue for ten hours a day.
+
+**Rule kept or broken:** G2 **breaks the literal rule in one element: the sea-blue total card.** CLAUDE.md says colour is "only for meaning (main action, error, warning)", and the card is none of those. Everything else complies: the ground measures as neutral, green only on « Encaisser », red and amber only for errors and warnings, no tinted pills or boxes. To be consistent: round 1 said B "keeps the rule" with a blue frame on the same reasoning ("brand colour, never a category, never a meaning"). By the literal text, B breaks it too, and over a larger area. If the owner wants G2, the clean fix is to say in CLAUDE.md that one non-interactive brand surface is allowed (decision below), not to stretch the reading.
+
+**What it costs**
+1. The rule exception above.
+2. Edges at 3:1 make G2 less "floating" than G: the softness now comes from radius, gradients and the round type, not from translucency.
+3. At 1024 the banknotes fold into 2 × 2 (5 10 / 20 50). Order is kept, but the row is no longer the drawer's single row; four in a row would not fit a 7-digit « reste » in 81 px.
+4. After the sale, the right column shows the result, not the quick keys (round 1 rule), so a next ticket that starts with a quick-key item (a baguette) needs the result to clear first. That's the same in every direction; the clear trigger is Payment V1's job.
+5. The newest-line highlight looks like a white key with an edge; a cashier may try to tap it. That's harmless if tapping a line opens its detail (Checkout V1.1), but it's worth watching in the test.
+
+**Caption (FR):** « La douceur de G, prête pour la caisse : touches et feuilles avec un vrai bord, lisibles même sous les néons, sans effet de flou qui ralentit les petits PC. Le ticket se lit dans l'ordre du ticket imprimé, la dernière ligne mise en avant en bas. Le bleu mer ne reste que sur la carte « Total » ; « Encaisser » est le seul vert. Au paiement, les billets sont rangés comme dans le tiroir-caisse. Seule entorse à la règle « couleur calme » : la carte bleue du total. »
+
+**G2 vs F, honestly**
+- **Readability and rule:** F still wins. Ink 18.4:1 against 16.1:1, a 118 px total readable from the customer's side against 64 px, and the rule kept outright, with no exception to write down.
+- **Shippable:** both are now. G2's G-era defects are fixed and measured (edges at 3.38:1 with glare, no blur, receipt order). Each has one bounded cost: G2 the card exception; F the size step for large totals and the price column dropped at 1024.
+- **Feel and features:** G2 is warmer and is the look the owner chose. The drawer payment and source badges are layout ideas F can take too, so they don't decide between the two. **My call:** if the owner prefers G2's feel, G2 is a sound choice, provided he accepts the card exception in writing; there is no longer a measured till reason against it. F stays the stricter, cheaper option.
+
+**Texts (G2):** no new visible text. « Le plus récent en haut » (`Checkout.Cart.NewestFirst`) is dropped. The paper warning reuses `Checkout.Device.PrinterOutOfPaper` and `Checkout.Done.PrintFailed` (Checkout V1.1). New screen-reader labels, which need the owner's OK:
+
+| Resource key | FR | EN | New? (needs OK) |
+|---|---|---|---|
+| Checkout.Cart.Source.Barcode | Code-barres | Barcode | yes |
+| Checkout.Cart.Source.Scale | Pesé sur la balance | Weighed on the scale | yes |
+| Checkout.Cart.Source.ScaleLabel | Étiquette balance | Scale label | no (same text as the line detail) |
+| Payment.Banknote.A11y | {0} DT, {1} {2} DT (e.g. « 20 DT, rendu 2,573 DT ») | {0} DT, {1} {2} DT | yes |
+
+**Decisions for the owner (G2)**
+1. **Allow one brand surface?** Add to CLAUDE.md (Design): "one non-interactive brand surface is allowed, for the total; never a control, never a category". Recommendation: yes if you pick G2 (or B). It turns a silent exception into a written rule the next screens can follow.
+2. **G2 or F?** Recommendation above: G2 if you prefer its feel and accept decision 1; otherwise F.
+3. **Drawer at 1024 in 2 × 2:** recommendation: yes, keep it. A 7-digit « reste » doesn't fit four in a row at 81 px.
+
 ## Direction H: « Comptoir » (keeps the rule)
 - **Layout rethink:** the same content, rearranged. **Picture keys on the left** (12 drawn pictograms, one ink, one stroke, no photos, no colour), **the ticket on the right** with its total at the foot, and **a dock along the bottom edge** (radius 0) holding the ticket actions on the left and « Encaisser » right under the total. **Payment is laid out like the cash drawer:** « Compte juste » on top, then **four drawn banknotes side by side** (5, 10, 20, 50, always in the drawer's order), « Autre montant », and **« Carte » in its own column** behind a vertical rule (18 px of space on each side), with a drawn card-terminal pictogram. During payment the dock shows « Annuler » on the left and an inert « À payer » under the ticket.
 - **Still ≤ 3 interactions:** scan → « Encaisser » → « 20 DT ». The ticket stays visible in both states.
@@ -337,4 +401,5 @@ The method measures what the browser renders from Google Fonts. The bundled font
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | Round 1 | 2026-12-05 | Three directions × 7 states (Checkout ready and unknown barcode; Payment: choose, partial, typed, cash done, card done). Payment follows decision 4 and the lead's 2026-12-05 rules (card apart, method in words, inert spot after commit, partial tenders show the remainder). | — |
+| Round 2 bis: G2 | 2026-12-06 | G reworked at the owner's request: 3:1 edges (3.38:1 with glare), no blur, oldest-first lines with a highlighted newest line, near-neutral ground (chroma ≤ 0.008), sea blue only on the total card, H's drawer payment in G's sheet, after-sale state, 7-digit total and paper-warning checks. `Directions.html` adds G2 next to G, its palette, a ground-chroma table and its colours in the violet audit. | product owner (likes G) |
 | Round 2 | 2026-12-06 | Five more directions D–H × 2 states (ready, choose tender), Fluent 2 digest applied. No-violet rule: A's figue → caroube `#5B3A22`, C's indigo → charcoal `#1F2A33` and lavender « vrac » → clay; both re-measured and all 7 states re-rendered; file-wide audit finds no hue in 250–330°. Measured: Readex Pro (B) has no tabular figures. Comparison page now covers 8 directions with live contrast, glare model, tabular check, hue separation and violet audit. | — |

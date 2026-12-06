@@ -43,8 +43,8 @@ th { font-weight: 600; color: var(--ink-2); }
 </head>
 <body>
 <header class="top">
-  <h1>Millime : huit directions visuelles, à comparer</h1>
-  <p>Mêmes écrans, mêmes données, mêmes textes : seule l'apparence (et pour H, la disposition) change. Tour 1 : A, B, C. Tour 2 : D à H. Rien n'est validé : c'est un tour de choix. Captures à la vraie taille 1366 × 768 ; chaque fichier se teste aussi en 1024 × 768. Plus de violet nulle part (demande du 06/12) : A et C ont été recolorées.</p>
+  <h1>Millime : huit directions visuelles et G2, à comparer</h1>
+  <p>Mêmes écrans, mêmes données, mêmes textes : seule l'apparence (et pour H, la disposition) change. Tour 1 : A, B, C. Tour 2 : D à H. G2 : G retravaillée à la demande du 06/12 (bords visibles, sans flou, ticket dans l'ordre, paiement en tiroir-caisse), placée à côté de G. Rien n'est validé : c'est un tour de choix. Captures à la vraie taille 1366 × 768 ; chaque fichier se teste aussi en 1024 × 768. Plus de violet nulle part (demande du 06/12) : A et C ont été recolorées.</p>
   <nav class="states" id="states" aria-label="État affiché"></nav>
 </header>
 <main>
@@ -67,6 +67,10 @@ th { font-weight: 600; color: var(--ink-2); }
   <p class="open">ΔE (OKLab × 100) : sous 10 deux couleurs se confondent facilement ; au-dessus de 20 elles se distinguent nettement côte à côte. L'angle de teinte (OKLCH) dit si l'écart vient de la teinte ou seulement de la clarté.</p>
   <table id="hue" style="max-width: 900px"><thead><tr><th>Paire</th><th>Aperçu</th><th>ΔE OK</th><th>Teintes (°)</th><th>Écart de teinte</th></tr></thead><tbody></tbody></table>
 
+  <h2 class="sec">G2 : le fond est-il neutre ? (chroma OKLCH)</h2>
+  <p class="open">Chroma OKLCH : 0 = gris pur. Sous 0,02 une surface se lit comme un neutre teinté (la plupart des « blancs cassés ») ; au-dessus de 0,04 elle se lit comme une couleur. Le dégradé de G est donné pour comparaison.</p>
+  <table id="chroma" style="max-width: 900px"><thead><tr><th>Couleur</th><th>Aperçu</th><th>Chroma OKLCH</th><th>Teinte (°)</th><th>Lecture</th></tr></thead><tbody></tbody></table>
+
   <h2 class="sec">Contrôle « pas de violet »</h2>
   <p class="open" id="violet"></p>
 </main>
@@ -88,11 +92,13 @@ const DIRS = [
   { k: 'E', name: 'E · Médina', keep: 0, r2: 1, rule: '<b>Enfreint la règle couleur calme (CLAUDE.md)</b> : terre cuite et olive décorent le cadre.',
     say: 'Murs chaulés sur fond de sable, barre bleu indigo et frise de zellige ; le ticket s\'ouvre sous un arc, comme une porte de la médina. Chaleureux et tunisien ; le décor reste dans le cadre.' },
   { k: 'G', name: 'G · Douceur', keep: 0, r2: 1, rule: '<b>Enfreint la règle couleur calme (CLAUDE.md)</b> : fond en dégradé et carte « Total » colorée.',
-    say: 'Comme une appli de banque : le total sur une carte bleu mer, des feuilles translucides, la dernière ligne en haut. Moderne et doux ; plus fragile sous une forte lumière.' }
+    say: 'Comme une appli de banque : le total sur une carte bleu mer, des feuilles translucides, la dernière ligne en haut. Moderne et doux ; plus fragile sous une forte lumière.' },
+  { k: 'G2', name: 'G2 · Douceur, retravaillée', keep: 0, r2: 1, tag: 'G retravaillée', rule: '<b>Enfreint la règle couleur calme (CLAUDE.md) sur un seul élément</b> : la carte « Total » bleu mer. Fond quasi neutre (mesuré ci-dessous).',
+    say: 'La douceur de G, prête pour la caisse : touches et feuilles avec un vrai bord, sans effet de flou, le ticket dans l\'ordre du ticket imprimé, la dernière ligne mise en avant en bas. Le bleu mer ne reste que sur la carte « Total » ; au paiement, les billets sont rangés comme dans le tiroir-caisse.' }
 ];
 const nav = document.getElementById('states');
 let cur = new URLSearchParams(location.hash.slice(1)).get('state') || 'pret';
-const card = d => `<section class="col"><h3>${d.name}${d.r2 ? '<span class="new">tour 2</span>' : ''}</h3><p class="rule">${d.rule}</p>
+const card = d => `<section class="col"><h3>${d.name}${d.tag || d.r2 ? `<span class="new">${d.tag || 'tour 2'}</span>` : ''}</h3><p class="rule">${d.rule}</p>
     <a href="Direction%20${d.k}.html#state=${cur}&w=1366"><img class="shot" src="png/${d.k}-${cur}.png" width="1366" height="768" alt="Direction ${d.k}, état ${cur}"></a>
     <p class="say">${d.say}</p>
     <p class="open">Ouvrir : <a href="Direction%20${d.k}.html#state=${cur}&w=1366">1366 × 768</a> · <a href="Direction%20${d.k}.html#state=${cur}&w=1024">1024 × 768</a></p></section>`;
@@ -100,7 +106,8 @@ function draw() {
   nav.innerHTML = STATES.map(([id, t]) => `<button data-s="${id}" aria-pressed="${id === cur}">${t}</button>`).join('');
   nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; history.replaceState(null, '', '#state=' + cur); draw(); });
   document.getElementById('keep').innerHTML = DIRS.filter(d => d.keep).map(card).join('');
-  document.getElementById('break').innerHTML = DIRS.filter(d => !d.keep).map(card).join('');
+  /* G and G2 first, so they sit side by side */
+  document.getElementById('break').innerHTML = DIRS.filter(d => !d.keep).sort((a, b) => (b.k[0] === 'G') - (a.k[0] === 'G')).map(card).join('');
 }
 draw();
 /* #data shows only the measurement tables (used to check the numbers) */
@@ -123,6 +130,7 @@ const hsl = h => { const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, 
   let hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(hh * 60 + 360) % 360, s, l]; };
 
 const GLASS = mix('#FFFFFF', .62, '#BFDAE6');   /* G: white 62 % over the darkest point of the ground (sky blob) */
+const G2SHEET = mix('#FFFFFF', .8, '#E3E8EA');  /* G2: ticket sheet, white 80 % over the darkest ground stop (no blur) */
 const PAL = {
   A: [['Encre sur feuille', '#1C1F24', '#FCFBF9', 4.5], ['Texte secondaire sur feuille', '#565B63', '#FCFBF9', 4.5],
     ['Texte secondaire sur pierre', '#565B63', '#E6E3DD', 4.5], ['Encaisser (blanc sur vert)', '#FFFFFF', '#1D6B4C', 4.5],
@@ -156,6 +164,14 @@ const PAL = {
     ['Blanc sur carte « Total » (bout le plus clair)', '#FFFFFF', '#1A7189', 4.5], ['Secondaire sur carte (bout le plus clair)', '#DDEDF4', '#1A7189', 4.5],
     ['Encaisser (blanc sur vert, haut du dégradé)', '#FFFFFF', '#128357', 4.5], ['Erreur (rouge sur verre)', '#B42318', GLASS, 4.5],
     ['Alerte (ambre sur verre)', '#8A5800', GLASS, 4.5], ['Bord de tuile (verre contre fond)', GLASS, '#BFDAE6', 3]],
+  G2: [['Encre sur feuille du ticket (pire fond)', '#161E24', G2SHEET, 4.5], ['Texte secondaire sur feuille du ticket', '#4B5862', G2SHEET, 4.5],
+    ['Texte secondaire sur le fond (point le plus sombre)', '#4B5862', '#E3E8EA', 4.5], ['Bord des touches et feuilles contre le fond (plus sombre)', '#67737C', '#E3E8EA', 3],
+    ['Bord contre le fond (point le plus clair)', '#67737C', '#EFEBE6', 3], ['Bord contre la touche (bas du dégradé)', '#67737C', '#F5F7F8', 3],
+    ['Bord de la ligne mise en avant contre la feuille', '#67737C', G2SHEET, 3], ['Blanc sur carte « Total » (bout le plus clair)', '#FFFFFF', '#175A84', 4.5],
+    ['Secondaire sur carte (bout le plus clair)', '#DCE8F1', '#175A84', 4.5], ['Encaisser (blanc sur vert, haut du dégradé ; 32 px, grand texte)', '#FFFFFF', '#128357', 3],
+    ['Erreur (rouge sur blanc, titre et bord 2 px)', '#B42318', '#FFFFFF', 4.5], ['Bord rouge contre la feuille', '#B42318', G2SHEET, 3],
+    ['Alerte (ambre sur blanc, barre et ticket)', '#8A5800', '#FFFFFF', 4.5], ['Bord ambre (2 px) contre le fond', '#8A5800', '#E3E8EA', 3],
+    ['Désactivé (non requis)', '#8A949B', G2SHEET, 0]],
   H: [['Encre sur blanc', '#1A1C1E', '#FFFFFF', 4.5], ['Texte secondaire sur blanc', '#585D64', '#FFFFFF', 4.5],
     ['Texte secondaire sur pied du ticket', '#585D64', '#F6F5F2', 4.5], ['Texte secondaire sur fond', '#585D64', '#ECEBE8', 4.5],
     ['Bord de touche contre le fond', '#858179', '#ECEBE8', 3], ['Bord de touche contre la touche', '#858179', '#FFFFFF', 3],
@@ -163,7 +179,10 @@ const PAL = {
     ['Alerte (ambre sur blanc)', '#8C5A00', '#FFFFFF', 4.5]]
 };
 const verdict = (r, min) => !min ? '' : r >= min ? ' ok' : ' faible';
-document.getElementById('pal').innerHTML = Object.entries(PAL).map(([k, rows]) => `<section><h3 style="font-size:17px;margin:0 0 6px">Direction ${k}</h3>
+/* #data&g2only shows only G2's rows (used to read G2's numbers) */
+const G2ONLY = location.hash.includes('g2only');
+if (G2ONLY) document.querySelectorAll('header.top, #tnum').forEach(e => e.style.display = 'none');
+document.getElementById('pal').innerHTML = Object.entries(PAL).filter(([k]) => !G2ONLY || k === 'G2').map(([k, rows]) => `<section><h3 style="font-size:17px;margin:0 0 6px">Direction ${k}</h3>
   <table><thead><tr><th>Paire</th><th>Aperçu</th><th>Rapport</th><th>Avec reflet</th></tr></thead><tbody>${rows.map(([t, fg, bg, min]) => { const r = ratio(fg, bg), g = ratio(fg, bg, .05);
     return `<tr><td>${t}<br><span style="color:#565B63">${fg} / ${bg}</span></td><td><span class="sw" style="color:${fg};background:${bg}">17,427</span></td>
       <td class="${!min ? '' : r >= min ? 'ok' : 'low'}">${r.toFixed(2)}:1${verdict(r, min)}</td><td class="${!min ? '' : g >= Math.min(min, 3) ? '' : 'low'}">${g.toFixed(2)}:1</td></tr>`; }).join('')}</tbody></table></section>`).join('');
@@ -174,22 +193,34 @@ const PAIRS = [
   ['E : terre cuite / ambre alerte', '#C48262', '#8A5A00'],
   ['E, avant correction : terre cuite #A9573B / rouge erreur', '#A9573B', '#B0122C'], ['E, avant correction : olive #6E7240 / vert', '#6E7240', '#0F6B5A'],
   ['C : argile (vrac) / rouge erreur', '#B5602F', '#B42318'], ['C : menthe (légumes) / vert « Encaisser »', '#23936A', '#15803D'],
-  ['G : bleu mer (carte) / vert « Encaisser »', '#1A7189', '#128357'], ['D : vert vif / rouge clair erreur', '#46E08F', '#FF8A80']
+  ['G : bleu mer (carte) / vert « Encaisser »', '#1A7189', '#128357'], ['D : vert vif / rouge clair erreur', '#46E08F', '#FF8A80'],
+  ['G2 : bleu mer (carte, bout clair) / vert « Encaisser »', '#175A84', '#128357'], ['G2 : rouge erreur / ambre alerte', '#B42318', '#8A5800']
 ];
 document.querySelector('#hue tbody').innerHTML = PAIRS.map(([t, a, b]) => { const p = oklab(a), q = oklab(b), de = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 100;
   const ha = okHue(a), hb = okHue(b), dh = Math.min(Math.abs(ha - hb), 360 - Math.abs(ha - hb));
   return `<tr><td>${t}</td><td><span class="sw" style="background:${a}"></span> <span class="sw" style="background:${b}"></span></td>
     <td class="${de < 10 ? 'low' : de < 20 ? '' : 'ok'}">${de.toFixed(1)}</td><td>${ha.toFixed(0)} / ${hb.toFixed(0)}</td><td>${dh.toFixed(0)}°</td></tr>`; }).join('');
 
+/* G2 ground chroma, with G's for comparison */
+const CHROMA = [['G2 : fond, haut gauche (le plus sombre)', '#E3E8EA'], ['G2 : fond, milieu', '#EAEBE8'], ['G2 : fond, bas droite', '#EFEBE6'],
+  ['G2 : feuille du ticket (80 % blanc sur le plus sombre)', G2SHEET], ['G2 : touche, bas du dégradé', '#F5F7F8'], ['G2 : bord', '#67737C'], ['G2 : encre', '#161E24'],
+  ['G : fond, haut gauche', '#DDEBF2'], ['G : tache « ciel » (à 55 %)', mix('#96C8DE', .55, '#DDEBF2')], ['G : fond, bas droite', '#F5EADF'], ['G : tache « sable » (à 55 %)', mix('#F4CEA8', .55, '#F5EADF')]];
+document.querySelector('#chroma tbody').innerHTML = CHROMA.map(([t, h]) => { const [, a, b] = oklab(h), c = Math.hypot(a, b);
+  return `<tr><td>${t}<br><span style="color:#565B63">${h}</span></td><td><span class="sw" style="background:${h}"></span></td>
+    <td class="${c < 0.02 ? 'ok' : c > 0.04 ? 'low' : ''}">${c.toFixed(4)}</td><td>${okHue(h).toFixed(0)}</td><td>${c < 0.02 ? 'neutre' : c > 0.04 ? 'couleur' : 'teinté'}</td></tr>`; }).join('');
+
 /* violet audit over every palette colour listed above, plus the frame colours not in a text pair */
-const EXTRA = ['#C48262', '#8F9160', '#E6D8C1', '#DDEBF2', '#EAF0EC', '#F5EADF', '#0F3D5E', '#155E7E', '#96C8DE', '#F4CEA8', '#B5602F', '#23936A', '#CC3A63', '#C08A12', '#2E7CC0', '#121519', '#ECEBE8'];
+const EXTRA = ['#C48262', '#8F9160', '#E6D8C1', '#DDEBF2', '#EAF0EC', '#F5EADF', '#0F3D5E', '#155E7E', '#96C8DE', '#F4CEA8', '#B5602F', '#23936A', '#CC3A63', '#C08A12', '#2E7CC0', '#121519', '#ECEBE8',
+  /* G2: every hex in Direction G2.html, plus the rgb() fills written as hex */
+  '#E3E8EA', '#EAEBE8', '#EFEBE6', '#F5F7F8', '#E6EBEE', '#67737C', '#161E24', '#4B5862', '#8A949B', '#0D3757', '#124B70', '#175A84', '#DCE8F1',
+  '#128357', '#0D6E4C', '#B42318', '#8A5800', '#CDD2D4', '#D3DBDF', '#F7F9FA', G2SHEET];
 const all = [...new Set(Object.values(PAL).flatMap(r => r.flatMap(x => [x[1], x[2]])).concat(EXTRA))];
 const bad = all.filter(h => { const [hh, s] = hsl(h); return hh >= 250 && hh <= 330 && s > 0.08; });
 document.getElementById('violet').innerHTML = `${all.length} couleurs contrôlées (teinte HSL entre 250° et 330°, saturation au-dessus de 8 %) : `
   + (bad.length ? `<span class="low">${bad.join(', ')}</span>` : '<span class="ok">aucune teinte violette</span>.');
 
 /* tabular figures */
-const FONTS = [['A', 'IBM Plex Sans'], ['B', 'Readex Pro'], ['C', 'Cairo'], ['D', 'Kufam'], ['E (mots)', 'El Messiri'], ['E (montants)', 'Mada'], ['F', 'Alexandria'], ['G', 'Rubik'], ['H', 'Noto Sans'],
+const FONTS = [['A', 'IBM Plex Sans'], ['B', 'Readex Pro'], ['C', 'Cairo'], ['D', 'Kufam'], ['E (mots)', 'El Messiri'], ['E (montants)', 'Mada'], ['F', 'Alexandria'], ['G et G2', 'Rubik'], ['H', 'Noto Sans'],
   ['écartée (D)', 'Changa'], ['candidate', 'Vazirmatn'], ['candidate', 'Tajawal'], ['candidate', 'Almarai'], ['candidate', 'Noto Kufi Arabic'],
   ['candidate', 'Fustat'], ['candidate', 'Beiruti'], ['candidate', 'Reem Kufi'], ['candidate', 'Zain']];
 Promise.all(FONTS.map(([, f]) => document.fonts.load(`600 40px "${f}"`, '0147'))).then(() => {

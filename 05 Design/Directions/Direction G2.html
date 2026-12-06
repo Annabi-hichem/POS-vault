@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction G2 · Douceur, retravaillée · Millime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direction G2, « Douceur » retravaillée. G's soul (soft ground, generous radius, the sea-blue total card, the per-line
+   source badges) with its till problems fixed:
+   - every tile, panel and control has a solid 1 px edge at 3:1 or more against the darkest ground, also under glare;
+   - no backdrop-filter and no filter blur: fills are solid or semi-opaque, softness comes from gentle gradients;
+   - the ticket reads oldest first, like the printed receipt; the newest line is highlighted and scrolled into view;
+   - the ground is a near-neutral gradient (OKLCH chroma under 0.01); sea blue lives only on the total card;
+     green only on « Encaisser »; red and amber only for errors and warnings;
+   - payment is H's cash drawer (banknotes 5/10/20/50 with « reste / rendu ») in G's sheet laid over the keys.
+   Spacing on the Fluent 4 px ramp; radius 12 (keys, tenders) and 16 (panels); the pill is kept for « Encaisser » only. */
+:root {
+  --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ground-1: #E3E8EA; --ground-2: #EAEBE8; --ground-3: #EFEBE6;
+  --sheet: rgb(255 255 255 / .8);
+  --tile-1: #FFFFFF; --tile-2: #F5F7F8; --press: #E6EBEE;
+  --edge: #67737C; --hair: rgb(22 30 36 / .12); --hair-2: rgb(22 30 36 / .2);
+  --ink: #161E24; --ink-2: #4B5862; --ink-3: #8A949B;
+  --sea-1: #0D3757; --sea-2: #124B70; --sea-3: #175A84; --on-sea: #FFFFFF; --on-sea-2: #DCE8F1;
+  --go-1: #128357; --go-2: #0D6E4C; --go-ink: #FFFFFF;
+  --err: #B42318; --warn: #8A5800;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #CDD2D4; color: var(--ink); font: 18px/1.35 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+::selection { background: #D3DBDF; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 20px; height: 20px; }
+.ic-m { width: 28px; height: 28px; }
+
+.review { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 6px 16px; padding: 8px 16px; background: #FAFAF8; color: #1C1F24; border-bottom: 1px solid #CFCBC4; font: 15px/1.35 "Segoe UI", system-ui, sans-serif; }
+.review b { font-weight: 600; } .review .meta { color: #565B63; }
+.review .nav { display: flex; align-items: center; gap: 6px; }
+.review select { font: inherit; padding: 6px 8px; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; min-width: 280px; }
+.review .step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; }
+.review .widths { display: flex; gap: 4px; align-items: center; color: #565B63; }
+.review .widths button { padding: 5px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: #1C1F24; }
+.review .widths button[aria-pressed="true"] { border-color: #1C1F24; }
+.review .caption { grid-column: 1 / -1; color: #3E434A; margin: 0; }
+.stage { padding: 12px; display: flex; justify-content: center; }
+.scaler { transform-origin: 0 0; }
+body.clean .review { display: none; }
+body.clean .stage { padding: 0; justify-content: flex-start; }
+body.clean * { animation: none !important; }
+
+.till {
+  width: var(--w); height: 768px; overflow: hidden; position: relative; isolation: isolate;
+  container-type: inline-size; container-name: till;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: 60px minmax(0, 1fr) 100px;
+  grid-template-areas: "bar bar" "ticket side" "ticket pay"; gap: 16px; padding: 0 16px 16px;
+  /* near-neutral: three stops under OKLCH chroma 0.01, plus white light from the top right (it only lightens) */
+  background:
+    radial-gradient(760px 480px at 78% -12%, rgb(255 255 255 / .55), transparent 70%),
+    linear-gradient(160deg, var(--ground-1) 0%, var(--ground-2) 55%, var(--ground-3) 100%);
+}
+.till[data-w="1366"] { --w: 1366px; --side: 500px; }
+.till[data-w="1024"] { --w: 1024px; --side: 380px; }
+
+/* status bar: no fill, sits on the ground */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 16px; padding-top: 4px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
+.brand svg { width: 32px; height: 32px; color: var(--ink); --mark-ink: #fff; }
+.brand .wm { font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+.who { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding-left: 4px; }
+.who .av { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--edge); background: var(--tile-1); display: grid; place-items: center; font-weight: 600; font-size: 16px; }
+.who .role { color: var(--ink-2); }
+.bar-btn { height: 48px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bar-btn:active { background: var(--press); }
+.devices { flex: 1; display: flex; justify-content: flex-end; min-width: 0; }
+.dev { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border-radius: 12px; background: var(--tile-1); font-weight: 500; }
+.dev.warn { color: var(--warn); border: 2px solid var(--warn); }
+.clock { color: var(--ink-2); white-space: nowrap; }
+
+/* ticket: a near-white sheet (semi-opaque, no blur) with the total card on top */
+.ticket { grid-area: ticket; display: flex; flex-direction: column; min-height: 0; border-radius: 16px; overflow: hidden; padding: 8px;
+  background: var(--sheet); border: 1px solid var(--edge); }
+.balance {
+  flex: none; border-radius: 12px; padding: 16px 24px; color: var(--on-sea);
+  background: linear-gradient(135deg, var(--sea-1) 0%, var(--sea-2) 55%, var(--sea-3) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
+}
+.balance .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; gap: 16px; }
+.balance .top b { font-weight: 600; }
+.balance .top span { color: var(--on-sea-2); font-size: 16px; }
+.balance .amt { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 4px; }
+.balance .amt span { font-size: 20px; color: var(--on-sea-2); }
+.balance strong { font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.balance.long strong { font-size: 48px; }
+.balance strong small, .due strong small, .t-a small, .change small { font-size: .42em; font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+.balance .sub { font-size: 16px; color: var(--on-sea-2); margin-top: 4px; }
+
+.actions { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 4px 8px; }
+.actions.paid { justify-content: flex-start; gap: 16px; padding: 12px 8px 8px 4px; }
+.actions .meta { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.3; }
+.actions .meta .ic { margin-top: -1px; }
+.actions.warn .meta .ic, .actions.warn .meta b { color: var(--warn); }
+.actions.warn .meta b { font-weight: 600; }
+.btn { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-size: 17px; font-weight: 500; flex: none; }
+.btn:active { background: var(--press); }
+.btn:disabled { color: var(--ink-3); border-color: var(--hair-2); background: transparent; cursor: default; }
+.btn.quiet { border-color: transparent; background: none; }
+
+/* lines: oldest first, like the printed receipt */
+.list { list-style: none; margin: 0; padding: 0 0 4px; overflow: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.line { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 60px; padding: 4px 16px 4px 12px; border-radius: 12px; border: 1px solid transparent; }
+.line + .line::before { content: ""; position: absolute; left: 68px; right: 16px; top: -1px; border-top: 1px solid var(--hair); }
+.line.newest { background: var(--tile-1); border-color: var(--edge); animation: arrive .32s cubic-bezier(.2, .8, .2, 1); }
+.line.newest::before, .line.newest + .line::before { display: none; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+.src { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--hair-2); background: var(--tile-1); color: var(--ink-2); }
+.src .ic { width: 22px; height: 22px; }
+.l-name { font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-detail { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-amt { font-size: 24px; font-weight: 600; text-align: right; }
+
+/* error notice: white, a 2 px red edge, red icon and title. The only red on the screen. */
+.notice { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 12px 4px 4px; padding: 12px 12px 12px 16px;
+  background: var(--tile-1); border-radius: 12px; }
+.notice.err { border: 2px solid var(--err); }
+.notice.err > .ic, .notice.err .n-title { color: var(--err); }
+.n-title { margin: 0; font-size: 18px; font-weight: 600; }
+.n-body { margin: 2px 0 0; font-size: 16px; color: var(--ink-2); }
+.n-actions { display: flex; gap: 8px; }
+
+/* pay slot */
+.pay { grid-area: pay; display: flex; }
+.go { flex: 1; border: 0; border-radius: 50px; color: var(--go-ink); font-size: 32px; font-weight: 600; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, var(--go-1), var(--go-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.go:active { background: var(--go-2); }
+.go:disabled { background: transparent; color: var(--ink-3); border: 1px solid var(--hair-2); box-shadow: none; cursor: default; }
+.due { flex: 1; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding: 0 24px; }
+.due span { color: var(--ink-2); font-size: 18px; }
+.due strong { font-size: 40px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* side: search and quick keys */
+.side { grid-area: side; position: relative; display: flex; flex-direction: column; min-height: 0; gap: 12px; }
+.search { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-radius: 12px; color: var(--ink-2);
+  background: var(--tile-1); border: 1px solid var(--edge); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 18px; color: var(--ink); }
+.search input::placeholder { color: var(--ink-2); }
+.k-title { margin: 0 4px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 8px; }
+.key { position: relative; text-align: left; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); }
+.key:active { background: var(--press); }
+.key .kn { font-size: 18px; font-weight: 500; line-height: 1.2; padding-right: 24px; }
+.key .kp { font-size: 16px; color: var(--ink-2); }
+.key .ic-s { position: absolute; top: 12px; right: 12px; color: var(--ink-2); }
+
+/* payment: a sheet laid over the keys. The only overlay, so the only shadow. Solid fill, no blur. */
+.sheet {
+  position: absolute; inset: 0; z-index: 2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FA 100%); border: 1px solid var(--edge);
+  box-shadow: 0 2px 4px rgb(22 30 36 / .08), 0 16px 28px -8px rgb(22 30 36 / .28);
+  animation: rise .24s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes rise { from { transform: translateY(24px); opacity: .6; } }
+.p-head { display: flex; align-items: center; gap: 12px; min-height: 48px; flex: none; padding-left: 4px; }
+.p-head h2 { margin: 0; font-size: 28px; font-weight: 600; flex: 1; }
+.hint { margin: 0 4px; color: var(--ink-2); font-size: 16px; }
+.tenders { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 2.3fr .9fr; gap: 8px; }
+.tender { border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  display: flex; align-items: center; gap: 12px; padding: 0 20px; text-align: left; min-height: 56px; min-width: 0; }
+.tender:active { background: var(--press); }
+.t-l { flex: 1; font-size: 20px; font-weight: 500; }
+.t-l small { display: block; font-size: 16px; color: var(--ink-2); font-weight: 400; }
+.t-a { font-size: 28px; font-weight: 600; white-space: nowrap; }
+/* the drawer: four drawn banknotes, always in the drawer's order */
+.notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 0; }
+.notes .tender { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 12px; }
+/* a drawn banknote: landscape, ink frame, inner hairline */
+.bill { position: relative; flex: none; height: 56px; border: 2px solid var(--ink); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.bill::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--hair-2); border-radius: 4px; }
+.bill > span { position: relative; line-height: 1; white-space: nowrap; }
+.bill b { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.bill small { font-size: 14px; font-weight: 500; margin-left: 4px; }
+.t-sub { font-size: 16px; color: var(--ink-2); display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; }
+.t-sub b { font-weight: 400; }
+.covers .t-sub b { font-weight: 600; color: var(--ink); }
+.split { flex: none; border-top: 1px solid var(--hair-2); margin-top: 12px; padding-top: 24px; }
+.tender.card { width: 100%; height: 80px; }
+
+/* after the sale: information only, where the tenders were */
+.done { position: absolute; inset: 0; z-index: 2; border-radius: 16px; padding: 32px 28px; display: flex; flex-direction: column;
+  background: var(--sheet); border: 1px solid var(--edge); }
+.done .method { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; }
+.done .lbl { margin-top: 40px; font-size: 20px; color: var(--ink-2); }
+.change { font-size: 88px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; margin-top: 4px; }
+.done .sub { margin-top: 12px; font-size: 18px; color: var(--ink-2); }
+.done hr { border: 0; border-top: 1px solid var(--hair-2); margin: 32px 0 20px; width: 100%; }
+.done .next { margin: 0; font-size: 18px; color: var(--ink-2); }
+
+/* review-only overlay (#…&measure): measured, not part of the till */
+.measure { position: fixed; left: 8px; bottom: 8px; z-index: 9; max-width: 520px; padding: 8px 12px; background: #FFFFFF; color: #161E24; border: 1px solid #67737C; border-radius: 8px; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+
+@container till (max-width: 1100px) {
+  .bar { gap: 8px; }
+  .who .role, .clock .date, .brand .wm { display: none; }
+  .l-name { font-size: 18px; }
+  .l-amt { font-size: 22px; }
+  .line { column-gap: 12px; }
+  .line + .line::before { left: 64px; }
+  .balance { padding: 16px 20px; }
+  .balance strong { font-size: 52px; }
+  .balance.long strong { font-size: 40px; }
+  .btn { padding: 0 16px; font-size: 16px; }
+  .go { font-size: 28px; }
+  .key .kn { font-size: 16px; }
+  .key { padding: 8px; }
+  .key .kp { white-space: nowrap; }
+  .key .ic-s { top: 8px; right: 8px; width: 18px; height: 18px; }
+  .t-a { font-size: 24px; }
+  .t-l { font-size: 18px; }
+  /* 1024: the drawer folds into 2 × 2 (5 10 / 20 50), bill left, « reste / rendu » right, so 7-digit remainders fit */
+  .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notes .tender { flex-direction: row; align-items: center; gap: 8px; padding: 8px; }
+  .bill { width: 64px; height: 44px; }
+  .bill b { font-size: 24px; }
+  .bill small { display: none; }
+  .tender { padding: 0 16px; }
+  .due strong { font-size: 34px; }
+  .done { padding: 24px 20px; }
+  .done .method { font-size: 22px; }
+  .change { font-size: 72px; }
+  .done .sub { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="currentColor"/><path d="M7 18.5v-8.2M7 12.2a3 3 0 0 1 6 0v6.3M13 12.2a3 3 0 0 1 6 0v6.3" fill="none" style="stroke: var(--mark-ink, #fff)" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/><path d="M8.7 6v12M18.2 6v12" stroke-width="0.9"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6"/><path d="M12 16.5h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+</svg>
+
+<header class="review" id="review">
+  <span><b>Direction G2 · Douceur, retravaillée</b> <span class="meta">tour 2 bis · pas validé · enfreint la règle couleur calme sur un seul élément : la carte « Total » · 06/12/2026</span></span>
+  <span class="nav">
+    <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
+    <select id="pick" aria-label="État affiché"></select>
+    <button class="step" id="next" aria-label="État suivant"><svg class="ic ic-s"><use href="#i-right"/></svg></button>
+  </span>
+  <span></span>
+  <span class="widths" role="group" aria-label="Taille d'écran">Écran
+    <button data-w="1366" aria-pressed="true">1366 × 768</button>
+    <button data-w="1024" aria-pressed="false">1024 × 768</button>
+  </span>
+  <p class="caption" id="caption"></p>
+</header>
+<div class="stage" id="stage"><div class="scaler" id="scaler"><div class="till" id="till" data-w="1366"></div></div></div>
+
+<script>
+const rnd = (n, d) => Math.floor((2 * n + d) / (2 * d));
+const NB = ' ';
+const fmt = m => { const neg = m < 0; m = Math.abs(m);
+  return (neg ? '−' : '') + String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + String(m % 1000).padStart(3, '0'); };
+const P = {
+  lait: { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350 },
+  spag: { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980 },
+  bag:  { name: 'Baguette', qty: 2, unit: 190 },
+  eau:  { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750 },
+  pois: { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900 },
+  har:  { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200 },
+  oli:  { name: 'Olives noires', label: true, amount: 4320 },
+  /* large ticket, to check a 7-digit total (1 234,567 DT) */
+  huile: { name: 'Huile d\'olive extra vierge 5 L', qty: 24, unit: 42500 },
+  lait72: { name: 'Lait Délice demi-écrémé 1 L', qty: 72, unit: 1350 },
+  eau48: { name: 'Eau minérale Safia 1,5 L', qty: 48, unit: 750 },
+  cafe: { name: 'Café moulu Bondin 250 g', qty: 10, unit: 7900 },
+  pois2: { name: 'Pois chiches (vrac)', grams: 483, perKg: 4900 }
+};
+const amt = l => l.label ? l.amount : l.grams ? rnd(l.perKg * l.grams, 1000) : l.qty * l.unit;
+const detail = l => l.label ? 'Étiquette balance' : l.grams ? `${fmt(l.grams)}${NB}kg × ${fmt(l.perKg)}${NB}DT/kg` : `${l.qty} × ${fmt(l.unit)}${NB}DT`;
+const how = l => l.label ? 'tag' : l.grams ? 'scale' : 'barcode';
+const HOW = { tag: 'Étiquette balance', scale: 'Pesé sur la balance', barcode: 'Code-barres' };
+const KEYS = [
+  { n: 'Baguette', p: 190 }, { n: 'Œuf (pièce)', p: 380 }, { n: 'Persil (botte)', p: 500 },
+  { n: 'Tomates', p: 2490, kg: 1 }, { n: 'Pommes de terre', p: 1900, kg: 1 }, { n: 'Oignons', p: 1600, kg: 1 },
+  { n: 'Piments', p: 3200, kg: 1 }, { n: 'Bananes', p: 6500, kg: 1 }, { n: 'Pommes', p: 5900, kg: 1 },
+  { n: 'Sucre (vrac)', p: 1400, kg: 1 }, { n: 'Pois chiches (vrac)', p: 4900, kg: 1 }, { n: 'Amandes', p: 38000, kg: 1 }
+];
+const FULL = ['lait', 'spag', 'bag', 'eau', 'pois', 'har', 'oli'];
+const FIVE = FULL.slice(0, 5);
+const BIG = ['huile', 'lait72', 'eau48', 'cafe', 'pois2'];
+const DISCOUNT = 500;
+const sum = keys => keys.reduce((s, k) => s + amt(P[k]), 0);
+
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const money = m => `${fmt(m)}<small>DT</small>`;
+const bar = (o = {}) => `<header class="bar">
+    <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm">Millime</span></span>
+    <span class="who"><span class="av" aria-hidden="true">S</span><b>Sami</b><span class="role">Caissier</span></span>
+    <button class="bar-btn">${icon('swap', 'ic-s')}Changer d'utilisateur</button>
+    <span class="devices">${o.paper ? `<span class="dev warn" role="status">${icon('printer', 'ic-s')}Imprimante : plus de papier</span>` : ''}</span>
+    <span class="clock"><span class="date">dim. 6 déc. · </span>10:42</span>
+    <button class="bar-btn">${icon('menu')}Menu</button></header>`;
+const line = (k, newest) => { const l = P[k], h = how(l);
+  return `<li class="line${newest ? ' newest' : ''}"><span class="src" role="img" aria-label="${HOW[h]}" title="${HOW[h]}">${icon(h)}</span>
+    <div style="min-width:0"><div class="l-name">${l.name}</div><div class="l-detail">${detail(l)}</div></div><div class="l-amt">${fmt(amt(l))}</div></li>`; };
+/* o: { keys, discount, lock, paid, paper, notice, highlight } */
+function ticket(o) {
+  const sub = sum(o.keys), disc = o.discount || 0, due = sub - disc, n = o.keys.length;
+  const head = o.paid ? 'Ticket S01-T01-00000042' : 'Ticket en cours';
+  const subl = disc ? `Sous-total ${fmt(sub)}${NB}DT · Remise sur le ticket ${fmt(-disc)}${NB}DT` : `Sous-total ${fmt(sub)}${NB}DT`;
+  const actions = o.paid
+    ? `<div class="actions paid${o.paper ? ' warn' : ''}"><button class="btn">Réimprimer</button>
+        <div class="meta">${o.paper
+          ? `${icon('alert')}<span><b>Impression impossible : plus de papier</b><br>La vente est bien enregistrée. Changez le rouleau, puis réimprimez.</span>`
+          : `${icon('printer')}<span>Vente enregistrée, ticket envoyé à l'imprimante. Rien n'est sorti ? Réimprimez.</span>`}</div></div>`
+    : `<div class="actions"><button class="btn" ${o.lock ? 'disabled' : ''}>Remise sur le ticket</button><button class="btn" ${o.lock ? 'disabled' : ''}>Annuler le ticket</button></div>`;
+  return `<section class="ticket" aria-label="Ticket">
+    <div class="balance${due >= 10000000 ? ' long' : ''}"><div class="top"><b>${head}</b><span>${n} lignes</span></div>
+      <div class="amt"><span>Total</span><strong>${money(due)}</strong></div>
+      <div class="sub">${subl}</div></div>
+    ${actions}
+    ${o.notice || ''}
+    <ul class="list" id="list">${o.keys.map((k, i) => line(k, o.highlight && i === n - 1)).join('')}</ul></section>`;
+}
+const quick = () => `<label class="search">${icon('search')}<input placeholder="Chercher un article (nom ou code)"></label>
+    <h2 class="k-title">Touches rapides</h2>
+    <div class="keys">${KEYS.map(k => `<button class="key">${k.kg ? icon('scale', 'ic-s') : ''}<span class="kn">${k.n}</span><span class="kp">${fmt(k.p)}${NB}DT${k.kg ? '/kg' : ''}</span></button>`).join('')}</div>`;
+function sheet(due) {
+  const notes = [5, 10, 20, 50].map(v => { const t = v * 1000, c = t >= due;
+    return `<button class="tender${c ? ' covers' : ''}" aria-label="${v} DT, ${c ? 'rendu' : 'reste'} ${fmt(Math.abs(t - due))} DT"><span class="bill" aria-hidden="true"><span><b>${v}</b><small>DT</small></span></span>
+      <span class="t-sub">${c ? 'rendu' : 'reste'}<b>${fmt(Math.abs(t - due))}</b></span></button>`; }).join('');
+  return `<section class="sheet" aria-label="Paiement">
+    <div class="p-head"><h2>Paiement</h2><button class="btn">Annuler</button></div>
+    <p class="hint">Un appui enregistre la vente dès que le total est couvert.</p>
+    <div class="tenders">
+      <button class="tender"><span class="t-l">Compte juste</span><span class="t-a">${money(due)}</span></button>
+      <div class="notes">${notes}</div>
+      <button class="tender">${icon('keypad')}<span class="t-l">Autre montant</span></button>
+    </div>
+    <div class="split"><button class="tender card">${icon('card', 'ic-m')}<span class="t-l">Carte<small>Après l'accord du terminal</small></span><span class="t-a">${money(due)}</span></button></div>
+  </section>`;
+}
+const done = due => `<section class="done" role="status">
+    <div class="method">${icon('cash', 'ic-m')}Payé en espèces</div>
+    <div class="lbl">Rendu</div>
+    <div class="change">${money(20000 - due)}</div>
+    <div class="sub">Espèces reçues 20,000${NB}DT · Total ${fmt(due)}${NB}DT</div>
+    <hr>
+    <p class="next">Scannez l'article suivant pour commencer un nouveau ticket.</p>
+  </section>`;
+const side = (over = '') => `<aside class="side" aria-label="Articles sans code-barres">${over ? '' : quick()}${over}</aside>`;
+const payGo = (off) => `<div class="pay"><button class="go" ${off ? 'disabled' : ''}>Encaisser</button></div>`;
+const payDue = due => `<div class="pay"><div class="due" aria-live="polite"><span>À payer</span><strong>${money(due)}</strong></div></div>`;
+
+const DUE = sum(FULL) - DISCOUNT;
+const S = [
+  { id: 'pret', t: 'Prêt à encaisser',
+    cap: 'Le ticket se lit dans l\'ordre du ticket imprimé : la première ligne en haut, la dernière en bas, mise en avant et toujours visible. La carte « Total » bleu mer est la seule surface de couleur ; « Encaisser » est le seul vert. Chaque ligne montre comment elle est entrée : code-barres, balance ou étiquette balance.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, highlight: 1 }) + side() + payGo() },
+  { id: 'inconnu', t: 'Code-barres inconnu',
+    cap: 'Code introuvable : rien n\'est ajouté. Le seul rouge de l\'écran, sur fond blanc, avec un bord rouge de 2 px. La dernière ligne n\'est plus mise en avant : le scan raté n\'a rien ajouté, il ne faut pas laisser croire le contraire.',
+    html: () => bar() + ticket({ keys: FIVE, notice: `<div class="notice err" role="alert">${icon('stop')}<div><p class="n-title">Code-barres inconnu : 6191234567890</p><p class="n-body">Rien n'a été ajouté. Cherchez l'article par son nom.</p></div><div class="n-actions"><button class="btn">Chercher par nom</button><button class="btn quiet">OK</button></div></div>` }) + side() + payGo() },
+  { id: 'paiement', t: 'Paiement : choisir le moyen',
+    cap: 'Le paiement monte comme une feuille posée sur les touches (seule ombre de l\'écran) ; le ticket et sa carte « Total » restent visibles. Les billets sont rangés comme dans le tiroir-caisse : 5, 10, 20, 50, chacun avec « reste » ou « rendu ». « Carte » est à part, sous un trait. « Encaisser » devient « À payer », sans bouton.',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, lock: 1 }) + side(sheet(DUE)) + payDue(DUE) },
+  { id: 'vendu', t: 'Vente enregistrée : espèces, rendu',
+    cap: 'Après « 20 DT » : le moyen de paiement est écrit en toutes lettres, le rendu en grand. Aucune touche là où étaient les billets : un double appui ne fait rien. « Réimprimer » est à gauche, sur le ticket payé, loin des billets et d\'« Encaisser ».',
+    html: () => bar() + ticket({ keys: FULL, discount: DISCOUNT, paid: 1 }) + side(done(DUE)) + payGo(1) },
+  { id: 'grand', t: 'Contrôle : total à 7 chiffres', check: 1,
+    cap: 'Contrôle de taille : un ticket de 1 234,567 DT. La carte garde 64 px (52 px en 1024) jusqu\'à 9 999,999 DT ; au-delà, 48 px (40 px). « À payer », « Compte juste », « Carte » et chaque « reste » tiennent sur une ligne.',
+    html: () => { const d = sum(BIG); return bar() + ticket({ keys: BIG, lock: 1 }) + side(sheet(d)) + payDue(d); } },
+  { id: 'papier', t: 'Contrôle : imprimante sans papier', check: 1,
+    cap: 'Contrôle de l\'ambre : la vente est enregistrée mais rien ne s\'imprime. Ambre dans la barre (bord de 2 px) et sur la ligne du ticket ; le rendu reste affiché à droite.',
+    html: () => bar({ paper: 1 }) + ticket({ keys: FULL, discount: DISCOUNT, paid: 1, paper: 1 }) + side(done(DUE)) + payGo(1) }
+];
+
+const till = document.getElementById('till'), pick = document.getElementById('pick');
+const params = new URLSearchParams(location.hash.slice(1));
+let cur = Math.max(0, S.findIndex(s => s.id === params.get('state')));
+let width = params.get('w') === '1024' ? '1024' : '1366';
+if (params.has('clean')) document.body.classList.add('clean');
+pick.innerHTML = S.map((s, i) => `<option value="${i}">${s.check ? '· ' : ''}${s.t}</option>`).join('');
+function show() {
+  const s = S[cur]; till.dataset.w = width; till.innerHTML = s.html(); pick.value = cur;
+  document.getElementById('caption').textContent = s.cap;
+  document.querySelectorAll('.widths button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === width)));
+  const p = new URLSearchParams({ state: s.id, w: width });
+  ['clean', 'measure'].forEach(f => { if (params.has(f)) p.set(f, ''); });
+  history.replaceState(null, '', '#' + p.toString().replace(/=(&|$)/g, '$1'));
+  /* oldest first, so the newest line is at the bottom: keep it in view */
+  const list = document.getElementById('list'); if (list) list.scrollTop = list.scrollHeight;
+  fit(); if (params.has('measure')) document.fonts.ready.then(measure);
+}
+function fit() {
+  const sc = document.getElementById('scaler');
+  if (document.body.classList.contains('clean')) { sc.style.transform = ''; return; }
+  const w = +width, k = Math.min(1, (innerWidth - 24) / w, (innerHeight - document.getElementById('review').offsetHeight - 24) / 768);
+  sc.style.transform = k < 1 ? `scale(${k})` : ''; sc.style.width = w * k + 'px'; sc.style.height = 768 * k + 'px';
+}
+/* review only: card area, total width against its room, clipped or overflowing text */
+function measure() {
+  document.querySelector('.measure')?.remove();
+  const card = till.querySelector('.balance'), fig = card.querySelector('strong'), row = card.querySelector('.amt'), lab = row.querySelector('span');
+  const cr = card.getBoundingClientRect(), area = cr.width * cr.height / (+width * 768) * 100;
+  const room = row.getBoundingClientRect().width - lab.getBoundingClientRect().width - 16;
+  const over = [...till.querySelectorAll('.t-sub, .t-a, .due strong, .change, .bill, .kn, .n-title, .btn, .dev, .clock')].filter(e => e.scrollWidth > e.clientWidth + 1);
+  const cut = [...till.querySelectorAll('.l-name, .l-detail')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
+  const list = till.querySelector('.list'), last = list.lastElementChild.getBoundingClientRect(), lr = list.getBoundingClientRect();
+  const m = document.createElement('div'); m.className = 'measure';
+  m.innerHTML = `Carte « Total » : ${Math.round(cr.width)} × ${Math.round(cr.height)} px = <b>${area.toFixed(1)} %</b> de l'écran<br>
+    Montant : ${Math.round(fig.getBoundingClientRect().width)} px pour ${Math.round(room)} px de place (${getComputedStyle(fig).fontSize})<br>
+    Dernière ligne visible : <b>${last.bottom <= lr.bottom + 1 && last.top >= lr.top - 1 ? 'oui' : 'non'}</b> · Débordements : <b>${over.length}</b>${over.length ? ' (' + over.map(e => e.className || e.tagName).join(', ') + ')' : ''}<br>
+    Textes coupés (…) : ${cut.length ? cut.join(' · ') : 'aucun'}`;
+  document.body.append(m);
+}
+pick.addEventListener('change', () => { cur = +pick.value; show(); });
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + S.length) % S.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % S.length; show(); };
+document.querySelectorAll('.widths button').forEach(b => b.onclick = () => { width = b.dataset.w; show(); });
+addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') document.getElementById('next').click(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); });
+addEventListener('resize', fit);
+show();
+</script>
+</body>
+</html>

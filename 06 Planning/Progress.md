@@ -38,7 +38,7 @@ Only you can do these. Oldest first.
 | Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: interview guide receipt questions, backlog "Arabic receipt as raster image", Payments spec |
 | Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4, then review fixes (double tap, printing, mis-taps, card rule) | done 2026-12-05 | your 3 flow decisions (weight at the tap, wrong method, card) |
 | Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5a–c, Q19 extended, Q20–Q23, call order; Legal & Fiscal Compliance sources | done 2026-12-05 | after the call: record answers (expert opinion unless he cites a text) |
-| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open, review fixes pushed (`eb5eb1c`); CLAUDE.md no-violet on `docs/no-violet` (`075193c`) | waiting | your merges: PR 1 (`02c384a`), PR 2 (`eb5eb1c`), PR 3 (`075193c`) |
+| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7 merged (PR #7); CLAUDE.md team model (#6) and no-violet merged; `main` = `35d4bea`, no open branch | idle | task 9 learning notes; Sprint 0 bilan |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
 
@@ -64,16 +64,16 @@ gantt
 
 ## Status by area
 ### Current sprint: Sprint 0 (walking skeleton)
-**Tasks done: 6 of 9 (≈ 77 % of the 14.25 estimated hours).** Details in [[Sprint 0]].
+**Tasks done: 8 of 9 (≈ 98 % of the 14.25 estimated hours); left: task 8 (GitHub settings, product owner), then the bilan.** Details in [[Sprint 0]].
 
 | # | Task | Status |
 |---|---|---|
 | 1 | Agent team, `.gitignore` | done (PR #1) |
 | 2–4 | Build config, solution, CI | done (PR #2, #3); `Pos.Ui` and `Pos.Till` moved to task 7 |
 | 5–6 | Fiscal tests and value types | done (PR #4, #5), 309 tests |
-| 7 | Till window "Millime" | PR open (2026-12-05); review fixes waiting for commit |
+| 7 | Till window "Millime" | done (PR #7, 2026-12-06) |
 | 8 | GitHub settings | to do (product owner) |
-| 9 | Learning notes | to do |
+| 9 | Learning notes | done 2026-12-06: `10 Learning/` GitHub Actions, MinVer, NuGet Audit, dotnet format, Microsoft Testing Platform |
 
 ### Sprints
 | Sprint | Status |

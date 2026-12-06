@@ -85,6 +85,8 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
   - Fixed locally, waiting for the go: `CurrentCulture` now follows `--culture` (amounts and dates would have followed the PC's region); Router NotFound text from the resources; Directory.Build.props comment and the Architecture Overview node name the new TFM.
   - Left as named compromises: no `AppDomain` handler or crash log (logging, Sprint 1); `--culture` parsing and `<html lang>` (till.json, Sprint 1).
 - 2026-12-06: review fixes pushed to PR 2 (`eb5eb1c`); CLAUDE.md no-violet rule as `docs/no-violet` (`075193c`), merged as `1ea2012`, **again a merge commit, not a squash**: task 8 is still open. PR 1 and PR 2 test-merge cleanly onto the new `main`.
+- 2026-12-06: **task 7 merged** (PR #7, `5d9fb61`) and the CLAUDE.md team model (PR #6, `35d4bea`), both as merge commits. Branches deleted locally and on GitHub; `main` = `35d4bea`.
+- 2026-12-06: **task 9 done**: five notes in `10 Learning/` ([[GitHub Actions]], [[MinVer]], [[NuGet Audit]], [[dotnet format]], [[Microsoft Testing Platform]]), each command run on this repo first. Found while writing: `MinVerVerbosity` takes `normal`, not `info`; the repo's `docs/README.md` still says `Strings.fr.resx` and `net10.0-windows` (fix on a `docs/` branch).
 
 ## 3. Gate 1: before code
 | # | Question | Options | Recommendation | Answer (product owner, date) |
