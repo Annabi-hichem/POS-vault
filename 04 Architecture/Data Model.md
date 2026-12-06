@@ -119,15 +119,15 @@ erDiagram
 | Id | guid | |
 | StoreId | guid | |
 | Version | long | gap-free per store, assigned in the insert transaction (`MAX + 1`); unique `(StoreId, Version)` |
-| Name, Address | text | receipt header; mandatory under 🅰️ A8 |
-| TaxId | text | *matricule fiscal*; mandatory under A8 |
+| Name, Address | text? | receipt header; mandatory under 🅰️ A8, enforced only when a session opens (BR-012) |
+| TaxId | text? | *matricule fiscal*; mandatory under A8, enforced only when a session opens (BR-012) |
 | TradeRegister | text? | *RC* (registre de commerce); optional under A8 |
 | Phone | text? | optional under A8 |
 | TaxRegime | text | `VatRegistered` or `NotVatRegistered`; no default, first-run setup forces the choice (ADR-013 §2b). Changes only what the receipt and the Z show; VAT lines are stored either way |
 | CreatedAtUtc | datetime | |
 | CreatedById | guid | the Manager (`Settings` action); at first run, the first Manager |
 
-- **Which fields are mandatory is code (A8), not a column constraint**, so a release can add one without a migration that would fail on old rows. The check runs when a session opens (BR-012), not when a profile row is inserted.
+- **Which fields are mandatory is code (A8), not a column constraint**, so all five receipt fields are nullable. BR-012's check when a session opens is the only enforcement; inserting a profile row doesn't check them. Why: the table is append-only and trigger-protected, and changing a NOT NULL in SQLite means rebuilding the table, which is a fiscal table, if Q5 changes the list. *(2026-12-07, after the review: Name, Address and TaxId were `text`.)*
 - A change of details or regime = a new version + its `Settings` audit entry (old and new values) in one transaction. It applies from the next session (BR-013).
 - The receipt language stays in `StoreSettings` (ADR-013 compromise C3).
 
@@ -141,7 +141,7 @@ erDiagram
 
 **StoreSettings** (one row per store, mutable, audited): receipt language, ticket stamp amount (off by default; a free value until Q6, ADR-013 compromise C5), `ScaleLabelFormat` list (prefix, code digits, value digits, value type weight/price).
 *2026-12-07:* "cash rounding step (off by default)" removed: cash rounding is a rule in code, always on, 10 millimes (ADR-014 §6, BR-014). "VAT-registered flag waits for the accountant (Q19)" removed: the regime is `StoreFiscalProfile.TaxRegime` (ADR-013 follow-up 4).
-**TillSettings** (one row per till, mutable, audited): printer profile (type, transport, port/IP, and the fields of the Sprint 2 v0.1 spec: columns per line, code page and its `ESC t` value, cutter; no drawer fields; ADR-013 §2c), scanner mode, checkout scale (port, protocol), second backup location. *(2026-12-07: "paper width" replaced by the printer profile, ADR-013 follow-up 5. Not fiscal: no versioning; a reprint uses it for layout only.)*
+**TillSettings** (one row per till, mutable, audited): printer profile (its field list is [[Receipts & Printing]] RCPT-080, not repeated here; ADR-013 §2c), scanner mode, checkout scale (port, protocol), second backup location. *(2026-12-07: "paper width" replaced by the printer profile, ADR-013 follow-up 5. Not fiscal: no versioning; a reprint uses it for layout only.)*
 
 *Not in the database:* `till.json` in `%LocalAppData%\PosData\` holds what's needed before the DB opens: TillId, store and till codes, data path ([[Architecture Overview]]; Team review #8). If the recovery-code recommendation in ADR-012 §8 is adopted, its hash lives there too.
 
@@ -302,9 +302,9 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 | ValidFrom | date | the rate for a code at a date = the row with the latest `ValidFrom` ≤ that date (ties: highest `Seq`). A Manager entry must be after today's local date; only the seed has past dates (2023-01-01) |
 | LawReference | text | required, e.g. "LF 2027 art. x"; seed rows: "seed vX, unverified (Q11)" |
 | CreatedAtUtc | datetime | |
-| CreatedById | guid? | the Manager who entered it (`Settings`, audited in the same transaction); **null for seed rows**, which are inserted at startup, possibly before any user exists |
+| CreatedById | guid? | the Manager who entered it (`Settings`, audited in the same transaction); **null for seed rows**, which are inserted at startup, possibly before any user exists. CHECK `CreatedById IS NOT NULL OR LawReference LIKE 'seed v%'` (the seed's `LawReference` is "seed vX, unverified (Q11)"): only a seed row may have no user |
 
-*2026-12-07 (ADR-013 follow-up 3):* `Seq`, `LawReference`, `CreatedAtUtc` and `CreatedById` added; the table moved from "insert-only by convention" to the trigger-protected list. The seed runs at startup after the migrations and inserts a code's first row only if that code has no row yet.
+*2026-12-07 (ADR-013 follow-up 3):* `Seq`, `LawReference`, `CreatedAtUtc` and `CreatedById` added; the table moved from "insert-only by convention" to the trigger-protected list. The seed runs at startup after the migrations and inserts a code's first row only if that code has no row yet. **Seed rows have no audit entry** (no user, no `Settings` action). So `ADR013_VatRate_insert_audited` covers Manager entries only; the seed is tested by `ADR013_VatRate_seed_is_only_guardrail_exception`.
 
 A rate change = a new row with a new `ValidFrom`; products don't change. Tickets keep their snapshot code and bp. Exempt is its own code (`EXEMPT`, 0 bp), and its own Z line (Team review #28) comes from `VatCode`: lines, ticket VAT lines and Z VAT lines are grouped by code, never by rate alone. So two codes that reach the same bp after a dated change (e.g. `R13` raised to 1900 next to `STD` 1900) stay separate rows. There is no 0 % rate in the VAT Code (art. 7, [[Legal & Fiscal Compliance]] R3), so `EXEMPT` is the only 0 bp code. *(Reworded twice on 2026-12-06: before v3, nothing stored the code; the first v3 text gave a true 0 % as the reason, which the research round ruled out.)*
 

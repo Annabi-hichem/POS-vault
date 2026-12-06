@@ -295,6 +295,7 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 **Accepted 2026-12-07 by the product owner** ("yes to all", from [[Acceptance 2026-12-07 - ADR-013 and ADR-014]], items 14.1–14.7), after the overnight wait and the reviewer's recheck. The six pending choices listed below and decision N (« Arrondi » printed signed) are decided **as recommended and written**. The "Changes to accepted text" list is now applied by each note's owner. §12 fallback stays conditional on accountant Q16f (pilot gate).
 
 History: proposed (2026-12-06; revised the same day after each review, the last one the final review). Direction agreed by the product owner the same day, relayed by the lead.
+*2026-12-07 (architect):* the "Pending" list below was pending until 2026-12-07. The acceptance decided all six choices as written. The « choix du product owner en attente » and "needs the product owner's OK" markers in the body stay as history.
 **Pending: six product-owner choices (« choix du product owner en attente » or "needs the product owner's OK"), the recommended option written in:**
 1. Point 1: accept a typed cash amount equal to the exact due (§2; open point 2).
 2. M5: a note or typed amount below the nearest payable amount stays partial (§4; open point 3).

@@ -96,7 +96,7 @@ lang: fr
 15. Sur un ticket, la TVA peut-elle être calculée **par taux sur le total du ticket** (une seule fois par taux), ou faut-il la calculer **ligne par ligne** ? Quel arrondi est admis (au millime le plus proche) ?
     *Pourquoi :* hypothèse A3 ; elle change chaque montant de TVA imprimé et le rapport Z.
     *Trouvé le 2026-12-06 :* toujours aucun texte sur le calcul ligne par ligne ou par taux, ni sur l'arrondi. L'arrêté du 20/02/2020 cité par un rapport (« l'arrondi n'est pas admis dans l'enregistrement des opérations ») vise la **comptabilité générale de l'État**, pas un commerçant (JORT n° 18, 03/03/2020, ✅). Un point nouveau : pour les ventes sous facture globale, l'art. 6 I 11) du Code de la TVA calcule la TVA due à partir de **pourcentages d'achats** par taux (✅ DGELF). Si cette méthode s'applique, la TVA du ticket sert moins pour la déclaration. Voir Q27.
-16. **Arrondi en espèces** *(réécrite le 2026-12-06, hypothèse A4, [[ADR-010 Money VAT rounding and Z report]] §8, ADR-014 en projet)*
+16. **Arrondi en espèces** *(réécrite le 2026-12-06, hypothèse A4, [[ADR-010 Money VAT rounding and Z report]] §8, ADR-014 acceptée le 2026-12-07)*
     **La pratique au comptoir :** la plus petite pièce qu'on utilise en magasin est celle de 10 millimes. En pratique, un total comme **17,427 DT** ne se paie donc pas exactement en espèces (voir 16e pour les pièces de 1, 2 et 5 millimes). L'arrondi se règle au comptoir, **dans les deux sens** :
     - certains clients donnent 17,500 DT et reprennent 0,070 DT : le magasin encaisse 17,430 DT, soit **3 millimes de plus** que le total ;
     - d'autres donnent 17,420 DT directement : le magasin encaisse **7 millimes de moins** que le total.

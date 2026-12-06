@@ -147,7 +147,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Decisions","item":"Accept ADR-014 cash rounding (10-millime coins)","status":"done","owner":"You","note":"accepted 2026-12-07 (14.1–14.7)"},
 {"area":"Decisions","item":"Accept ADR-013 shop fiscal settings","status":"done","owner":"You","note":"accepted 2026-12-07 (13.1–13.6); Sprint 1 unblocked"},
 {"area":"Decisions","item":"Confirm the paper invoice book for the pilot","status":"done","owner":"You","note":"confirmed 2026-12-07"},
-{"area":"Decisions","item":"Apply the ADR-013/014 change lists","status":"in progress","owner":"Architect + Product analyst + Designer","note":"started 2026-12-07: BR-012/013/014, Data Model, flows, spec v0.6, PROD-001, Payments, Checkout notes; then reviewer"},
+{"area":"Decisions","item":"Apply the ADR-013/014 change lists","status":"in progress","owner":"Reviewer","note":"all teams done 2026-12-07 (BR-012/013/014, Data Model v4, flows, spec v0.6, PROD-001, Payments, Checkout notes); reviewer checking the whole round"},
 {"area":"Design","item":"Visual directions A–H, G2, G3","status":"done","owner":"Designer","note":"G3 chosen 2026-12-06"},
 {"area":"Design","item":"Checkout and Payment V2.3 in G3","status":"done","owner":"Designer","note":"validated 2026-12-06"},
 {"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
@@ -163,7 +163,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"done","owner":"Product analyst","note":"Receipts & Printing v0.5, PROD-001, sign-up checklist, interview guide"},
 {"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"done","owner":"You","note":"both yes 2026-12-06; written into PROD-001 and Receipts v0.5"},
 {"area":"Product","item":"Decision J (long cashier name)","status":"done","owner":"You","note":"yes 2026-12-06: the name wraps under « Servi par : », no length limit"},
-{"area":"Product","item":"Receipts & Printing spec v0.6","status":"in progress","owner":"Product analyst","note":"after acceptance 2026-12-07: ADR-014 changes, J, K–M, V.1–V.2, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatches"},
+{"area":"Product","item":"Receipts & Printing spec v0.6","status":"done","owner":"Product analyst","note":"after acceptance 2026-12-07: ADR-014 changes, J, K–M, V.1–V.2, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatches"},
 {"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
 {"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
 {"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"done","owner":"Compliance","note":"2026-12-06; question list ready for the call"},
@@ -173,7 +173,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
 {"area":"Outside","item":"Name checks for « Millime » (INNORPI, domains)","status":"to do","owner":"You","note":"before any public use"},
 {"area":"Outside","item":"Install Node.js","status":"to do","owner":"You","note":"Playwright, Sprint 2"},
-{"area":"Roadmap","item":"Sprint 1: sell a ticket (domain)","status":"to do","owner":"Team","note":"unblocked 2026-12-07; planning after the change lists are applied"},
+{"area":"Roadmap","item":"Sprint 1: sell a ticket (domain)","status":"to do","owner":"Team","note":"unblocked 2026-12-07; planning after the reviewer's verdict on the change-list round"},
 {"area":"Roadmap","item":"Sprint 2: receipt printer","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 3: scanner and products","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 4: scales","status":"to do","owner":"Team","note":""},
@@ -185,7 +185,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "7 December 2026, 00:20";
+  const STAMP = "7 December 2026, 00:31";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };

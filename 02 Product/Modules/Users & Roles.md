@@ -1,9 +1,9 @@
 ---
 type: module-spec
-version: 0.3
+version: 0.4
 status: draft
 validated: 
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Users & Roles: functional spec
 
@@ -14,6 +14,7 @@ updated: 2026-12-06
 | 0.2 | 2026-12-03 | Product owner decisions of 2026-12-03 and reviewer fixes applied. Manual weight: Sprint 1 rule is the ADR-008 §3 override; the session allowance (old option b) is dropped for now; final choice by the Sprint 4 kickoff (USER-027, open question 2). Voids and abandoned tickets: no PIN, audited when they happen, counted per user on the Z (USER-055). Every audited checkout action is written when it happens, targeting the cart Id (USER-025, 050, 051, 052). `ProductPriceEdit` renamed `ProductEdit`. Sessions: one open session per till, a new one may open after a Z the same day (open question 5 closed). One till per shop (out of scope list). Audit-log viewer and the cashier's Z and X cells are open questions 9 and 10. Manager PIN check (USER-029) moved to Sprint 1; lockout and all PIN screens stay Sprint 8; login, logout, switch and lockout events split into USER-056 (Sprint 8). Lockout audit entry and count reset stated (USER-015, 056). Citations of Legal l.76 marked as our own design rule. |
 | 0.3 | 2026-12-06 | Aligned with [[ADR-012 Users roles and permissions]], **accepted 2026-12-06**. Checked against the ADR: the `ProductEdit` rename, audit entries written when the action happens (USER-050–052), and manual weight option (a) for Sprint 1 (USER-027) were already in v0.2; no change to them. Changes: the Purpose no longer calls ADR-012 proposed; USER-016 states that logout is refused while a cart is open (ADR-012 §4); `ProductEdit` covers the **VAT code**, a required choice with no default (PROD-001, product owner 2026-12-06); `Settings` scope spelled out (ADR-013 follow-up 8); `Reprint` points to RCPT-061 and Q5a/Q5b; "Legal l.76" citations replaced by the section name, since that note has changed. |
 | 0.3.1 | 2026-12-06 | Reviewer fix: new BR IDs for the Team review #21 rules take the next free ID in [[Business Rules]] (BR-012 to BR-014 are now reserved by ADR-013 and ADR-014), not BR-012. |
+| 0.4 | 2026-12-07 | [[ADR-013 Shop fiscal settings]] and [[ADR-014 Cash rounding]] accepted 2026-12-07. `Sale` row covers **settling cash to 10 millimes (BR-014)**, with no audit entry and no new permission (ADR-014 §5, "Changes to accepted text" item 8): without it, the rule under the matrix would make cash settlement Manager-only. `Settings` row: ADR-013 no longer marked proposed. Remaining citations of other notes by line number (interview 01, [[Target Users]], [[MVP Scope]], ADR-008) replaced by section names. |
 
 ## Purpose
 Say **who may do what** at the till, what the user sees when they may not, and what is recorded. The mechanism (storage, PIN hashing, the permission check, the override token, the recovery-code storage, the audit-log format) belongs to [[ADR-012 Users roles and permissions]] (accepted 2026-12-06). This note decides the behaviour; ADR-012 decides how.
@@ -26,18 +27,18 @@ Sprint 1 needs the **permission matrix**, the **override rules**, the **Manager 
 ## Users and tills per shop: what we know
 | Fact | Evidence | n |
 |---|---|---|
-| Number of tills | **Not recorded** ("Nombre de caisses et d'employés non relevés", [[2026-12-03 Entretien 01 - epicerie]] l.8) | 0 |
-| Number of employees | **Not recorded** (same line) | 0 |
-| Role of the person interviewed | **Not recorded** ("propriétaire ou gérant ?", l.9) | 0 |
-| Customers per day | 20–50 (l.17) | 1 |
-| Day close done by hand | l.27 | 1 |
-| The scale link fails with the current software | Problem 3, l.22 ("Balance non reconnue") | 1 |
+| Number of tills | **Not recorded** ("Nombre de caisses et d'employés non relevés", [[2026-12-03 Entretien 01 - epicerie]], header, « Commerce ») | 0 |
+| Number of employees | **Not recorded** (same field) | 0 |
+| Role of the person interviewed | **Not recorded** ("propriétaire ou gérant ?", interview 01, header, « Personne ») | 0 |
+| Customers per day | 20–50 (interview 01, header, « Volume ») | 1 |
+| Day close done by hand | Interview 01, « Clôture, TVA, factures » | 1 |
+| The scale link fails with the current software | Interview 01, « Problèmes cités », problem 3 ("Balance non reconnue") | 1 |
 
 **Inferences, not facts** (n = 0, to check in interviews 02–03):
 - "The owner is often the cashier" ([[Team review 2026-12-03]] #51) has **no interview source**.
-- "Probably one till" ([[Target Users]] l.19) is a guess from 20–50 customers a day.
+- "Probably one till" ([[Target Users]], "v1 customer: grocery / supérette") is a guess from 20–50 customers a day.
 
-**Scope decision, not a fact:** one till per shop in the MVP, a named compromise ([[MVP Scope]] l.26, decided 2026-12-03). Users live on that one till.
+**Scope decision, not a fact:** one till per shop in the MVP, a named compromise ([[MVP Scope]], In scope, "Compromise: one till per shop", decided 2026-12-03). Users live on that one till.
 
 **Design consequence:** the matrix must work in both cases we can't yet tell apart:
 - (a) the owner alone at the till, with one Manager account and no Cashier account;
@@ -68,28 +69,28 @@ No third role in v1: see open question 1.
 
 | Action | Covers | Cashier | Manager | Audited | Why (non-obvious cells) |
 |---|---|---|---|---|---|
-| `Sale` | Build a cart (scan, search, quick key, raise a quantity), take payment, print | yes | yes | record | — |
+| `Sale` | Build a cart (scan, search, quick key, raise a quantity), take payment, **settle cash to 10 millimes (BR-014)**, print | yes | yes | record | *2026-12-07, ADR-014 §5:* settling cash (the « Compte juste » keys, the `CashRounding` row of −9 to +9 millimes) is part of `Sale`: no audit entry and no new permission. The `CashRounding` row on a ticket that carries `CashierId` is the record (ADR-012 §6). A gap of 10 millimes or more is not rounding but a ticket discount (`TicketDiscount` row). |
 | `RemoveLine` | **Before payment:** remove a line, **or lower a quantity** | yes | yes | yes, when it happens; counted per user on the Z (USER-055) | Product owner decision 2026-12-03: no PIN. Mis-scans are routine at a till (inference, n = 0); a prompt each time blocks the queue and pushes managers to share their PIN. Lowering a quantity is a void in effect, so it's covered and audited the same way. Voids are audited when they happen ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1). |
 | `AbandonTicket` | **Before payment:** drop the whole cart | yes | yes | yes, when it happens; counted per user on the Z (USER-055) | Product owner decision 2026-12-03: no PIN. A customer short of cash or walking away is routine; same reasoning as `RemoveLine`. |
-| `LineDiscount` | Discount on one line (amount or %) | override | yes | yes, when applied | Lowers revenue and leaves no trace on the shelf; the MVP says "with a permission" ([[MVP Scope]] l.14). |
+| `LineDiscount` | Discount on one line (amount or %) | override | yes | yes, when applied | Lowers revenue and leaves no trace on the shelf; the MVP says "with a permission" ([[MVP Scope]], In scope, "Discount"). |
 | `TicketDiscount` | Discount on the whole ticket | override | yes | yes, when applied | Same as `LineDiscount`. |
 | `Refund` | Refund whole lines of a paid ticket by a new ticket (BR-001, ADR-011 §4). The refund ticket stores quantities and every amount **negated** (`Kind = Refund`); the Z and the perpetual totals show refunds as **positive** (product owner decision 2026-12-03). | override | yes | record | Cash leaves the drawer against an old ticket. Refunds are a sensitive action by our own design rule (see above), not by law. |
-| `ManualWeight` | Type a weight instead of reading the checkout scale | override | yes | yes, when typed | Accepted rule: "Typing a weight by hand needs the manager role and is written to the audit log" ([[ADR-008 Hardware abstraction]] §3, l.36). Sprint 1 rule; final choice by the Sprint 4 kickoff (open question 2). |
+| `ManualWeight` | Type a weight instead of reading the checkout scale | override | yes | yes, when typed | Accepted rule: "Typing a weight by hand needs the manager role and is written to the audit log" ([[ADR-008 Hardware abstraction]] §3, the checkout-scale bullet). Sprint 1 rule; final choice by the Sprint 4 kickoff (open question 2). |
 | `Reprint` | Print a ticket again (last ticket, or found by number) | yes | yes | yes | After a print failure the cashier must reprint at once (ADR-008 §3). A copy can't be refunded twice, because each line is refunded at most once (ADR-011 §4). Copy marking is a receipt-spec matter (RCPT-061; accountant Q5a, Q5b). |
 | `OpenSession` | Open a session: opening float | yes | yes | record | The shop must be able to open without the owner. **At most one open session per till; a new session may open after a Z on the same day** (product owner decision 2026-12-03). The `SessionOpened` record stores the user and the float (ADR-011 §1). |
 | `CashInOut` | Cash added to or taken from the drawer outside a sale | override | yes | record | Changes the expected cash on the Z; taking cash out is the risky half. See open question 6. |
 | `XReport` | Read the current totals without closing | override ⏸ | yes | yes | **Open question 10, decide by Sprint 6.** Proposed: override, because the X shows the expected cash, and a cashier who sees it before a blind count (Team review #56) knows how much can go missing unnoticed. If the blind count is not adopted, this becomes **yes**. |
 | `ZReport` | Count the cash and close the session (BR-002) | yes ⏸ | yes | record | **Open question 10, decide by Sprint 6.** Proposed: yes, with a blind count fixed before the difference is shown (#56), so that closing doesn't depend on the owner being present. A Z closed too early no longer stops sales: a new session can open (decision 2026-12-03). |
-| `OpenDrawer` ⏸ | Open the drawer without a sale | override | yes | yes | A sensitive action by our own design rule (see above), not by law. **Only if the cash drawer stays in scope after interviews 02–03** ([[MVP Scope]] l.39). A cash payment opening the drawer is part of `Sale`, not this action. |
+| `OpenDrawer` ⏸ | Open the drawer without a sale | override | yes | yes | A sensitive action by our own design rule (see above), not by law. **Only if the cash drawer stays in scope after interviews 02–03** ([[MVP Scope]], Out of scope, "Cash drawer and catalogue CSV import", and "Proposed change 2026-12-05"). A cash payment opening the drawer is part of `Sale`, not this action. |
 | `StockView` | Stock levels and the "to reorder" list (no cost prices) | yes | yes | no | Whoever is at the till can tell the owner what's missing. Cost prices are never shown here. |
 | `GoodsReceipt` | Enter received goods, optional cost price | no | yes | record | Can hide missing goods, and shows cost prices. Revisit if interviews show employees receiving deliveries (open question 7). |
-| `StockAdjustment` | Opening stock and stock counts | no | yes | yes | "Manager, audited" ([[MVP Scope]] l.20). |
+| `StockAdjustment` | Opening stock and stock counts | no | yes | yes | "Manager, audited" ([[MVP Scope]], In scope, "Stock adjustment"). |
 | `ProductEdit` | Create, edit and deactivate products: name, price, **barcodes**, **VAT code** (a required choice, no default: PROD-001), sold by **unit or weight**, **minimum stock**, **quick-key position** | no | yes | yes (old and new values) | Prices and VAT codes drive every ticket. Renamed from `ProductPriceEdit` (product owner decision 2026-12-03), so the name matches what it guards; scope as in ADR-012 §2. |
 | `ZReportHistory` | Past Z reports, reprint of a past Z | no | yes | no | Shows the shop's turnover. |
 | `AuditLogView` ⏸ | Read the audit log | no | yes | no | **Open question 9, decide by Sprint 6.** |
 | `UserManagement` | Create, deactivate, change role, reset a PIN | no | yes, PIN asked again (USER-028) | yes | — |
 | `BackupRestore` | Back up now, restore, second backup location | no | yes, PIN asked again (USER-028) | yes | Restore is a manager action ([[ADR-009 Local database and backup]] §4). |
-| `Settings` | Store, VAT, receipt, device and backup settings: dated VAT rates, receipt details, tax regime ([[ADR-013 Shop fiscal settings]], proposed), printer profile and other till devices, backup locations | no | yes | yes (old and new values) | — |
+| `Settings` | Store, VAT, receipt, device and backup settings: dated VAT rates, receipt details, tax regime ([[ADR-013 Shop fiscal settings]] §5, accepted 2026-12-07), printer profile and other till devices, backup locations | no | yes | yes (old and new values) | — |
 
 Any action not in this table is **Manager only** until it is added here.
 
@@ -174,13 +175,13 @@ The database holds the PINs. If it is unreadable, or if the only Manager forgets
 - **Per-user custom permissions:** the matrix is per role, fixed.
 - **Discount limits per role** (e.g. a cashier allowed up to 5 %): open question 3.
 - **Approval from a distance** (phone, SMS): the Manager types their PIN at the till.
-- **Badge, card, password or fingerprint login:** PIN only ([[MVP Scope]] l.23).
-- **Users shared across tills or stores:** the MVP has **one till per shop** (named compromise, [[MVP Scope]] l.26), so users live on that one till. Shared users come with the server and sync phase (ADR-002, ADR-005; ADR-012 compromise C5).
-- **Training mode** and its audit entries ([[MVP Scope]] l.40; Team review decision 11).
-- **Price override at checkout:** not in the MVP checkout ([[MVP Scope]] l.12); backlog (Team review #46). Our own design rule ([[Legal & Fiscal Compliance]], Design consequences; not a legal requirement) lists it as audited for when it comes.
+- **Badge, card, password or fingerprint login:** PIN only ([[MVP Scope]], In scope, "Users").
+- **Users shared across tills or stores:** the MVP has **one till per shop** (named compromise, [[MVP Scope]], In scope, "Compromise: one till per shop"), so users live on that one till. Shared users come with the server and sync phase (ADR-002, ADR-005; ADR-012 compromise C5).
+- **Training mode** and its audit entries ([[MVP Scope]], Out of scope, "Training mode"; Team review decision 11).
+- **Price override at checkout:** not in the MVP checkout ([[MVP Scope]], In scope, "Checkout", which lists no price override); backlog (Team review #46). Our own design rule ([[Legal & Fiscal Compliance]], Design consequences; not a legal requirement) lists it as audited for when it comes.
 - **Automatic lock after idle time:** open question 4.
 - **Sales per cashier report, time clock:** not in the MVP.
-- **Arabic UI** ([[MVP Scope]] l.41).
+- **Arabic UI** ([[MVP Scope]], Out of scope, "Arabic UI").
 
 ## Open questions
 Each needs evidence from interviews 02–03 unless stated. Questions to add to the [[Interview guide]]: who works at the till; does the owner leave the shop during opening hours; who opens and who closes the day; who receives deliveries; do employees give discounts today; do staff share a password on the current software.
@@ -188,7 +189,7 @@ Each needs evidence from interviews 02–03 unless stated. Questions to add to t
 1. **A third role?** A trusted senior employee who approves overrides but can't manage users or settings ("responsable de caisse").
    - **Recommendation: no, not in v1.** n = 0 for any employee. The owner can make a trusted person a Manager. Revisit if an interview shows such a person.
    - **Install-time settings** (store and till codes) are set by the first-run setup, then Manager only. No hidden technician account: one shared support password across shops is a backdoor.
-2. **Manual weight when the scale isn't read** (Team review #51; interview 01 problem 3, "Balance non reconnue", l.22, n = 1). **Decide by the Sprint 4 kickoff, after the return visit to shop 01.**
+2. **Manual weight when the scale isn't read** (Team review #51; interview 01, « Problèmes cités », problem 3, "Balance non reconnue", n = 1). **Decide by the Sprint 4 kickoff, after the return visit to shop 01.**
    - **Until then (Sprint 1):** option (a), the accepted rule of [[ADR-008 Hardware abstraction]] §3: Manager override, audited (USER-027).
    - **Dropped for now:** option (b), a Manager's allowance for the session (product owner, 2026-12-03).
    - **Options for the final choice:**
@@ -210,4 +211,4 @@ Each needs evidence from interviews 02–03 unless stated. Questions to add to t
    - **Recommendation: (b)**, as the reviewer proposed. Case (a) of the design consequence (owner alone) needs no viewer, and n = 0 for shops with employees. The owner reads the Z every day, so per-user counts there show a pattern without a new screen. Entries are never purged (ADR-012 §6), so a viewer added later still shows the full history.
 10. **Cashier cells for `ZReport` and `XReport`.** Not decided; **decide by Sprint 6**, with the blind count (Team review #56).
     - **Proposed:** `ZReport` **yes** for a Cashier with a blind count, so closing doesn't depend on the owner; `XReport` **override**, so a cashier can't see the expected cash before counting. If the blind count is dropped, `XReport` becomes **yes**.
-    - **Evidence:** interview 01 does the day close by hand (l.27); who closes is not recorded (n = 0). Ask "who closes the day" in interviews 02–03.
+    - **Evidence:** interview 01 does the day close by hand (« Clôture, TVA, factures »); who closes is not recorded (n = 0). Ask "who closes the day" in interviews 02–03.

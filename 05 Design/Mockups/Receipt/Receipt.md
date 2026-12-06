@@ -72,7 +72,13 @@ Every amount is computed by the page script from millimes with the project rules
   - Columns: HT, TVA, TTC, right-aligned; **no header word over the label column** (decision L). Column width = the narrower of (width − 5) / 3 and what leaves the longest label one space.
   - **Fallback:** if an amount is wider than its column, each label takes its own row and its three amounts go under it, in thirds of the width (`bigrefund` at 32).
   - Why per rate: the VAT Code art. 18 II (invoices) and decree 2019-1126 art. 7 (NACEF tickets) ask for "rates and amounts" of the taxes, not for categories (product owner, decision V.1).
-- Separators: `-` between blocks, `=` around the total. `x` instead of `×` and plain `-` for negatives; accents need PC858 or WPC1252.
+- **Separators, as V1.3 draws them** *(corrected 2026-12-07, spec v0.6 mismatch M11; the bullet used to say "`-` between blocks")*:
+  - a `-` rule after the shop header, and another after the ticket block;
+  - a `-` rule before the subtotal rows, only when they print (decision K);
+  - `=` rules above and below the total; the payment rows follow straight after, with no separator;
+  - **a blank row, not a rule**, before « Détail de la TVA » (registered regime only), before « Merci de votre visite », and between « REMBOURSEMENT » or « DUPLICATA » and the shop name;
+  - on a duplicate, a blank row before « Réimprimé le … ».
+- `x` instead of `×` and plain `-` for negatives; accents need PC858 or WPC1252.
 - **Barcode:** digits-only payload in Code 128 set C, sale receipts only (V1.1 rule, unchanged; bars illustrative until Sprint 3).
 
 ## Flows

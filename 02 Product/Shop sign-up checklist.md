@@ -1,7 +1,7 @@
 ---
 status: draft
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Shop sign-up checklist
 
@@ -21,9 +21,9 @@ updated: 2026-12-06
 ## 2. Needed before the first sale
 | # | Question to the shop | What we do with the answer | Why (evidence) |
 |---|---|---|---|
-| 5 | « Êtes-vous assujetti à la TVA ? Qui est votre comptable ? » and « Vendez-vous de la bière ou d'autres boissons alcoolisées ? » | First-run setup forces the regime choice; we don't guess it. Confirm with the shop's accountant, not from our own reading | No default regime ([[ADR-013 Shop fiscal settings]] §2b, proposed). Shop 01's « n'utilise pas la TVA » has an unclear meaning (n = 1). A retailer selling alcohol is VAT-liable whatever its turnover (VAT Code art. 2 III, ✅ DGELF, R3; Q25) |
-| 6 | Shop name, address, matricule fiscal (and RC, phone if any) | Entered at first-run setup; no session opens without the mandatory ones | Assumption A8 (ADR-013 §2a, proposed); printed on every receipt (RCPT-010) |
-| 7 | « Avez-vous un carnet de factures numéroté ? » | **No → the shop gets one before the first sale.** Explain: each invoice cites the ticket number | Invoice on request is mandatory for any customer (law 2015-36 art. 29, ✅). The pilot answers it with a paper book (named compromise, decided 2026-12-06, confirmed only after the overnight wait: [[MVP Scope]], "Invoice on request (2026-12-06)") |
+| 5 | « Êtes-vous assujetti à la TVA ? Qui est votre comptable ? » and « Vendez-vous de la bière ou d'autres boissons alcoolisées ? » | First-run setup forces the regime choice; we don't guess it. Confirm with the shop's accountant, not from our own reading | No default regime ([[ADR-013 Shop fiscal settings]] §2b, accepted 2026-12-07). Shop 01's « n'utilise pas la TVA » has an unclear meaning (n = 1). A retailer selling alcohol is VAT-liable whatever its turnover (VAT Code art. 2 III, ✅ DGELF, R3; Q25) |
+| 6 | Shop name, address, matricule fiscal (and RC, phone if any) | Entered at first-run setup; no session opens without the mandatory ones | Assumption A8 (ADR-013 §2a, accepted 2026-12-07; A8 stays an assumption until Q5 and Q29a); printed on every receipt (RCPT-010) |
+| 7 | « Avez-vous un carnet de factures numéroté ? » | **No → the shop gets one before the first sale.** Explain: each invoice cites the ticket number | Invoice on request is mandatory for any customer (law 2015-36 art. 29, ✅). The pilot answers it with a paper book (named compromise, decided 2026-12-06, confirmed 2026-12-07 after the overnight wait: [[MVP Scope]], "Invoice on request (2026-12-06)") |
 | 8 | Hardware: receipt printer (a **receipt** printer, not a label printer), paper width, scale, scanner, drawer | Printer profile and columns at setup (no default width, RCPT-081); the scale and scanner set-up | [[Interview guide]], « Vérifications sur place »; [[Receipts & Printing]], Risks |
 
 ## Shop 01 against this list (2026-12-06)

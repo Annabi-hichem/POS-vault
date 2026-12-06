@@ -182,7 +182,7 @@ Recorded from the lead's brief of 2026-12-06. They answer the points above; none
 - **Tunisian dinar (TND) = 1000 millimes**: amounts have **3 decimals**. Stored as integer millimes ([[Business Rules]] BR-003).
 
 ## Cash denominations and cash rounding (added 2026-12-06)
-> Why: the product owner reports that 10 millimes is the smallest coin used at the counter, so in practice every cash sale whose total doesn't end in 0 (typically any weighed item) can't be paid exactly. There is no data on how often that happens. ([[Payments]] item 6, ADR-010 §8, ADR-014 (proposed), A4, Q16).
+> Why: the product owner reports that 10 millimes is the smallest coin used at the counter, so in practice every cash sale whose total doesn't end in 0 (typically any weighed item) can't be paid exactly. There is no data on how often that happens. ([[Payments]] item 6, ADR-010 §8, ADR-014 (accepted 2026-12-07), A4, Q16).
 > **Source limits:** the BCT website has **no denomination page** our tools could reach (home page, indicators page and money museum checked 2026-12-06). The BCT 2025 annual report was downloaded (copy hosted by leaders.com.tn), but its text couldn't be extracted. So every denomination fact below comes from **press reports quoting BCT communiqués or the BCT annual report**: ⚠️, even when several outlets agree. Reading the 2025 annual report's circulation table would turn most rows into ✅.
 
 ### Banknotes and coins in circulation
@@ -277,7 +277,7 @@ Question: what does the law call each rate, so that the labels and tags of the V
 
 **Reading (✅ (reading)):** only two codes have a designation in the law that does not depend on the number: `STD` (the residual rate, « non soumis à un autre taux », which the Ministry calls « taux général ») and `R7` (the « tableau B » rate). `R13` has none beyond its place in art. 7, item 3). A level word (« réduit », « intermédiaire ») is not in art. 7 and turns false once the law moves the rate.
 
-**Labels: decided 2026-12-06 (V.1, V.2)** by the product owner (not legal requirements). Tags print on the **Z report only**: the receipt VAT block groups by rate (V.2), so no tag prints on a receipt.
+**Labels: decided 2026-12-06 (V.1, V.2)** by the product owner (not legal requirements). Tags print on the **Z report only**: the receipt VAT block groups by rate (V.1), so no tag prints on a receipt.
 
 | Code | FR label | EN label | FR tag | EN tag | Basis |
 |---|---|---|---|---|---|
@@ -288,7 +288,7 @@ Question: what does the law call each rate, so that the labels and tags of the V
 
 Notes:
 1. **When tags would print.** The law changed all three rates together in 2018 (18→19, 12→13, 6→7, LF 2018 art. 43, cited in art. 7). The changes since then move **items between lists** (LF 2023 art. 44, LF 2025 art. 64); the till handles those by giving the product another code, not by a dated rate row. Two codes reaching the same rate needs the law to change a whole list's rate to equal another's: possible (press reports a wish to phase out 13 %, ⚠️) but rare.
-2. **Why the receipt needs no tag** (decided 2026-12-06, V.2: the receipt groups by rate, tags on the Z only). The only official texts on what a ticket or invoice shows ask for the VAT **rates and amounts** (VAT Code art. 18 II for invoices, see Q5, ✅ DGELF; « montant et taux des taxes », decree 2019-1126 art. 7 for NACEF tickets, ✅ DGI copy). Neither knows our internal codes. Grouping the receipt VAT block by rate (Exonéré always on its own row) fits that wording and removes the tag from paper (inference: no text says "one row per rate" either). The per-code split stays useful on the Z report. A design choice for the product owner, not a legal requirement either way.
+2. **Why the receipt needs no tag** (decided 2026-12-06, V.1: the receipt groups by rate, tags on the Z only). The only official texts on what a ticket or invoice shows ask for the VAT **rates and amounts** (VAT Code art. 18 II for invoices, see Q5, ✅ DGELF; « montant et taux des taxes », decree 2019-1126 art. 7 for NACEF tickets, ✅ DGI copy). Neither knows our internal codes. Grouping the receipt VAT block by rate (Exonéré always on its own row) fits that wording and removes the tag from paper (inference: no text says "one row per rate" either). The per-code split stays useful on the Z report. A design choice for the product owner, not a legal requirement either way.
 3. Arabic labels (later): the law's own terms would be « الجدول "ب" » for `R7`; no Arabic term for the 19 % rate was found in the law.
 
 ## Tax regime (forfait or réel)
