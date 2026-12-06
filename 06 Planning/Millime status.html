@@ -156,7 +156,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
 {"area":"Product","item":"3 flow decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
 {"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"done","owner":"Product analyst","note":"Receipts & Printing v0.4, PROD-001, sign-up checklist, interview guide"},
-{"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"waiting on you","owner":"You","note":"recommended: keep code until changed; one colon style"},
+{"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"done","owner":"You","note":"both yes 2026-12-06; written into the spec after ADR-014 acceptance"},
 {"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
 {"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
 {"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"done","owner":"Compliance","note":"2026-12-06; question list ready for the call"},
@@ -178,7 +178,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "6 December 2026, 18:34";
+  const STAMP = "6 December 2026, 18:36";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };

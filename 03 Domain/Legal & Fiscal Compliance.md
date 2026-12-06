@@ -176,7 +176,7 @@ Recorded from the lead's brief of 2026-12-06. They answer the points above; none
 5. **No default VAT code:** each product needs an explicit VAT code choice. *Why:* with Exonéré as the main grocery code (Q24) and 7 % / 13 % / 19 % on non-food (Q30), any default would be wrong for a large share of the catalogue.
 6. **Grocery scope:** no on-site consumption (ADR-006). The coffee-corner case (coffee or ready meals with a place to consume them) stays open with the accountant (Q1b, Q2). *Superseded the same day by item 7 below and item 7 of "What this changes for the product": until answered, such a shop is excluded at sign-up.*
 7. **Sign-up checklist exclusions** (2026-12-06): until answered, no shop with on-site consumption, present or planned (Q1b, Q2), and no shop attached to the DGE or DME or a foreign-brand franchisee (ticket duty, Q6). Details and reasons: "What this changes for the product", item 7.
-8. **Pilot gates** (2026-12-06): besides Q16, **Q11** (LF 2024–2026 changes to rates and lists) and **Q2** must be answered before the first real sale. *Why Q11:* the seed VAT rates ship with the till, and a wrong seed rate can't be corrected on an installed till; every ticket sold at it stays wrong (append-only).
+8. **Pilot gates** (2026-12-06): besides Q16, **Q11** (LF 2024–2026 changes to rates and lists) and **Q2** must be answered before the first real sale. *Why Q11:* the seed VAT rates ship with the till. A wrong rate can be corrected for future sales by a dated entry, but every ticket already sold at it stays wrong (append-only).
 
 ## Currency
 - **Tunisian dinar (TND) = 1000 millimes**: amounts have **3 decimals**. Stored as integer millimes ([[Business Rules]] BR-003).

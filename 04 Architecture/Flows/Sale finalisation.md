@@ -291,7 +291,7 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 
 ## Failure cases
 - **Barcode not found / invalid scale label:** nothing added; message; the cashier searches by name.
-- **Product price 0 or missing VAT rate:** refused at add time (catalogue error), message to call the manager.
+- **Product price 0, or a VAT code with no rate in force at the local date:** refused at add time (catalogue error), message to call the manager. This covers a code with only a future-dated rate: rates are never removed and the date only moves forward, so a rate in force at add time is still in force at commit ([[ADR-013 Shop fiscal settings]] §4, proposed). *(Reworded 2026-12-06.)*
 - **Weight changed, unstable, or scale offline at the tap:** nothing added, the new reading or state shows; tap again once stable (design points, weighing).
 - **Payments don't cover the total:** `Finalise` refuses; nothing written. (With one-tap tenders the screen only calls `Pay` once they cover it; this is the guard behind it.)
 - **Second `Pay` for the same cart:** the stored ticket comes back as `AlreadyFinalised`; nothing written, no original printed (design points).

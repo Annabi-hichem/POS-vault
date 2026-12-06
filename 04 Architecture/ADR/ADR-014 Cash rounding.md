@@ -14,7 +14,7 @@ date: 2026-12-06
 - **Rejected input.** The product owner first proposed typing what was received and what was given back on every cash sale. The lead advised against it and the product owner agreed: it breaks the one-tap rule ([[Sale finalisation]], "One-tap tenders and mis-taps"; [[Checkout]] decisions 1 and 4), doubles the typing at 20–50 customers a day, and the change is computable.
 - **Settings or code.** [[ADR-013 Shop fiscal settings]] §1 (proposed): a setting only for what differs per shop; rules are code. Its §2 "Unchanged" paragraph and follow-up 4 kept the cash-rounding opt-in in `StoreSettings` until Q16; they were amended on 2026-12-06 to point here. This ADR settles that point (§6).
 
-The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Four points inside it are still the product owner's to choose (listed in Status); each is marked **« choix du product owner en attente »** with the recommended option written in.
+The product owner agreed the direction on 2026-12-06. This is a fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions). Six points inside it are still the product owner's to choose (listed in Status, "Pending"); each is marked **« choix du product owner en attente »** or "needs the product owner's OK" where it is written, with the recommended option written in.
 
 ## Decision
 
@@ -129,13 +129,13 @@ For cash handed over **T** (cumulative, §1) on a cash due **d**:
 - **If Q16f says no rounding up:**
   - the upper « Compte juste » key goes; one key remains, the lower payable amount (or the cash due itself when it ends in 0);
   - every cash tender of a sale settles at the **lower payable amount**: a banknote or typed amount settles once the cash handed over reaches it, keeps it and gives the rest as change. 17,427 paid with 20 DT keeps 17,420 and gives back 2,580; `CashRounding` +7;
-  - the exact typed amount (§2) stays;
+  - the exact typed amount (§2) stays (if Point 1 is accepted);
   - a refund gives back the cash due rounded **away from zero** to 10, the customer's favour: −2,421 gives back 2,430, `CashRounding` +9 (§7's −2,427 → 2,430 is unchanged). **Product owner's choice, 2026-12-06** (Status). Why: the customer's favour on a refund as on a sale, so the rounding has one sign (next bullet);
   - so `CashRounding` is always +1 to +9: the shop never keeps more than the price;
-  - a sale whose whole cash due is under 10 millimes has no lower payable amount above 0; it is paid exactly (§2) or by card;
+  - a sale whose whole cash due is under 10 millimes has no lower payable amount above 0; it is paid exactly (§2, if Point 1 is accepted) or by card;
   - open points 1 (midpoint) and 3 (M5) and compromise C1 (the cashier's choice between two keys) fall away.
 - **Cost:** the shop gives up the last digit of every cash sale whose cash due doesn't end in 0: about 5 millimes on average if the digits 1–9 are equally likely, about 4,5 over all cash sales (about 0,225 DT a day at 50 cash sales), against about +0,5 millime kept per note-paid sale under §4. **Unmeasured:** no shop's spread of last digits is known.
-- **What changes:** `CashSettlement` (the cart and the `Finalise` re-check call it), the payment panel (one key instead of two, and the texts of Changes items 9–12), and BR-014's wording before it is added. Rows already written keep their rounding (append-only); the `Payment` CHECKs still hold (+1…+9 is inside −9…+9), so no migration. Changing direction later touches only `CashSettlement`, the panel and future rows.
+- **What changes:** `CashSettlement` (the cart and the `Finalise` re-check call it); the §5 `Finalise` re-check rule "`Change > 0` ⇒ `Cash.Amount` = the nearest payable amount of d", which becomes "= the lower payable amount", the sale rule "`Cash.Amount` is one of the payable amounts of d, or d itself", which loses the upper amount, and the refund rule "`Cash.Amount` = the nearest payable amount of d", which becomes "= d rounded away from zero to 10", both with their test `BR014_Finalise_refuses_inconsistent_settlement`; the payment panel (one key instead of two, and the texts of Changes items 9–12), and BR-014's wording before it is added. Rows already written keep their rounding (append-only); the `Payment` CHECKs still hold (+1…+9 is inside −9…+9), so no migration. Changing direction later touches only `CashSettlement`, the panel and future rows.
 
 ## Worked examples
 All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always equals the ticket total. Receipts print « Arrondi » as −`Amount` (§8).
@@ -289,12 +289,14 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 4. **Typed amount equal to the upper payable amount on a cash due ending in 1–4** gives 10 millimes back (example 7). Recommendation: keep; the confirm shows the change, and the upper key exists for "keep it".
 
 ## Status
-proposed (2026-12-06; revised twice the same day after the reviews). Direction agreed by the product owner the same day, relayed by the lead.
-**Four product-owner choices pending (« choix du product owner en attente »), the recommended option written in:**
+proposed (2026-12-06; revised the same day after each review, the last one the final review). Direction agreed by the product owner the same day, relayed by the lead.
+**Pending: six product-owner choices (« choix du product owner en attente » or "needs the product owner's OK"), the recommended option written in:**
 1. Point 1: accept a typed cash amount equal to the exact due (§2; open point 2).
 2. M5: a note or typed amount below the nearest payable amount stays partial (§4; open point 3).
 3. The decision-4 rewording of the one-tap rule (§4, "The one-tap rule changes with this"; Changes item 6).
-4. The `Payment.OneTapHint` text, « Un appui enregistre la vente, sauf « Autre montant ». » (Changes item 12), which depends on Checkout V2 decision 1 (covering-only notes).
+4. Checkout V2 decision 1 (only show banknotes that cover the amount due), together with the `Payment.OneTapHint` text « Un appui enregistre la vente, sauf « Autre montant ». » (Changes item 12), which is true only with that decision.
+5. The four resource texts of Changes item 9: `Payment.Cash.MultipleOf10`, `Payment.Exact.A11y`, `Receipt.Payment.Rounding`, `Z.Payment.Rounding`.
+6. Open points 1 (round the cash kept, not the change) and 4 (typing the upper payable amount gives 10 back), confirmed as recommended on acceptance.
 
 **Product-owner choices made (2026-12-06):**
 1. §12 is written now, with the ADR still proposed, so an answer to Q16f needs no new design.
@@ -310,5 +312,8 @@ A fiscal ADR: accept after the overnight wait and a review (CLAUDE.md, Decisions
 - Changes items 12 and 13: Checkout V2 already draws the rounding (item 12 lists only the older text); Q16 « Pourquoi » is done.
 - Every cross-note reference (Context, §5, §7, §8, worked examples 4 and 12, Changes items 1–3 and 7–12) now cites a section, row or item, not a line number. The HTML files are cited by their visible section or function.
 None of these changes the decision of §1–§12; the overnight wait is unchanged (earliest acceptance 2026-12-07).
+*Revised 2026-12-06, after the final review (architect):*
+- Status, "Pending": the list is complete, six choices (was four): Checkout V2 decision 1 joins the `Payment.OneTapHint` text; the four resource texts of Changes item 9 and open points 1 and 4 are added. Context's last paragraph gives the same count and both markers.
+- §12: the exact typed amount is marked "if Point 1 is accepted" (twice); "What changes" lists the three §5 `Finalise` re-check rules the fallback changes (sale: `Change > 0` ⇒ lower payable amount, as the reviewer asked; and two the reviewer didn't list but which follow from §12: a sale's cash amount can no longer be the upper payable amount, and a refund rounds away from zero, decision A) and their test `BR014_Finalise_refuses_inconsistent_settlement`.
 
 Sources: [[Legal & Fiscal Compliance]], "Cash denominations and cash rounding (added 2026-12-06)" (all ⚠️: press citing the Banque Centrale, no BCT text read), and the research round of 2026-12-06, R2, R7 and R9. Main article: [Tunisie Numérique, 06/05/2026](https://www.tunisienumerique.com/tunisie-les-pieces-de-1-2-et-5-millimes-toujours-en-circulation-malgre-leur-quasi-disparition/), whose 2025 table by denomination the compliance note extracted ("Banknotes and coins in circulation").

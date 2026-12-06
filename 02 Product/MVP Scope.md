@@ -65,14 +65,14 @@ updated: 2026-12-06
 The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03, shows:
 1. a drawer connected by **RJ11** to the printer;
 2. **used daily**;
-3. on an **ESC/POS receipt printer**. Shop 01's printer may be a label printer (« ressemble au modèle Zebra », record l.12); the kick doesn't apply to one.
+3. on an **ESC/POS receipt printer**. Shop 01's printer may be a label printer (« ressemble au modèle Zebra », record, « Matériel »); the kick doesn't apply to one.
 
 **Otherwise it stays out:** a USB-triggered drawer, a drawer not connected, or a label printer keeps the drawer on the [[Feature Backlog]] (C). **Trigger:** a shop in interviews 02–03 or the pilot shows an RJ11 drawer used daily on an ESC/POS receipt printer. Even when the condition is met at shop 01 only, that is n = 1: Team review #38 asks for ≥ 2 of 3 shops, so the product owner accepts it as a named exception, not as evidence-backed.
 
 ### Evidence
 - **Shop 01 (n = 1):** « Il a acheté du **matériel chinois** pour le **lecteur de codes-barres** et le **tiroir-caisse**. » ([[2026-12-03 Entretien 01 - epicerie]], "Ajout 2026-12-05", reported by the product owner, not seen on site).
-- **Unknown:** the drawer's brand; whether it is in daily use; **how it is connected** (to the printer's RJ11 port, by USB, or not at all). The 2026-12-03 hardware list (record l.11–14) did not mention a drawer. Questions added to the [[Interview guide]].
-- **Weak point, stated plainly:** Team review #38 asks for ≥ 2 of 3 shops before an interview-driven item enters the MVP. This is n = 1. The case rests on the **low cost** below and on the design already being in place (Team review #37: four agents found the drawer designed in; [[ADR-008 Hardware abstraction]] l.9 and l.21; `OpenDrawer` in [[ADR-012 Users roles and permissions]] l.53 and [[Users & Roles]]), not on strong evidence.
+- **Unknown:** the drawer's brand; whether it is in daily use; **how it is connected** (to the printer's RJ11 port, by USB, or not at all). The 2026-12-03 hardware list (record, « Matériel ») did not mention a drawer. Questions added to the [[Interview guide]].
+- **Weak point, stated plainly:** Team review #38 asks for ≥ 2 of 3 shops before an interview-driven item enters the MVP. This is n = 1. The case rests on the **low cost** below and on the design already being in place (Team review #37: four agents found the drawer designed in; [[ADR-008 Hardware abstraction]], Context and §1, `IReceiptPrinter` row; `OpenDrawer` in [[ADR-012 Users roles and permissions]] §2, register actions, and [[Users & Roles]]), not on strong evidence.
 
 ### Cost (what the MVP would gain)
 - **How it opens:** through the receipt printer's **RJ11 drawer port**, with one ESC/POS command, `ESC p` (pin and pulse times are parameters). `ESC p` is documented for **Epson only** ([Epson ESC/POS reference](https://download4.epson.biz/sec_pubs/pos/reference_en/escpos/index.html), A, not opened in this run); on Chinese clones (Xprinter, RP80, SP-POS894) it is **unconfirmed**. The Sprint 2 printer spike must test it on the shop's printer or its closest clone. No new device driver and no new transport: the bytes go over the printer's existing transport.
@@ -89,13 +89,13 @@ The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03,
   - *Given* a cashier, *when* they choose "open drawer", *then* a manager PIN is required and one audit entry records who opened it, who approved, and when.
 
 ### Consequence
-- **The chosen printer must have a drawer port.** Confirmed (*extract*, unverified on a device) on the Epson TM-T20III, the RP80 and the SP-POS894; **not confirmed** on the Xprinter XP-T80A / XP-K200 ([[Hardware market options (Tunisia)]] l.34). The printer profile would gain drawer fields.
+- **The chosen printer must have a drawer port.** Confirmed (*extract*, unverified on a device) on the Epson TM-T20III, the RP80 and the SP-POS894; **not confirmed** on the Xprinter XP-T80A / XP-K200 ([[Hardware market options (Tunisia)]], Options worth keeping, a. Receipt printers, "Drawer port"). The printer profile would gain drawer fields.
 - If shop 01's drawer turns out to be USB-triggered or not connected to the printer, this design doesn't drive it, and the condition above keeps it out (risks below).
 
 ### Risks
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Shop 01's printer is a **label printer** (record l.12, « ressemble au modèle Zebra ») | No RJ11 kick; the pilot would need a new receipt printer anyway | Condition 3; the visit prints the self-test page ([[Interview guide]]) |
+| Shop 01's printer is a **label printer** (record, « Matériel »: « ressemble au modèle Zebra ») | No RJ11 kick; the pilot would need a new receipt printer anyway | Condition 3; the visit prints the self-test page ([[Interview guide]]) |
 | The drawer is **USB-triggered** or not connected | `ESC p` doesn't reach it | Condition 1; stays on the backlog |
 | `ESC p` **unconfirmed on Chinese clones** | Kick silently ignored on the pilot printer | Sprint 2 spike on the shop's model or closest clone |
 | **Drawer voltage** (24 V on the RP80 and SP-POS894 per manual copies, C) differs from the drawer's | Drawer doesn't open, or damage | Check the drawer's plate at the visit |
@@ -103,21 +103,21 @@ The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03,
 | No drawer-open sensing | A drawer left open or jammed goes unnoticed | Accepted limit of the MVP; sensing (`DLE EOT`) only if a pilot asks |
 
 ### What it reverses
-- **Team review decision 12, for the drawer only** ("decide import and drawer after interviews 02–03", [[Team review 2026-12-03]] l.190). **Catalogue CSV import stays as decided:** after interviews 02–03.
+- **Team review decision 12, for the drawer only** ("decide import and drawer after interviews 02–03", [[Team review 2026-12-03]], "Decisions for the product owner", row 12). **Catalogue CSV import stays as decided:** after interviews 02–03.
 
 ### Lines that would change if accepted (not edited now)
-| Note | Line | Change | Owner |
+| Note | Where (section) | Change | Owner |
 |---|---|---|---|
 | This note | Out of scope, "Cash drawer and catalogue CSV import" | Drawer moves to In scope; import stays | product-analyst |
 | This note | Acceptance scenario step 3 | "the drawer opens on cash" | product-analyst |
 | [[Feature Backlog]] | "Catalogue CSV import and cash drawer" row | Drawer removed from the row | product-analyst |
 | [[Users & Roles]] | `OpenDrawer` ⏸ | Remove ⏸ | product-analyst |
-| [[ADR-008 Hardware abstraction]] | §1 l.21, §3, §5 l.47 | Dated note: the drawer-kick operation on `IReceiptPrinter` (already named at l.21) with its parameters and failure rule; the printer **simulator** records each kick; the "drawer present" till setting in §5 | architect |
-| [[ADR-013 Shop fiscal settings]] | l.72 "no drawer fields" | Printer profile gains drawer fields | architect |
-| [[Architecture Overview]] | l.44, l.146 | Drawer no longer "later" | architect |
+| [[ADR-008 Hardware abstraction]] | §1, `IReceiptPrinter` row; §3; §5, simulators bullet | Dated note: the drawer-kick operation on `IReceiptPrinter` (already named in the §1 table: "opens the cash drawer") with its parameters and failure rule; the printer **simulator** records each kick; the "drawer present" till setting in §5 | architect |
+| [[ADR-013 Shop fiscal settings]] | §2c, Printer profile, "There are no drawer fields" | Printer profile gains drawer fields | architect |
+| [[Architecture Overview]] | Context (C4 level 1), the cash drawer node of the diagram ("decided after interviews 02-03", dashed as `later`); Not in the MVP (shown dashed or absent), "Cash drawer" | Drawer no longer "later" | architect |
 | [[Sale finalisation]] | Open points, 3 "Cash drawer kick" | Kick after a cash payment becomes a step, after the commit | architect |
-| [[Hardware market options (Tunisia)]] | l.34, l.146 | Remove "no drawer fields" | architect |
-| [[Open Questions]] | l.26 | Drawer part answered | lead |
+| [[Hardware market options (Tunisia)]] | Options worth keeping, a. Receipt printers, "Drawer port" ("the drawer is out of the MVP"); Gaps for sprint kickoffs, printer profile fields row ("no drawer fields") | Remove "no drawer fields" and "out of the MVP" | architect |
+| [[Open Questions]] | Still open, "Other hardware: cash drawer, customer display, touch screen?" | Drawer part answered | lead |
 
 **Open point for the product owner:** should a **cash refund** and a **cash in/out** also open the drawer, as part of their own audited action (like the cash payment)? Recommendation: yes; otherwise each one needs a second, separate "open drawer" override.
 
