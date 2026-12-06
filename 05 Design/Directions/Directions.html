@@ -43,8 +43,8 @@ th { font-weight: 600; color: var(--ink-2); }
 </head>
 <body>
 <header class="top">
-  <h1>Millime : huit directions visuelles et G2, à comparer</h1>
-  <p>Mêmes écrans, mêmes données, mêmes textes : seule l'apparence (et pour H, la disposition) change. Tour 1 : A, B, C. Tour 2 : D à H. G2 : G retravaillée à la demande du 06/12 (bords visibles, sans flou, ticket dans l'ordre, paiement en tiroir-caisse), placée à côté de G. Rien n'est validé : c'est un tour de choix. Captures à la vraie taille 1366 × 768 ; chaque fichier se teste aussi en 1024 × 768. Plus de violet nulle part (demande du 06/12) : A et C ont été recolorées.</p>
+  <h1>Millime : huit directions visuelles, G2 et G3, à comparer</h1>
+  <p>Mêmes écrans, mêmes données, mêmes textes : seule l'apparence (et pour H, la disposition) change. Tour 1 : A, B, C. Tour 2 : D à H. G2 : G retravaillée à la demande du 06/12 (bords visibles, sans flou, ticket dans l'ordre, paiement en tiroir-caisse), placée à côté de G. G3 : G2 avec le fond bleu ciel, le logo bleu et le rond bleu de l'utilisateur de G, le total plus répété sous le paiement, des parenthèses resserrées. Rien n'est validé : c'est un tour de choix. Captures à la vraie taille 1366 × 768 ; chaque fichier se teste aussi en 1024 × 768. Plus de violet nulle part (demande du 06/12) : A et C ont été recolorées.</p>
   <nav class="states" id="states" aria-label="État affiché"></nav>
 </header>
 <main>
@@ -67,8 +67,8 @@ th { font-weight: 600; color: var(--ink-2); }
   <p class="open">ΔE (OKLab × 100) : sous 10 deux couleurs se confondent facilement ; au-dessus de 20 elles se distinguent nettement côte à côte. L'angle de teinte (OKLCH) dit si l'écart vient de la teinte ou seulement de la clarté.</p>
   <table id="hue" style="max-width: 900px"><thead><tr><th>Paire</th><th>Aperçu</th><th>ΔE OK</th><th>Teintes (°)</th><th>Écart de teinte</th></tr></thead><tbody></tbody></table>
 
-  <h2 class="sec">G2 : le fond est-il neutre ? (chroma OKLCH)</h2>
-  <p class="open">Chroma OKLCH : 0 = gris pur. Sous 0,02 une surface se lit comme un neutre teinté (la plupart des « blancs cassés ») ; au-dessus de 0,04 elle se lit comme une couleur. Le dégradé de G est donné pour comparaison.</p>
+  <h2 class="sec">G2 et G3 : le fond est-il neutre ? (chroma OKLCH)</h2>
+  <p class="open">Chroma OKLCH : 0 = gris pur. Sous 0,02 une surface se lit comme un neutre teinté (la plupart des « blancs cassés ») ; au-dessus de 0,04 elle se lit comme une couleur. Le dégradé de G est donné pour comparaison ; G3 reprend son ciel, plus doux, sans le sable.</p>
   <table id="chroma" style="max-width: 900px"><thead><tr><th>Couleur</th><th>Aperçu</th><th>Chroma OKLCH</th><th>Teinte (°)</th><th>Lecture</th></tr></thead><tbody></tbody></table>
 
   <h2 class="sec">Contrôle « pas de violet »</h2>
@@ -94,7 +94,9 @@ const DIRS = [
   { k: 'G', name: 'G · Douceur', keep: 0, r2: 1, rule: '<b>Enfreint la règle couleur calme (CLAUDE.md)</b> : fond en dégradé et carte « Total » colorée.',
     say: 'Comme une appli de banque : le total sur une carte bleu mer, des feuilles translucides, la dernière ligne en haut. Moderne et doux ; plus fragile sous une forte lumière.' },
   { k: 'G2', name: 'G2 · Douceur, retravaillée', keep: 0, r2: 1, tag: 'G retravaillée', rule: '<b>Enfreint la règle couleur calme (CLAUDE.md) sur un seul élément</b> : la carte « Total » bleu mer. Fond quasi neutre (mesuré ci-dessous).',
-    say: 'La douceur de G, prête pour la caisse : touches et feuilles avec un vrai bord, sans effet de flou, le ticket dans l\'ordre du ticket imprimé, la dernière ligne mise en avant en bas. Le bleu mer ne reste que sur la carte « Total » ; au paiement, les billets sont rangés comme dans le tiroir-caisse.' }
+    say: 'La douceur de G, prête pour la caisse : touches et feuilles avec un vrai bord, sans effet de flou, le ticket dans l\'ordre du ticket imprimé, la dernière ligne mise en avant en bas. Le bleu mer ne reste que sur la carte « Total » ; au paiement, les billets sont rangés comme dans le tiroir-caisse.' },
+  { k: 'G3', name: 'G3 · Douceur, ciel revenu', keep: 0, r2: 1, tag: 'G2 + le ciel de G', rule: '<b>Enfreint la règle couleur calme (CLAUDE.md)</b> : fond bleu ciel, logo et rond de l\'utilisateur bleus, carte « Total » bleu mer. Jamais sur une touche.',
+    say: 'G2 avec le ciel de G : un fond bleu ciel léger derrière la barre et autour des panneaux, le logo « m » bleu, Sami dans un rond bleu. Bords et textes remesurés sur ce fond. Au paiement, le total n\'est plus répété en bas ; les parenthèses ne flottent plus.' }
 ];
 const nav = document.getElementById('states');
 let cur = new URLSearchParams(location.hash.slice(1)).get('state') || 'pret';
@@ -106,7 +108,7 @@ function draw() {
   nav.innerHTML = STATES.map(([id, t]) => `<button data-s="${id}" aria-pressed="${id === cur}">${t}</button>`).join('');
   nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; history.replaceState(null, '', '#state=' + cur); draw(); });
   document.getElementById('keep').innerHTML = DIRS.filter(d => d.keep).map(card).join('');
-  /* G and G2 first, so they sit side by side */
+  /* G, G2 and G3 first, so they sit side by side */
   document.getElementById('break').innerHTML = DIRS.filter(d => !d.keep).sort((a, b) => (b.k[0] === 'G') - (a.k[0] === 'G')).map(card).join('');
 }
 draw();
@@ -131,6 +133,9 @@ const hsl = h => { const [r, g, b] = hex(h).map(v => v / 255), mx = Math.max(r, 
 
 const GLASS = mix('#FFFFFF', .62, '#BFDAE6');   /* G: white 62 % over the darkest point of the ground (sky blob) */
 const G2SHEET = mix('#FFFFFF', .8, '#E3E8EA');  /* G2: ticket sheet, white 80 % over the darkest ground stop (no blur) */
+const G3DARK = mix('#96C8DE', .4, '#DDEBF2');   /* G3: darkest ground, the sky wash at its centre (40 %) over the first base stop */
+const G3SHEET = mix('#FFFFFF', .8, G3DARK);     /* G3: ticket sheet and user pill, white 80 % over the darkest ground */
+const GDARK = mix('#96C8DE', .55, '#DDEBF2');   /* G, for comparison: the same point with G's 55 % wash */
 const PAL = {
   A: [['Encre sur feuille', '#1C1F24', '#FCFBF9', 4.5], ['Texte secondaire sur feuille', '#565B63', '#FCFBF9', 4.5],
     ['Texte secondaire sur pierre', '#565B63', '#E6E3DD', 4.5], ['Encaisser (blanc sur vert)', '#FFFFFF', '#1D6B4C', 4.5],
@@ -172,6 +177,21 @@ const PAL = {
     ['Erreur (rouge sur blanc, titre et bord 2 px)', '#B42318', '#FFFFFF', 4.5], ['Bord rouge contre la feuille', '#B42318', G2SHEET, 3],
     ['Alerte (ambre sur blanc, barre et ticket)', '#8A5800', '#FFFFFF', 4.5], ['Bord ambre (2 px) contre le fond', '#8A5800', '#E3E8EA', 3],
     ['Désactivé (non requis)', '#8A949B', G2SHEET, 0]],
+  G3: [['Encre sur le fond bleu ciel (plus sombre) : Millime, Changer d\'utilisateur, Menu', '#161E24', G3DARK, 4.5],
+    ['Texte secondaire sur le fond bleu ciel (plus sombre) : heure, Touches rapides', '#404D57', G3DARK, 4.5],
+    ['Avant correction : secondaire de G2 sur ce fond', '#4B5862', G3DARK, 4.5],
+    ['Bord des touches et feuilles contre le fond (plus sombre)', '#5F6B75', G3DARK, 3], ['Avant correction : bord de G2 sur ce fond', '#67737C', G3DARK, 3],
+    ['Bord contre le fond (point le plus clair)', '#5F6B75', '#F1F5F6', 3], ['Bord contre la touche (bas du dégradé)', '#5F6B75', '#F5F7F8', 3],
+    ['Bord de la ligne mise en avant contre la feuille', '#5F6B75', G3SHEET, 3],
+    ['Encre sur feuille du ticket et pastille (pire fond)', '#161E24', G3SHEET, 4.5], ['Secondaire sur feuille et pastille (« Caissier »)', '#404D57', G3SHEET, 4.5],
+    ['Initiale blanche sur le rond bleu', '#FFFFFF', '#124B70', 4.5], ['Rond bleu contre la pastille', '#124B70', G3SHEET, 3],
+    ['Logo « m » bleu contre le fond (plus sombre)', '#0D3757', G3DARK, 3],
+    ['Pastille contre le fond (pas une touche : bord fin voulu, non requis)', G3SHEET, G3DARK, 0],
+    ['Blanc sur carte « Total » (bout le plus clair)', '#FFFFFF', '#175A84', 4.5], ['Secondaire sur carte (bout le plus clair)', '#DCE8F1', '#175A84', 4.5],
+    ['Encaisser (blanc sur vert, haut du dégradé ; 32 px, grand texte)', '#FFFFFF', '#128357', 3],
+    ['Erreur (rouge sur blanc, titre et bord 2 px)', '#B42318', '#FFFFFF', 4.5], ['Bord rouge contre la feuille', '#B42318', G3SHEET, 3],
+    ['Alerte (ambre sur blanc, barre et ticket)', '#8A5800', '#FFFFFF', 4.5], ['Bord ambre (2 px) contre le fond (plus sombre)', '#8A5800', G3DARK, 3],
+    ['Désactivé (non requis)', '#8A949B', G3SHEET, 0]],
   H: [['Encre sur blanc', '#1A1C1E', '#FFFFFF', 4.5], ['Texte secondaire sur blanc', '#585D64', '#FFFFFF', 4.5],
     ['Texte secondaire sur pied du ticket', '#585D64', '#F6F5F2', 4.5], ['Texte secondaire sur fond', '#585D64', '#ECEBE8', 4.5],
     ['Bord de touche contre le fond', '#858179', '#ECEBE8', 3], ['Bord de touche contre la touche', '#858179', '#FFFFFF', 3],
@@ -179,10 +199,10 @@ const PAL = {
     ['Alerte (ambre sur blanc)', '#8C5A00', '#FFFFFF', 4.5]]
 };
 const verdict = (r, min) => !min ? '' : r >= min ? ' ok' : ' faible';
-/* #data&g2only shows only G2's rows (used to read G2's numbers) */
-const G2ONLY = location.hash.includes('g2only');
-if (G2ONLY) document.querySelectorAll('header.top, #tnum').forEach(e => e.style.display = 'none');
-document.getElementById('pal').innerHTML = Object.entries(PAL).filter(([k]) => !G2ONLY || k === 'G2').map(([k, rows]) => `<section><h3 style="font-size:17px;margin:0 0 6px">Direction ${k}</h3>
+/* #data&g2only (or &g3only) shows only that direction's rows (used to read its numbers) */
+const ONLY = location.hash.includes('g3only') ? 'G3' : location.hash.includes('g2only') ? 'G2' : null;
+if (ONLY) document.querySelectorAll('header.top, #tnum').forEach(e => e.style.display = 'none');
+document.getElementById('pal').innerHTML = Object.entries(PAL).filter(([k]) => !ONLY || k === ONLY).map(([k, rows]) => `<section><h3 style="font-size:17px;margin:0 0 6px">Direction ${k}</h3>
   <table><thead><tr><th>Paire</th><th>Aperçu</th><th>Rapport</th><th>Avec reflet</th></tr></thead><tbody>${rows.map(([t, fg, bg, min]) => { const r = ratio(fg, bg), g = ratio(fg, bg, .05);
     return `<tr><td>${t}<br><span style="color:#565B63">${fg} / ${bg}</span></td><td><span class="sw" style="color:${fg};background:${bg}">17,427</span></td>
       <td class="${!min ? '' : r >= min ? 'ok' : 'low'}">${r.toFixed(2)}:1${verdict(r, min)}</td><td class="${!min ? '' : g >= Math.min(min, 3) ? '' : 'low'}">${g.toFixed(2)}:1</td></tr>`; }).join('')}</tbody></table></section>`).join('');
@@ -194,7 +214,11 @@ const PAIRS = [
   ['E, avant correction : terre cuite #A9573B / rouge erreur', '#A9573B', '#B0122C'], ['E, avant correction : olive #6E7240 / vert', '#6E7240', '#0F6B5A'],
   ['C : argile (vrac) / rouge erreur', '#B5602F', '#B42318'], ['C : menthe (légumes) / vert « Encaisser »', '#23936A', '#15803D'],
   ['G : bleu mer (carte) / vert « Encaisser »', '#1A7189', '#128357'], ['D : vert vif / rouge clair erreur', '#46E08F', '#FF8A80'],
-  ['G2 : bleu mer (carte, bout clair) / vert « Encaisser »', '#175A84', '#128357'], ['G2 : rouge erreur / ambre alerte', '#B42318', '#8A5800']
+  ['G2 : bleu mer (carte, bout clair) / vert « Encaisser »', '#175A84', '#128357'], ['G2 : rouge erreur / ambre alerte', '#B42318', '#8A5800'],
+  ['G3 : rond bleu (utilisateur) / vert « Encaisser »', '#124B70', '#128357'], ['G3 : logo bleu / vert « Encaisser »', '#0D3757', '#128357'],
+  ['G3 : rond bleu / rouge erreur', '#124B70', '#B42318'], ['G3 : rond bleu / ambre alerte', '#124B70', '#8A5800'],
+  ['G3 : fond bleu ciel (plus sombre) / ambre alerte', G3DARK, '#8A5800'], ['G3 : fond bleu ciel (plus sombre) / rouge erreur', G3DARK, '#B42318'],
+  ['G3 : fond bleu ciel (plus sombre) / vert « Encaisser »', G3DARK, '#128357']
 ];
 document.querySelector('#hue tbody').innerHTML = PAIRS.map(([t, a, b]) => { const p = oklab(a), q = oklab(b), de = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) * 100;
   const ha = okHue(a), hb = okHue(b), dh = Math.min(Math.abs(ha - hb), 360 - Math.abs(ha - hb));
@@ -204,7 +228,9 @@ document.querySelector('#hue tbody').innerHTML = PAIRS.map(([t, a, b]) => { cons
 /* G2 ground chroma, with G's for comparison */
 const CHROMA = [['G2 : fond, haut gauche (le plus sombre)', '#E3E8EA'], ['G2 : fond, milieu', '#EAEBE8'], ['G2 : fond, bas droite', '#EFEBE6'],
   ['G2 : feuille du ticket (80 % blanc sur le plus sombre)', G2SHEET], ['G2 : touche, bas du dégradé', '#F5F7F8'], ['G2 : bord', '#67737C'], ['G2 : encre', '#161E24'],
-  ['G : fond, haut gauche', '#DDEBF2'], ['G : tache « ciel » (à 55 %)', mix('#96C8DE', .55, '#DDEBF2')], ['G : fond, bas droite', '#F5EADF'], ['G : tache « sable » (à 55 %)', mix('#F4CEA8', .55, '#F5EADF')]];
+  ['G : fond, haut gauche', '#DDEBF2'], ['G : tache « ciel » (à 55 %)', GDARK], ['G : fond, bas droite', '#F5EADF'], ['G : tache « sable » (à 55 %)', mix('#F4CEA8', .55, '#F5EADF')],
+  ['G3 : voile ciel à son centre (40 %, le plus sombre)', G3DARK], ['G3 : fond, haut gauche (sans voile)', '#DDEBF2'], ['G3 : fond, milieu', '#E8F0F3'], ['G3 : fond, bas droite', '#F1F5F6'],
+  ['G3 : feuille du ticket et pastille (80 % blanc sur le plus sombre)', G3SHEET], ['G3 : bord', '#5F6B75'], ['G3 : rond et carte (bleu mer)', '#124B70']];
 document.querySelector('#chroma tbody').innerHTML = CHROMA.map(([t, h]) => { const [, a, b] = oklab(h), c = Math.hypot(a, b);
   return `<tr><td>${t}<br><span style="color:#565B63">${h}</span></td><td><span class="sw" style="background:${h}"></span></td>
     <td class="${c < 0.02 ? 'ok' : c > 0.04 ? 'low' : ''}">${c.toFixed(4)}</td><td>${okHue(h).toFixed(0)}</td><td>${c < 0.02 ? 'neutre' : c > 0.04 ? 'couleur' : 'teinté'}</td></tr>`; }).join('');
@@ -213,7 +239,9 @@ document.querySelector('#chroma tbody').innerHTML = CHROMA.map(([t, h]) => { con
 const EXTRA = ['#C48262', '#8F9160', '#E6D8C1', '#DDEBF2', '#EAF0EC', '#F5EADF', '#0F3D5E', '#155E7E', '#96C8DE', '#F4CEA8', '#B5602F', '#23936A', '#CC3A63', '#C08A12', '#2E7CC0', '#121519', '#ECEBE8',
   /* G2: every hex in Direction G2.html, plus the rgb() fills written as hex */
   '#E3E8EA', '#EAEBE8', '#EFEBE6', '#F5F7F8', '#E6EBEE', '#67737C', '#161E24', '#4B5862', '#8A949B', '#0D3757', '#124B70', '#175A84', '#DCE8F1',
-  '#128357', '#0D6E4C', '#B42318', '#8A5800', '#CDD2D4', '#D3DBDF', '#F7F9FA', G2SHEET];
+  '#128357', '#0D6E4C', '#B42318', '#8A5800', '#CDD2D4', '#D3DBDF', '#F7F9FA', G2SHEET,
+  /* G3: every hex in Direction G3.html not already above, plus the rgb() fills written as hex */
+  '#E8F0F3', '#F1F5F6', '#E4EBEF', '#5F6B75', '#404D57', '#CFE2EC', G3DARK, G3SHEET];
 const all = [...new Set(Object.values(PAL).flatMap(r => r.flatMap(x => [x[1], x[2]])).concat(EXTRA))];
 const bad = all.filter(h => { const [hh, s] = hsl(h); return hh >= 250 && hh <= 330 && s > 0.08; });
 document.getElementById('violet').innerHTML = `${all.length} couleurs contrôlées (teinte HSL entre 250° et 330°, saturation au-dessus de 8 %) : `
