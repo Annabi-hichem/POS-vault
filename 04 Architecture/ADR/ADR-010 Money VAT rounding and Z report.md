@@ -45,6 +45,7 @@ Example: TTC 12.350 DT at 19 % gives VAT 1.972 DT and HT 10.378 DT.
 
 **Why per rate, not per line:** one rounding per rate rather than one per line, so the ticket's VAT can't drift by several millimes on a long ticket, and the Z report sums the same figures the tickets show.
 - 🅰️ A3: VAT per rate on the ticket total is accepted (rather than per line).
+- *Note 2026-12-06 (product owner decision):* read "per rate" in this section as **per VAT code**. Each code has one rate on a ticket, so the formula is unchanged; but two codes with the same rate (exempt `EXEMPT` and a true 0 %) are never merged. The code is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine` ([[Data Model]] v3, change line and "VAT code tests"). Why: an exempt sale is not a 0 % sale, and these rows are append-only, so the column can't be added later without migrating fiscal history. Proposed BR-007 wording is with the lead for [[Business Rules]].
 
 ### 6. Ticket discount
 A discount on the whole ticket is **spread over the lines in proportion to their amounts**. Leftover millimes go to the lines with the largest remainders, so the parts always add up exactly. VAT stays correct per rate even with a ticket discount.
@@ -70,6 +71,7 @@ A refund is a **new ticket** (BR-001) that reverses the selected lines of the or
   - cash: opening float, cash in/out, **expected vs counted, difference**;
   - **perpetual grand total**: cumulative net sales since the till was installed, which never goes back. This makes a missing or removed Z visible.
   - *Note 2026-12-03 (Team review #3):* **self-contradictory**: net sales go down on a day when refunds exceed sales. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §3: two perpetual totals, sales and refunds, each never decreasing. **Resolved 2026-12-06** (ADR-011 accepted; now BR-010).
+  - *Note 2026-12-06 (product owner decision):* "per VAT rate" reads **per VAT code and rate**: one Z line per (code, rate) pair, summed from the tickets' VAT lines. So exempt sales get their own line, apart from any other 0 % code, and one code at two rates (a refund of a ticket sold before a rate change) gives two lines ([[Data Model]] v3, `ZReportVatLine`).
 - 🅰️ A6: this content is enough for the accountant.
 
 ### 10. Business rules to add on acceptance

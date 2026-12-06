@@ -62,6 +62,7 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 - **VAT is computed on the refund ticket with BR-007**, like any other ticket. VAT is not copied from the original.
   - A partial refund can differ from the VAT originally charged by **at most 1 millime per rate** (the example above).
   - 🅰️ **A7:** the accountant accepts this. Asked in [[Questions for the accountant]] Q18.
+  - *Note 2026-12-06 (product owner decision):* a refund line also copies the original line's **`VatCode`**, with `VatRateBp`; neither is re-resolved. "Per rate" in this section reads **per VAT code** (the refund's VAT lines are grouped by code, BR-007). [[Data Model]] v3.
 - **Why:** one VAT rule for every ticket, and a credit note carries its own VAT. Storing per-line VAT shares to reverse them exactly would add a second rule and a column, for a 1-millime effect with no source requiring it.
 
 ### 5. Data folder and backups (decision 10)

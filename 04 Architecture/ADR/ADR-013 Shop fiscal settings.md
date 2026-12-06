@@ -97,14 +97,15 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
   - The rate used is the row with the latest `ValidFrom` ≤ the **local date (Africa/Tunis) at commit**.
   - **Why:** prices are TTC (A1), so the amount the customer pays doesn't depend on the rate. Only the VAT split does, and it must use the rate in force at the moment of sale, which is the commit.
   - **Sale lines only:** `TicketFinalisation` resolves the bp of each sale line's VAT code inside its transaction, snapshots it on the line, and **computes the per-rate totals from those bp, not from the cart's figures**. The cart may preview VAT; the stored and printed figures come from the commit.
-  - **Refund lines copy the original line's `VatRateBp`** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4). So a refund after a rate change reverses VAT at the rate originally charged, not at the new rate.
+  - **Refund lines copy the original line's `VatCode` and `VatRateBp`** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4). So a refund after a rate change reverses VAT at the rate originally charged, not at the new rate.
   - **When a line is added, the cart still refuses a product whose VAT code doesn't exist** ([[Sale finalisation]] l.291). The code must exist at add time; its bp is resolved at commit.
 - **Two rows with the same code and the same `ValidFrom`:** the later-inserted row wins. This is how a wrong future row is corrected without an `UPDATE`.
   - "Later" is an insert sequence, `Seq`, assigned in the insert transaction. It is not `CreatedAtUtc`, which depends on the clock.
   - It is not the GUID v7 Id either: the [[Data Model]] (l.15) says never to sort by Id, because GUID v7 is not strictly ordered within a millisecond.
 - **Why no back-dating:** past tickets keep their snapshot, so a back-dated row would only mislead the reader (compromise C4).
 - **Tickets keep their snapshot `VatRateBp`** (ADR-005).
-- **Edge case: a session open across the effective date.** Tickets committed before midnight carry the old rate and tickets after carry the new one. The Z groups by the snapshot `RateBp` ([[Data Model]], `ZReportVatLine`), so it shows one line per rate actually charged. It never recomputes.
+- **Edge case: a session open across the effective date.** Tickets committed before midnight carry the old rate and tickets after carry the new one. The Z groups by the snapshot `VatCode` and `RateBp` ([[Data Model]], `ZReportVatLine`), so it shows one line per code and rate actually charged. It never recomputes. The same holds for a refund of a ticket sold before the change.
+  - **One rate per code on a ticket** follows from resolving the rate once, at commit: the [[Data Model]] makes `TicketVatLine` unique on `(TicketId, VatCode)`.
 - **Seed:** first-run setup inserts the rates shipped with the release: 19 %, 13 %, 7 % and exempt 0, each with its `ValidFrom`. After that, only a Manager adds rows.
   - The seed is **the only path that bypasses the entry guardrails**: past dates, no Manager confirmation, and `LawReference` = "seed vX, unverified (Q11)", where vX is the release version.
   - It runs only when the `VatRate` table is empty.
@@ -227,4 +228,5 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 
 ## Status
 proposed (2026-12-05; revised the same day after the review). Direction chosen by the product owner, relayed by the lead. A fiscal ADR: accept after the overnight wait and a review (Team review decision 3), and before Sprint 1.
+*Revised 2026-12-06:* §4 refund bullet and rate-change edge case now name `VatCode` with the rate (product owner decision, [[Data Model]] v3). No change to the decision.
 **Depends on ADR-011 (session model) and ADR-012 (`Settings` action); accept after both; revisit if the ADR-011 session model changes.**

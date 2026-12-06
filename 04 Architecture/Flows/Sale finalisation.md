@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-05
+updated: 2026-12-06
 sprint: 1 (domain and storage), 2 (printing), 4 (scale), 5 (screens)
 ---
 # Flow: sale finalisation
@@ -8,6 +8,7 @@ sprint: 1 (domain and storage), 2 (printing), 4 (scale), 5 (screens)
 > From the first scan to the printed receipt. The cart lives in memory; **everything fiscal is written once, in one transaction, at payment** ([[ADR-011 Ticket lifecycle numbering refunds and data folder]] §1). Audited checkout actions are written **when they happen**, targeting the cart Id.
 > Every protected change needs an `Authorization` from `PermissionService`; which role may do what comes from the [[Users & Roles]] spec, not from this note ([[ADR-012 Users roles and permissions]] §2).
 > *Change 2026-12-05:* decisions 1 and 4 of the [[Checkout]] mockup V1.1, product owner. (1) A stable weight no longer adds the line by itself: the reading shows and the cashier taps « Ajouter au ticket ». (2) A one-tap tender (« Compte juste », a banknote key, « Carte ») commits the sale with no separate confirm; a typed cash amount keeps its confirm. Scan → pay in ≤ 3 interactions. Same day, after the review: the already-finalised branch, printing and reprint aligned with [[Receipts & Printing]] (RCPT-060, RCPT-061, RCPT-071, RCPT-072), the mis-taps that cost money, the card-decline case, the limits of the recovery, open points 6 and 7.
+> *Change 2026-12-06:* VAT is grouped **per VAT code**, not per rate alone; each line snapshots its `VatCode` with the bp, and `TicketVatLine` has one row per code ([[Data Model]] v3, product owner decision). Exempt and a true 0 % never merge.
 > **Line numbers in this note moved.** References to it by line number are stale in [[Checkout]], [[Receipts & Printing]], [[ADR-013 Shop fiscal settings]] and [[MVP Scope]]. Cite a section name or a step instead.
 
 ## Participants
@@ -54,7 +55,7 @@ sequenceDiagram
     alt barcode or scale label scanned
       UI->>Co: AddByCode(code)
       Co->>DB: find product by barcode, or parse the scale label (ScaleLabelFormat)
-      Co->>Cart: add line with snapshot (name, price, VAT bp, unit or weight)
+      Co->>Cart: add line with snapshot (name, price, VAT code and bp, unit or weight)
     else loose item weighed at the till
       UI->>Co: StartWeighing(product)
       loop until the tap, « Annuler », or the manual-weight path
@@ -122,7 +123,7 @@ sequenceDiagram
 
   C->>UI: « Encaisser »
   UI->>Co: totals
-  Co->>Cart: TTC per VAT rate (BR-007), discount shares (BR-009), amount due
+  Co->>Cart: TTC per VAT code (BR-007), discount shares (BR-009), amount due
   loop until the tenders cover the amount due, or « Annuler »
     alt one-tap tender: « Compte juste », a banknote key, « Carte » (decision 4, 2026-12-05: no separate confirm)
       Note over C,UI: « Carte » only after the card terminal has approved (flow rule)
@@ -158,7 +159,7 @@ sequenceDiagram
     Fin->>DB: Seq = MAX(Seq) for this till + 1, Number = Store-Till-Seq(8 digits) (BR-004)
     Fin->>DB: insert Ticket (Id = CartId, kind Sale, session, cashier, approver from the ticket discount Authorization)
     Fin->>DB: insert TicketLines (snapshots, line discount, discount share, net amount, approver from the line's Authorization)
-    Fin->>DB: insert TicketVatLines (per rate: TTC, VAT, HT)
+    Fin->>DB: insert TicketVatLines (one per VAT code: code, bp, TTC, VAT, HT)
     Fin->>DB: insert Payments (cash, card, cash rounding if on)
     Fin->>DB: insert StockMovements (kind Sale, one per line, quantity = minus the line quantity)
     alt commit succeeds
@@ -254,10 +255,10 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 | BR-003 money in millimes; BR-006 weight in grams | Every amount and quantity in the cart and the rows |
 | BR-004 ticket number | Assigned inside the transaction; format from ADR-011 §2 |
 | BR-005 GUID v7 | All Ids; the ticket Id is the cart Id |
-| BR-007 VAT per rate on the ticket total | Cart totals; stored as TicketVatLines |
+| BR-007 VAT per VAT code on the ticket total | Cart totals; stored as TicketVatLines, one per code |
 | BR-008 rounding half away from zero | Weighed amounts, VAT, discount shares |
 | BR-009 ticket discount spread by largest remainder | Discount share stored per line (needed by refunds) |
-| ADR-005 snapshot; negative stock warns | Lines copy name, price, VAT bp; stock warning never blocks |
+| ADR-005 snapshot; negative stock warns | Lines copy name, price, VAT code and bp; stock warning never blocks |
 | ADR-008 §3 commit before print; stable weight only; manual weight by a Manager or with a Manager's approval, audited | Print after COMMIT; the weight added is stable **at the tap**; `ManualWeight` is override for a Cashier |
 | ADR-009 §2/§3 `synchronous=FULL`, append-only triggers, CHECK constraints | Durability of COMMIT; no UPDATE possible; kind/sign consistency |
 | ADR-010 §3, §5, §6, §8 | Line amounts, VAT, ticket discount, cash rounding payment line |
@@ -267,7 +268,7 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 
 ## Design points fixed here (draft)
 - **Ticket Id = cart Id**, set when the cart starts. **The real double-tap guard is the screen:** every tender key is disabled from the tap that covers the total. The database is the backstop: `Finalise` looks for a ticket with that Id inside its write transaction; if one exists, it rolls back and returns the stored ticket marked `AlreadyFinalised`. The screen then shows that ticket's after-sale state and **prints no original**; a copy goes through « Réimprimer » as a DUPLICATA (RCPT-061). The primary key on `Ticket.Id` is the last guard behind that check. *(2026-12-05: this matters more now that one tap on a tender commits.)*
-- **Weighing: what is added is what was shown, and it is stable at the tap** (decision 1, 2026-12-05). `AddWeighed` carries the grams on screen; the use case reads the scale once more and adds the line only if the reading is stable **and equal to the grams shown, exactly**. Otherwise nothing is added and the new reading or state shows: other grams, unstable, offline, or no answer before the read timeout (then the usual paths apply: wait for a stable reading, or manual weight after the timeout).
+- **Weighing: what is added is what was shown, and it is stable at the tap** (decision 1, 2026-12-05). `AddWeighed` carries the grams on screen; the use case reads the scale once more and adds the line only if the reading is stable **and equal to the grams shown, exactly**. Otherwise nothing is added and the new reading or state shows: other grams, unstable, offline, or no answer before the read timeout (then the usual paths apply: wait for a stable reading, or manual weight after the timeout). **Confirmed by the product owner 2026-12-06.**
   - **Why this answer:** "the last stable reading" alone could charge for goods the customer has just taken off; "the weight at the tap" alone could charge a weight nobody saw on the till or on the scale's display. The re-read keeps ADR-008 §3 (stable only) and "the price on screen is the price charged".
   - **Why exact, not one scale step:** a one-step tolerance would charge grams the scale no longer reports, and it adds a per-scale parameter to justify. The scale's own stability detection already holds a settled value. Revisit only if the Sprint 4 measurement shows a scale flagging "stable" while flickering between two adjacent steps.
   - **Assumption, to measure at Sprint 4:** the re-read costs one scale round trip and a second tap is rare. If the scale streams readings, the re-read is the latest reading, not a new request.
@@ -313,8 +314,8 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
      - the pilot shows wrong-method refunds about once a week or more at one shop (the threshold is a guess, to revisit with the owner; a whole-ticket refund followed within minutes by a sale of the same total is countable from the data);
      - a wrong method is found after the customer has left (at the Z count, or from the terminal's daily total);
      - the accountant objects to refunds that aren't returns.
-   - Decide (a) by the Payment spec (Sprint 5).
+   - Decide (a) by the Payment spec (Sprint 5). **Decided 2026-12-06 by the product owner: (a)** for the MVP; (b) on the backlog with the triggers above.
 7. **« Carte » before the terminal approves** (proposed, raised 2026-12-05 by decision 4). Options:
    - (a) **One tap, with the flow rule and the hint « Touchez « Carte » une fois le paiement accepté par le terminal. »** A decline recorded as paid is recovered by a card refund and a new sale, always possible because a decline is seen at the counter.
    - (b) **A card-only two-step:** « Carte » opens « En attente du terminal » with « Paiement accepté » / « Paiement refusé ». Card sales take 4 interactions; cash stays at 3. It puts back, for card only, the wait point the removed confirm gave.
-   - **Recommendation: (a)**, as decided, because the decline is always caught while the customer is present and shop 01 shows no card terminal yet. Named compromise: the order "terminal, then « Carte »" rests on habit. **Real fix:** (b), backlog item "Card two-step confirmation" (lead to add). **Trigger:** one declined card recorded as paid at the pilot, or a pilot shop where card sales are common.
+   - **Recommendation: (a)**, as decided, because the decline is always caught while the customer is present and shop 01 shows no card terminal yet. Named compromise: the order "terminal, then « Carte »" rests on habit. **Real fix:** (b), backlog item "Card two-step confirmation" (lead to add). **Trigger:** one declined card recorded as paid at the pilot, or a pilot shop where card sales are common. **Decided 2026-12-06 by the product owner: (a)**, with the hint as drawn in Checkout V2.3 (« Après l'accord du terminal »).
