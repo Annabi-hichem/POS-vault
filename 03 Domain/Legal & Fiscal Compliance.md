@@ -262,6 +262,35 @@ Recorded from the lead's brief of 2026-12-06. They answer the points above; none
 | *Added 2026-12-05.* The Ministry's overview page still lists **18 %, 12 %, 6 %** (the rates before 2018). **It is stale on rates**, so it neither confirms nor refutes 19/13/7 (Q11). | finances.gov.tn, "Aperçu général sur la fiscalité" (no date; footer © 2019; read 2026-12-05) | 🟡, stale |
 | *Added 2026-12-05.* The same page names **exempt** goods, including « certains produits alimentaires de base (couscous, pâtes alimentaires de qualité ordinaire, farine, semoules, …) ». So "exempt" is a legal category that a grocery sells. **What a receipt must print for it** (« Exonéré » or « 0 % ») is not found (Q5c). | Same page | 🟡 for the category; wording ⚠️ |
 
+### VAT code labels (2026-12-06)
+Question: what does the law call each rate, so that the labels and tags of the VAT codes (`STD`, `R13`, `R7`, `EXEMPT`, [[ADR-013 Shop fiscal settings]] §4) are official and stay true after a rate change?
+
+| Finding | Source (date) | Status |
+|---|---|---|
+| **Art. 7 names no rate category** (only art. 7 and its footnotes were read for this). Art. 7 (chapter III « Taux ») states each rate by its number and its list only: « Sont soumis à la taxe sur la valeur ajoutée au taux de 19% » … « les opérations portant sur les biens et les services non soumis à un autre taux »; « Toutefois sont soumises à la taxe sur la valeur ajoutée : » « 1) au taux de 7 %, les opérations portant sur les biens et les services repris au tableau "B" figurant en annexe 2 »; « 2) » repealed (law 2006-80 art. 13); « 3) au taux de 13% les opérations suivantes : ». The words « taux général », « taux normal », « taux intermédiaire », « taux réduit » do not appear in the article or its footnotes. | lois.tn art. 7, French (« Mis à jour au 1er janvier 2023 »), read 2026-12-06: https://www.lois.tn/code/tva/art/7 | ✅ (copy) for the quotes; absence ✅ (copy) |
+| Same in the Arabic (authentic language): « تخضع للأداء على القيمة المضافة بنسبة 19% », « بنسبة 7% العمليات المتعلقة بالمنتوجات والخدمات » (tableau B), « بنسبة 13% العمليات التالية ». No adjective (general, reduced, intermediate) on any rate. | lois.tn art. 7, Arabic (« محيّنة في غرة جانفي 2026 »), read 2026-12-06: https://www.lois.tn/code/tva-ar/art/7?lang=ar | ✅ (copy); the Arabic was read through a fetch tool, not by a person |
+| **Rates unchanged at 1/1/2026:** the Arabic copy, updated to 1 January 2026, still gives 19 %, 7 % (tableau B) and 13 % (list), no 0 %. It cites LF 2023 art. 44 and LF 2025 art. 31 and 64 as changes **to the 13 % list** (two items repealed, household electricity reworded), not to the rates. The butane / propane item (« قوارير لا يتعدى وزنها الصافي ثلاثة عشر كيلو غراما ») is still in the 13 % list. | Same | 🟡 (non-official copy, read by a fetch tool; no official post-2023 text read). Narrows Q11, which stays a pilot gate; the tableau A / B lists after 2023 are still unread |
+| **The administration calls 19 % the « taux général ».** The Ministry overview, in its (stale) VAT section: « 18% : taux général. » The 6 % and 12 % rates are described only by what they cover, with no name. | finances.gov.tn, « Aperçu général sur la fiscalité » (no date; footer © 2019; read 2026-12-06): https://www.finances.gov.tn/fr/apercu-general-sur-la-fiscalite | 🟡 (official notice, stale numbers) |
+| **Correction:** the vault said the DGELF consolidation calls 19 % « taux général » (Q11 note, Receipt.md label table). That phrase was **our own paraphrase** in Q11, not a quote; art. 7 does not use it. The term is supported only by the Ministry page above (🟡). Q11 is corrected. | Grep of the vault, 2026-12-06 | ✅ (reading) |
+| **Exempt:** the Code says « Sont exonérés de la taxe sur la valeur ajoutée … » (art. 1 §II 11, R3), its section 4 of chapter I is « Exonérations », and tableau A lists exempt operations. « Exonéré » is the Code's own word. What a **ticket** must print for exempt lines is still in no text (Q5c). | R3 sources; lois.tn table of contents: https://www.lois.tn/code/tva | ✅ (copy) for the word; ticket wording ⚠️ (Q5c) |
+| Vendor and press sources call 13 % and 7 % « taux intermédiaire » / « taux réduit » or "reduced rates"; none of this is in the law. | PwC tax summaries, vatcalc.com (read 2026-12-06) | ⚠️ |
+
+**Reading (✅ (reading)):** only two codes have a designation in the law that does not depend on the number: `STD` (the residual rate, « non soumis à un autre taux », which the Ministry calls « taux général ») and `R7` (the « tableau B » rate). `R13` has none beyond its place in art. 7, item 3). A level word (« réduit », « intermédiaire ») is not in art. 7 and turns false once the law moves the rate.
+
+**Proposed labels** (for the product owner; not legal requirements):
+
+| Code | FR label | EN label | FR tag | EN tag | Basis |
+|---|---|---|---|---|---|
+| `STD` | Taux général | General rate | gén. | gen. | Residual rate in art. 7 (✅ copy); « taux général » in the Ministry page (🟡). True after any change of the number. |
+| `R13` | Taux de l'art. 7-3 | Art. 7-3 rate | a7-3 | a7-3 | The law's only designation: art. 7, item 3) (✅ copy). « art. 7-3 » is **our shorthand**, not a legal citation. Cryptic, but true after a change; see note 2. |
+| `R7` | Taux du tableau B | Table B rate | tab.B | tab.B | Art. 7, item 1) « tableau "B" » (✅ copy). |
+| `EXEMPT` | Exonéré | Exempt | — | — | « Sont exonérés » (art. 1 §II 11, ✅ DGELF); receipt wording open (Q5c). |
+
+Notes:
+1. **When tags would print.** The law changed all three rates together in 2018 (18→19, 12→13, 6→7, LF 2018 art. 43, cited in art. 7). The changes since then move **items between lists** (LF 2023 art. 44, LF 2025 art. 64); the till handles those by giving the product another code, not by a dated rate row. Two codes reaching the same rate needs the law to change a whole list's rate to equal another's: possible (press reports a wish to phase out 13 %, ⚠️) but rare.
+2. **Tags may not be needed on the receipt at all.** The only official texts on what a ticket or invoice shows ask for the VAT **rates and amounts** (VAT Code art. 18 II for invoices, see Q5, ✅ DGELF; « montant et taux des taxes », decree 2019-1126 art. 7 for NACEF tickets, ✅ DGI copy). Neither knows our internal codes. Grouping the receipt VAT block by rate (Exonéré always on its own row) fits that wording and removes the tag from paper (inference: no text says "one row per rate" either). The per-code split stays useful on the Z report. A design choice for the product owner, not a legal requirement either way.
+3. Arabic labels (later): the law's own terms would be « الجدول "ب" » for `R7`; no Arabic term for the 19 % rate was found in the law.
+
 ## Tax regime (forfait or réel)
 | Finding | Source | Status |
 |---|---|---|

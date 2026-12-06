@@ -152,7 +152,8 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
 {"area":"Design","item":"Receipt mockup V1.2","status":"done","owner":"Designer","note":"validated 2026-12-06 with its texts; ADR-014 rows count once ADR-014 is accepted"},
 {"area":"Design","item":"Decisions K–N on the receipt (subtotal, VAT header, name wrap, signed « Arrondi »)","status":"done","owner":"You","note":"all yes 2026-12-06; N added to ADR-014 (acceptance item 14.7)"},
-{"area":"Compliance","item":"VAT code labels (« Taux général », 13 %, 7 %, Exonéré)","status":"in progress","owner":"Compliance","note":"started 2026-12-06: FR + EN labels and tags from the VAT Code, graded sources; then reviewer, then you"},
+{"area":"Compliance","item":"VAT code labels checked against the VAT Code","status":"done","owner":"Compliance","note":"2026-12-06, reviewed, grade fixes applied: art. 7 names no rate category; labels from the law proposed; 2026 rates 🟡, Q11 stays a pilot gate"},
+{"area":"Decisions","item":"VAT labels from the law and receipt VAT block by rate (V.1, V.2)","status":"waiting on you","owner":"You","note":"2026-12-07, acceptance sheet section 4; needed before Sprint 2"},
 {"area":"Design","item":"All other screens in G3","status":"to do","owner":"Designer","note":"products, register/Z, goods receipt, low stock, login, settings, backup"},
 {"area":"Product","item":"Receipts & Printing spec v0.5","status":"done","owner":"Product analyst","note":"decisions 1–9 written; reviewed"},
 {"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
@@ -182,7 +183,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "6 December 2026, 23:46";
+  const STAMP = "6 December 2026, 23:55";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
