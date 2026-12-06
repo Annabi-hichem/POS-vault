@@ -38,7 +38,7 @@ Only you can do these. Oldest first.
 | Product | product-analyst | `01 Vision/`, `02 Product/`, `08 Meetings/` | Receipts & Printing spec **v0.2** (30 requirements, review fixes in); backlog "Payment-method correction" and "Card two-step confirmation"; Payments « To specify » list | done 2026-12-05 | your 6 receipt decisions; next: interview guide receipt questions, backlog "Arabic receipt as raster image", Payments spec |
 | Architecture | architect | `04 Architecture/`, `09 Brainstorm/` | Sale finalisation flow: decisions 1 and 4, then review fixes (double tap, printing, mis-taps, card rule) | done 2026-12-05 | your 3 flow decisions (weight at the tap, wrong method, card) |
 | Compliance | compliance-researcher | `03 Domain/`, accountant questions | accountant questions: Q5a–c, Q19 extended, Q20–Q23, call order; Legal & Fiscal Compliance sources | done 2026-12-05 | after the call: record answers (expert opinion unless he cites a text) |
-| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open; `/code-review` fixes ready locally | waiting | your go to commit and push the fixes before the merge |
+| Dev | lead + test-engineer | `src/`, `tests/`, on a branch | task 7: PR open, review fixes pushed (`eb5eb1c`); CLAUDE.md no-violet on `docs/no-violet` (`075193c`) | waiting | your merges: PR 1 (`02c384a`), PR 2 (`eb5eb1c`), PR 3 (`075193c`) |
 | DevOps | devops | `.github/`, `build/` | idle | — | — |
 | QA | reviewer | nothing (read-only) | waiting for deliveries | — | review each delivery |
 
