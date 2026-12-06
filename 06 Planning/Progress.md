@@ -10,7 +10,7 @@ updated: 2026-12-05
 Only you can do these. Oldest first.
 - [ ] **Decide ADR-014 (cash rounding) and ADR-013** (014 before or with 013; 014's earliest acceptance 2026-12-07). Sprint 1 is blocked until both are accepted. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*
 - [x] ~~**GitHub settings (Sprint 0 task 8)**~~ done 2026-12-06: squash merging only, PR title + description as the default message, automatically delete head branches. Dependabot alerts on: to confirm.
-- [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
+- [x] ~~**Sprint 0 actual hours**~~ ≈ 15 h in total vs 14.25 estimated (+5 %), 2026-12-06. Sprint 1 keeps the 14 h planned per sprint.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
 - [ ] **Cash drawer back in the MVP:** proposed 2026-12-05 in [[MVP Scope]]. Accept after a night and the review.
 - [x] ~~Checkout decisions 1 and 4, Receipt spec first~~ decided 2026-12-05: one-tap weighing; no confirm for one-tap tenders (a typed amount keeps it); the Receipt spec comes before the Receipt mockup is validated.

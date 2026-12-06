@@ -7,7 +7,7 @@ updated: 2026-12-06
 
 > Aligned with [[ADR-005 Data ownership and sync]], [[ADR-009 Local database and backup]], [[ADR-010 Money VAT rounding and Z report]], [[ADR-011 Ticket lifecycle numbering refunds and data folder]] (accepted 2026-12-06) and [[ADR-012 Users roles and permissions]] (accepted 2026-12-06). Replaces the first draft (Team review #16).
 > Scope: the MVP till, one shop, one till, no server ([[Architecture Overview]]). Flows that write these tables: [[Sale finalisation]], [[Refund]].
-> *Change 2026-12-06 (v3), product owner decision ("item 4"):* the **VAT code** is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine`, so two codes with the same rate (exempt `EXEMPT` and a true 0 %) never merge. Why now: the exempt Z line promised under `VatRate` (Team review #28) can't be built from `RateBp` alone, and these rows are append-only (ADR-005, ADR-009 §3), so adding the column later would mean migrating fiscal history that can't change. Exempt is a legal category a grocery sells ([[Legal & Fiscal Compliance]] l.101); the 2026-12-06 research round finds that an exempt sale is not a 0 % sale and that retail food sales are largely exempt (being verified by the compliance researcher). Whether a true 0 % also exists is accountant Q5c; the column is right either way. Dated notes: [[ADR-010 Money VAT rounding and Z report]] §5 and §9, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4. Tests: "VAT code tests" under `VatRate`.
+> *Change 2026-12-06 (v3), product owner decision ("item 4"; reasons reworded after the review):* the **VAT code** is stored next to the rate on `TicketLine`, `TicketVatLine` and `ZReportVatLine`, so two codes never merge, even at the same rate. Why: (1) exempt is a legal category of its own, with its own label, and likely the main code of a grocery (VAT Code art. 1 §II 11, reading 🟡, Q24); it is not a 0 % rate, and the Code has none (art. 7) ([[Legal & Fiscal Compliance]] R3); (2) two codes can reach the same bp after a dated change (e.g. `R13` raised to 1900, Team review #28) and must stay separate, which `RateBp` alone can't do; (3) the daily global invoice and VAT Code art. 6 I 11) may need figures per code ([[Legal & Fiscal Compliance]] R8; open Q26, Q27). These rows are append-only (ADR-005, ADR-009 §3), so adding the column later would mean migrating fiscal history that can't change. Dated notes: [[ADR-010 Money VAT rounding and Z report]] §5 and §9, [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4. Tests: "VAT code tests" under `VatRate`.
 
 ## Conventions
 | Topic | Rule | Why |
@@ -16,7 +16,7 @@ updated: 2026-12-06
 | Ordering | **Never sort by Id.** GUID v7 is not strictly ordered inside one millisecond. Sort by `Seq` (tickets, Z, audit) or by time + Id for display | Team review #9 |
 | Money | `long` millimes (`INTEGER`), signed | BR-003; ADR-010 §1 |
 | Quantities | `long`: units for unit items, **grams** for weighed items | BR-006 |
-| VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…), because two codes can share a rate | ADR-010 §1; product owner, 2026-12-06 |
+| VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…): exempt is its own legal category, and two codes can share a rate after a dated change (change line above) | ADR-010 §1; product owner, 2026-12-06 |
 | Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly` | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
 | Enums | Stored as text (`Sale`, `Refund`, `Cash`…) | Readable in a DB viewer; reordering an enum can't silently change history |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`. **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
@@ -167,6 +167,7 @@ erDiagram
   - A session open across the effective date holds tickets at both rates (ADR-013 §4, edge case).
   - One merged line would have a `Vat` that matches no single rate: the accountant couldn't check it, and the Z would hide which rate was charged.
 - A row can be negative: a (code, rate) pair that has only refunds in the session (e.g. the old rate after a change). It is the net VAT at that rate for the session, consistent with the refund sign rule.
+- *Note 2026-12-06:* a net line, negative or not, mixes the VAT of sales and the VAT of refunds at that (code, rate). Whether the accountant needs them apart is added to Q17 (compliance-researcher). If yes, the split is computed at close from the tickets' `Kind`, as additive columns on future Z rows; past Z rows keep the net.
 
 **ZReportPaymentLine**: ZReportId, Method, Amount.
 Other Z content (voids, discounts and overrides per user, stamp) is decided in the Cash Register spec (Sprint 6); additive columns or lines.
@@ -230,6 +231,7 @@ On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShar
 - **Unique on `(TicketId, VatCode)`.** A ticket has one rate per code: a sale resolves every line's rate at one commit date (ADR-013 §4), and a refund copies the lines of one original ticket, which had one rate per code (ADR-011 §4). `RateBp` = the `VatRateBp` of every line with that code.
 - `TicketFinalisation` refuses a ticket whose lines carry two rates for one code (a bug, not a business case); the unique index is the backstop.
 - **Depends on the rate being resolved at commit** (ADR-013 §4, proposed). With the add-time snapshot still drawn in [[Sale finalisation]], a cart open across a rate-change midnight would hit this refusal; ADR-013's commit-time resolution removes the case.
+- **Fallback if ADR-013 §4 is not accepted** (rate snapshotted at add time): `TicketVatLine` becomes unique on `(TicketId, VatCode, RateBp)`, like the Z; the refusal of two rates for one code goes, and a cart open across a rate-change midnight gets two VAT lines for that code. Same table and columns, one more column in the index, so the choice must be made before the Sprint 1 migration.
 
 **Payment** (append-only)
 | Field | Type | Notes |
@@ -247,7 +249,7 @@ On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShar
 | Name | text | |
 | SoldBy | text | `Unit` or `Weight` |
 | Price | long | per unit or per kg, TTC (ADR-010 §2) |
-| VatCode | text | points to a `VatRate` code; the rate in force at sale time is snapshotted on the line |
+| VatCode | text | points to a `VatRate` code; the rate in force at sale time is snapshotted on the line. **Required, no default:** chosen when the product is created, nothing pre-filled; only codes of the shipped set (ADR-013 §4, proposed) |
 | MinStock | long? | low-stock alert threshold |
 | QuickKeyOrder | int? | position on the quick-key pad (MVP checkout) |
 | IsActive | bool | products are deactivated, never deleted (lines reference them) |
@@ -258,24 +260,26 @@ On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShar
 | Field | Type | Notes |
 |---|---|---|
 | Id | guid | |
-| Code | text | e.g. `STD`, `R13`, `R7`, `EXEMPT` |
-| RateBp | int | 1900, 1300, 700, 0 |
+| Code | text | the fixed set shipped with the release: `STD`, `R13`, `R7`, `EXEMPT` (ADR-013 §4, proposed); never removed by a release |
+| RateBp | int | 1900, 1300, 700, 0 (seed, as of 1/1/2023, Q11). `EXEMPT` is always 0 |
 | ValidFrom | date | the rate for a code at a date = the row with the latest `ValidFrom` ≤ that date |
 
-A rate change = a new row with a new `ValidFrom`; products don't change. Tickets keep their snapshot code and bp. Exempt is its own code (`EXEMPT`, 0 bp), and its own Z line (Team review #28) comes from `VatCode`: lines, ticket VAT lines and Z VAT lines are grouped by code, never by rate alone, so exempt sales and any other 0 bp code (a true 0 %, if accountant Q5c confirms one) stay separate rows. *(Reworded 2026-12-06: before, nothing stored the code, so the two would have merged on `RateBp = 0`.)*
+A rate change = a new row with a new `ValidFrom`; products don't change. Tickets keep their snapshot code and bp. Exempt is its own code (`EXEMPT`, 0 bp), and its own Z line (Team review #28) comes from `VatCode`: lines, ticket VAT lines and Z VAT lines are grouped by code, never by rate alone. So two codes that reach the same bp after a dated change (e.g. `R13` raised to 1900 next to `STD` 1900) stay separate rows. There is no 0 % rate in the VAT Code (art. 7, [[Legal & Fiscal Compliance]] R3), so `EXEMPT` is the only 0 bp code. *(Reworded twice on 2026-12-06: before v3, nothing stored the code; the first v3 text gave a true 0 % as the reason, which the research round ruled out.)*
 
 **VAT code tests** (2026-12-06; Sprint 1 unless marked, xUnit; the two index tests on a real SQLite file):
 | Behaviour | Test |
 |---|---|
-| Exempt and a 0 bp code on one ticket give two VAT lines | `BR007_Exempt_and_zero_rate_stay_separate_lines` |
+| Two codes at the same bp after a dated change (`STD` 1900 and `R13` raised to 1900) on one ticket give two VAT lines | `BR007_Two_codes_at_same_rate_stay_separate_lines` |
 | A sale line snapshots the product's code and that code's rate (the timing test is ADR-013's `BR007_VatRate_resolved_at_finalisation_local_date`) | `BR007_Line_snapshots_vat_code_and_rate` |
 | A ticket has one VAT line per code | `BR007_Ticket_vat_lines_one_per_vat_code` |
 | Two rates for one code on a ticket are refused | `BR007_Two_rates_for_one_vat_code_on_a_ticket_refused` |
 | A refund line copies code and rate from its original | `BR011_Refund_line_copies_vat_code_and_rate` |
-| DB rejects a second VAT line for the same ticket and code | `ADR009_TicketVatLine_unique_per_ticket_and_vat_code` |
-| Z keeps exempt apart from a 0 bp code *(when the Z is built)* | `BR010_Z_exempt_and_zero_rate_stay_separate_lines` |
-| Z: a refund of a pre-change ticket gives a second line for the same code at the old rate *(when the Z is built)* | `BR010_Z_vat_line_per_code_and_rate_after_rate_change` |
-| DB rejects a second Z VAT line for the same Z, code and rate *(when the Z is built)* | `ADR009_ZReportVatLine_unique_per_z_code_and_rate` |
+| DB rejects a second VAT line for the same ticket and code | `BR007_TicketVatLine_unique_per_ticket_and_vat_code` |
+| Z: two codes at the same bp after a dated change (`STD` 1900 and `R13` 1900) stay separate lines *(when the Z is built)* | `ADR010_Z_two_codes_at_same_rate_stay_separate_lines` |
+| Z: a refund of a pre-change ticket gives a second line for the same code at the old rate *(when the Z is built)* | `ADR010_Z_vat_line_per_code_and_rate_after_rate_change` |
+| DB rejects a second Z VAT line for the same Z, code and rate *(when the Z is built)* | `ADR010_ZReportVatLine_unique_per_z_code_and_rate` |
+
+*Renamed 2026-12-06 after the review:* the two "exempt and zero rate" tests now test two codes at the same bp (there is no 0 % rate); the ticket index test is `BR007_` (it backs BR-007's one line per code); the Z VAT-line tests are `ADR010_` (ADR-010 §9 note; BR-010 is the Z sequence and perpetual totals).
 
 ### Stock
 **StockMovement** (append-only)
@@ -333,5 +337,7 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 2. VAT-registered flag on StoreSettings: after the accountant (Q19).
 3. Session left open from a past business day, and the end of the business day past midnight: Sprint 6 (ADR-011 §1).
 4. Restore onto a new PC (till Id taken from the backup): Sprint 8, with the restore flow (ADR-012 §8).
+5. *Note 2026-12-06 (product owner decision):* **no "invoiced" flag on `Ticket` or Z rows now.** Why: an invoice asked for after payment can't be set on an append-only ticket, and the need to split individually invoiced sales from global-invoice sales is an inference ([[Legal & Fiscal Compliance]] R8; Q26d open). Later, when Q26 is answered: an append-only `Invoice` table with `InvoiceTicket` links; the Z computes the invoiced and global splits at close from those links, as additive Z lines (see "Other Z content" under `ZReportPaymentLine`). An invoice made for a ticket whose Z is already closed can't change that Z; how it is reported is part of Q26.
+6. *Note 2026-12-06:* a net `ZReportVatLine` mixes sales VAT and refund VAT (see the note under `ZReportVatLine`); the question is added to Q17 (compliance-researcher).
 
 *Settled 2026-12-03:* refund sign (ADR-011 §4); `ScaleLabelFormat` is per store (dated note on ADR-008 §5).

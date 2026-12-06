@@ -1,0 +1,35 @@
+---
+status: draft
+created: 2026-12-06
+---
+# Shop sign-up checklist
+
+> **What it is:** the questions to settle **before a shop gets the till** (the pilot, then every customer), and what each answer means for us. It is not an interview: interviews ([[Interview guide]]) collect evidence; this list decides whether a shop is in scope and gathers what first-run setup needs.
+> **Why now:** the product owner's decision of 2026-12-06 (item 6) on on-site consumption, which no other note asked a shop.
+> Questions to the shop are in French; record the answers word for word in the shop's note in `08 Meetings/`, with the date and who answered.
+
+## 1. In scope or not (any "out" stops the sign-up)
+| # | Question to the shop | Out of scope when | Why (evidence) |
+|---|---|---|---|
+| 1 | « Que vendez-vous principalement ? Vendez-vous au poids ? » | Not food retail sold by unit and by weight | v1 is grocery and supérette ([[ADR-006 First business type - grocery and superette]]) |
+| 2 | « Vos clients mangent-ils ou boivent-ils sur place : places assises, comptoir où l'on consomme debout, coin café ? Prévoyez-vous d'en ajouter ? » | **Yes, today or planned.** The shop may need a NACEF-approved till, which we don't have | NACEF covers businesses that sell prepared or ready-to-eat food or drink **and** offer on-site consumption, « à titre principale ou secondaire » (arrêté of 14/10/2025 art. 1, JORT n° 125, ✅; decree 2019-1126 art. 1, ✅ DGI copy). A supérette with a coffee corner can be inside. Where "on site" starts (two chairs? a standing shelf?) is not defined (⚠️, accountant Q1b, Q2), so **any yes is out** until the accountant answers; we don't judge the edge ourselves. Deadlines for companies 1/7/2026, for individuals 1/7/2027 or 1/7/2028 ([[Legal & Fiscal Compliance]], Research round 2026-12-06, R1) |
+| 3 | « Combien de caisses avez-vous, ou prévoyez-vous ? » | Two or more tills | One till per shop in the MVP, a named compromise ([[MVP Scope]], In scope, "Compromise: one till per shop"): two tills would have two catalogues and couldn't refund each other's tickets |
+
+## 2. Needed before the first sale
+| # | Question to the shop | What we do with the answer | Why (evidence) |
+|---|---|---|---|
+| 4 | « Êtes-vous assujetti à la TVA ? Qui est votre comptable ? » and « Vendez-vous de la bière ou d'autres boissons alcoolisées ? » | First-run setup forces the regime choice; we don't guess it. Confirm with the shop's accountant, not from our own reading | No default regime ([[ADR-013 Shop fiscal settings]] §2b, proposed). Shop 01's « n'utilise pas la TVA » has an unclear meaning (n = 1). A retailer selling alcohol is VAT-liable whatever its turnover (VAT Code art. 2 III, ✅ DGELF, R3; Q25) |
+| 5 | Shop name, address, matricule fiscal (and RC, phone if any) | Entered at first-run setup; no session opens without the mandatory ones | Assumption A8 (ADR-013 §2a, proposed); printed on every receipt (RCPT-010) |
+| 6 | « Avez-vous un carnet de factures numéroté ? » | **No → the shop gets one before the first sale.** Explain: each invoice cites the ticket number | Invoice on request is mandatory for any customer (law 2015-36 art. 29, ✅). The pilot answers it with a paper book (named compromise, [[MVP Scope]], "Invoice on request (2026-12-06)") |
+| 7 | Hardware: receipt printer (a **receipt** printer, not a label printer), paper width, scale, scanner, drawer | Printer profile and columns at setup (no default width, RCPT-081); the scale and scanner set-up | [[Interview guide]], « Vérifications sur place »; [[Receipts & Printing]], Risks |
+
+## Shop 01 against this list (2026-12-06)
+| # | Status | Evidence |
+|---|---|---|
+| 1 | Épicerie, sells by unit and in bulk: **in** | [[2026-12-03 Entretien 01 - epicerie]], « Commerce », « Vente au poids » |
+| 2 | **Not recorded** | Never asked; now in the [[Interview guide]] (visit checks and the interview template) |
+| 3 | **Not recorded** | Interview 01, « Commerce »: « Nombre de caisses … non relevés » |
+| 4 | Unclear: « n'utilise pas la TVA » | Interview 01, « Ajout 2026-12-05 » |
+| 5 | Not collected | — |
+| 6 | Unknown; issues no invoices to professionals, « ne sait pas comment » | Interview 01, « Clôture, TVA, factures » |
+| 7 | Printer may be a label printer (« ressemble au modèle Zebra ») | Interview 01, « Matériel » |

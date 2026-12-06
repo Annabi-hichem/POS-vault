@@ -1,6 +1,7 @@
 ---
 status: draft
 created: 2026-12-03
+updated: 2026-12-06
 lang: fr
 ---
 # Guide d'entretien : commerçants
@@ -35,6 +36,7 @@ lang: fr
 3. **Application mobile à 20 DT/mois :** la payez-vous vraiment, depuis quand ? Montrez-moi ce qu'elle vous affiche. La dernière fois que vous l'avez ouverte, c'était pour quoi ?
 4. **600 DT ou 2 000 DT :** le 2026-12-03 j'ai noté 2 000 DT, puis 600 DT. S'agit-il du même logiciel ? Le prix comprenait-il le matériel (imprimante, lecteur, balance, tiroir), l'installation, la clé USB ? *(demander la facture si elle existe)*
 5. **Tiroir-caisse :** marque et modèle (photo). Est-il **branché sur l'imprimante (câble RJ11, type prise téléphone)**, en USB, ou pas branché ? S'ouvre-t-il tout seul à l'encaissement, ou avec une clé ? L'utilisez-vous tous les jours ?
+6. **Espèces, tickets et factures :** poser les questions de la section « Espèces, tickets et factures » ci-dessous.
 
 **Vérifications sur place** (voir [[Hardware market options (Tunisia)]], « What the shop 01 visit has to confirm »)
 - **Imprimante :** imprimer la **page d'auto-test** (maintenir FEED en allumant) et la photographier : elle indique souvent l'émulation, les pages de code et le nombre de colonnes. Photo de la plaque ; largeur du rouleau (mesurer) ; massicot oui/non ; présence d'un **port tiroir (RJ11)** à l'arrière.
@@ -42,6 +44,25 @@ lang: fr
 - **Lecteur :** **scanner un code EAN connu dans le Bloc-notes** du PC de la boutique (test clavier AZERTY) et photographier le résultat.
 - **PC :** version de Windows, disposition du clavier, ports USB libres, port Ethernet.
 - **Revendeur** où le matériel a été acheté (pour demander les manuels).
+- **Ticket actuel :** photographier un ticket imprimé par le logiciel actuel (cacher toute donnée d'un client).
+- **Consommation sur place :** noter ce qui est **vu** : chaises ou tables, comptoir où l'on consomme debout, coin café, machine à café pour les clients. (Voir [[Shop sign-up checklist]].)
+
+## Espèces, tickets et factures (ajouté le 2026-12-06)
+> Pour le prochain passage au magasin 01 et pour les entretiens 02 et 03. Faits passés seulement ; noter les réponses mot pour mot. Pourquoi : l'arrondi en espèces ([[ADR-014 Cash rounding]], question 16 pour l'expert-comptable), le contenu du ticket ([[Receipts & Printing]]) et la facture sur demande, obligatoire pour tout client (loi 2015-36 art. 29 ; [[MVP Scope]], « Invoice on request »). Aujourd'hui, n = 0 sur tous ces points.
+
+**Espèces**
+1. « La dernière fois qu'un total ne tombait pas rond, par exemple 17,427 DT, comment le client a-t-il payé, et combien lui avez-vous rendu ? » *(noter le sens de l'arrondi : au-dessus, en dessous, ou exact)*
+2. « Quand vous n'avez pas la monnaie exacte à rendre, comment faites-vous ? Racontez-moi la dernière fois. »
+3. « Avez-vous des pièces de 10 millimes dans la caisse en ce moment ? Et de 20 et de 50 millimes ? » *(demander à voir le tiroir, compter sans toucher si possible)*
+4. « Un client vous a-t-il déjà payé avec des pièces de 1, 2 ou 5 millimes ? Qu'avez-vous fait ? »
+
+**Tickets**
+5. « Donnez-vous un ticket à chaque client ? Et quand le client ne le demande pas ? »
+6. « Dans votre logiciel, les noms des produits sont-ils écrits en français, en arabe, ou les deux ? » *(photo d'un écran de la liste des produits)*
+
+**Factures**
+7. « La dernière fois qu'un client vous a demandé une facture, comment avez-vous fait ? » *(noter : carnet de factures numéroté, logiciel, rien, autre ; si un carnet existe, demander à le voir et photographier une facture sans les données du client)*
+8. « Qui vous demande des factures : des particuliers, des professionnels ? Combien de fois par mois environ ? »
 
 ---
 
@@ -55,7 +76,7 @@ date: AAAA-MM-JJ
 
 > Les champs marqués **(obligatoire)** doivent être remplis avant de quitter le magasin.
 
-**Commerce (obligatoire) :** type, surface, **nombre de caisses**, nombre d'employés
+**Commerce (obligatoire) :** type, surface, **nombre de caisses**, nombre d'employés, **consommation sur place** (places assises, comptoir debout, coin café : ce qui est vu)
 **Personne (obligatoire) :** **rôle** (propriétaire, gérant, caissier)
 **Outil actuel (obligatoire) :** **nom**, prix d'achat, abonnement, depuis quand, ce qui était compris
 **Matériel (obligatoire) :** imprimante / lecteur / balance / tiroir / écran : **marque et modèle** (photo de la plaque), branchement

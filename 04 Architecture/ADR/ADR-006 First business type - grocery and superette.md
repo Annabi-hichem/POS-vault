@@ -26,6 +26,7 @@ The full scoring is in [[First business type]].
 We choose **option 1: grocery and supérette**, meaning food retail sold **by unit (barcode) and by weight (scale)**, with **no on-site consumption**.
 - Target: épiceries and supérettes with 1 to a few tills. The product owner can reach both kinds of shop for interviews and a pilot.
 - Butchers and greengrocers are covered by the same features (weighed items), without extra scope.
+- *Note 2026-12-06 (product owner decision):* the target is groceries and supérettes **where customers don't eat or drink on site**. NACEF covers a business that sells prepared or ready-to-eat food or drink « à titre principale ou secondaire » **and** provides on-site consumption (arrêté of 14/10/2025 art. 1; [[Legal & Fiscal Compliance]] R1, ✅). So a supérette with a coffee corner **and a place to consume** falls inside, even as a side activity; one without on-site consumption is outside. Where "a place to consume" starts (a standing shelf? two chairs?) is not defined (Q2). The question goes on the shop sign-up checklist (product-analyst). This sharpens "no on-site consumption" above; the decision is unchanged.
 
 ## Consequences
 - ✅ v1 uses all three chosen devices (printer, barcode reader, scale), so the whole hardware layer is proven early.

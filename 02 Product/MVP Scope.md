@@ -1,6 +1,6 @@
 ---
 status: accepted
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # MVP Scope
 
@@ -8,7 +8,7 @@ updated: 2026-12-05
 > **Accepted by the product owner on 2026-12-03, "for now".** The interviews ([[Interview guide]]) may still move items between the two lists; any change is agreed with the product owner and dated here.
 
 ## In scope (MVP)
-- [ ] **Products:** name, barcode, price, VAT rate, sold by **unit** or by **weight** (price per kg)
+- [ ] **Products:** name, barcode, price, VAT code (*2026-12-06:* a required choice, nothing pre-filled, PROD-001), sold by **unit** or by **weight** (price per kg)
 - [ ] **Checkout:** scan a barcode, search by name, tap a quick key for common loose items, change quantity, remove a line before payment
 - [ ] **Weighed items:** read barcodes with the weight or price embedded (scale labels); read live weight from a checkout scale
 - [ ] **Discount** on a line or on the ticket, with a permission
@@ -33,7 +33,7 @@ updated: 2026-12-05
 - [ ] Card terminal integration
 - [ ] Customer credit book (*carnet*) and loyalty: **ask in interviews**, it may move into the MVP
 - [ ] Supplier orders and purchase invoices
-- [ ] B2B invoices and e-invoicing (El Fatoora)
+- [ ] Invoices from the till (any customer who asks) and e-invoicing (El Fatoora). *2026-12-06:* the pilot uses a **numbered paper invoice book**, a named compromise: see "Invoice on request (2026-12-06)" below
 - [ ] **Network label scale (Wi-Fi) PLU push**: after the first pilot *(moved 2026-12-03, Team review decision 5: n = 0, protocol risk)*
 - [ ] Customer display
 - [ ] Cash drawer and catalogue CSV import: **decide after interviews 02–03** (Team review decision 12)
@@ -120,3 +120,14 @@ The drawer enters the MVP only if the next shop 01 visit, or interview 02 or 03,
 | [[Open Questions]] | l.26 | Drawer part answered | lead |
 
 **Open point for the product owner:** should a **cash refund** and a **cash in/out** also open the drawer, as part of their own audited action (like the cash payment)? Recommendation: yes; otherwise each one needs a second, separate "open drawer" override.
+
+## Invoice on request (2026-12-06)
+**Decided by the product owner on 2026-12-06** (recorded here; a scope boundary, not a new MVP item).
+- **The law:** « Le détaillant ou prestataire de service est tenu de délivrer la facture à tout consommateur qui en fait la demande » (law 2015-36 art. 29, ✅; [[Legal & Fiscal Compliance]], Research round 2026-12-06, R2). So every shop needs an answer when a customer asks, not only shops with professional customers.
+- **Named compromise for the pilot:** the shop uses its **numbered paper invoice book**. Each paper invoice cites the **ticket number** printed on the receipt (RCPT-011). The till prints no invoice in the MVP.
+- **What the compromise costs:**
+  - the till doesn't know which tickets were invoiced, so the Z can't set them apart from the sales under the daily global invoice (VAT Code art. 18 II, ✅ DGELF, R8; Q26d). The accountant matches the paper invoices to tickets by number;
+  - the shop must own a numbered book. Shop 01 issues no invoices to professionals and « ne sait pas comment » ([[2026-12-03 Entretien 01 - epicerie]], « Clôture, TVA, factures », n = 1), so it may have none. Checked at sign-up ([[Shop sign-up checklist]]).
+- **Real fix:** "Invoice from a ticket" in the till: an append-only `Invoice` record linked to its tickets, in its own uninterrupted series (VAT Code art. 18 III, ✅ DGELF). [[Feature Backlog]], priority M, with its own fiscal ADR.
+- **Trigger:** **before the first shop after the pilot.**
+- **Still unknown:** the mentions of an invoice to a consumer (Q28a), any stamp on it (Q28b, Q7), and the commerce arrêté that makes invoices compulsory above an amount (Q28c).

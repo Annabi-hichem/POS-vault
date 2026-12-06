@@ -29,7 +29,7 @@ Capacity: 20 h per sprint, of which **14 h planned** ([[Sprint Plan]]). These ar
 | 7 | **Till window:** WPF + BlazorWebView showing one Razor page from `Pos.Ui`, its title **"Millime"** from FR + EN resource files (product name only where users see it; code names stay `Pos.*`); repo `README.md` with the product name and build steps; `try/catch` in `Main`; dispose the WebView and exit cleanly on close; a clear message if the WebView2 runtime is missing | `feat/till-skeleton` | lead | 2 |  |
 | 8 | **Repo settings (you, on GitHub):** allow **only** squash merging, default message = PR title + description (#63); automatically delete head branches; Dependabot alerts on | done 2026-12-06 (Dependabot alerts: to confirm) | product owner | 0.25 |  |
 | 9 | **Learning notes** in `10 Learning/`: GitHub Actions, MinVer, NuGet Audit, `dotnet format` (CLAUDE.md, Learning) | — | lead | 1 |  |
-|  | **Total** |  |  | **14.25** |  |
+|  | **Total** |  |  | **14.25** | **≈ 15** (product owner, 2026-12-06; total only, not split per task) |
 
 Each PR stays under 400 changed lines. The order follows the dependencies: CI needs a solution to build, and the tests need the test project.
 
@@ -104,12 +104,12 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 
 | # | Action | Expected result | OK? |
 |---|---|---|---|
-| 1 | `git push origin main` on purpose | the pre-push hook refuses it |  |
+| 1 | `git push origin main` on purpose | the pre-push hook refuses it | ✅ 2026-12-06: « pre-push: direct push to main refused », exit code 1; GitHub `main` unchanged |
 | 2 | PR with a badly formatted file | CI red at the format step |  |
 | 3 | PR titled "update stuff" | the PR-title check fails |  |
-| 4 | Run the till | the window opens with the FR title; closing it leaves no process running |  |
+| 4 | Run the till | the window opens with the FR title; closing it leaves no process running | ✅ 2026-12-06: « Millime – Caisse »; no `Pos.Till` process after you closed it |
 | 5 | Switch the UI language to EN | the title changes to English |  |
-| 6 | Local tag `v0.0.1` (never pushed), build, then delete the tag | the build reports version 0.0.1 (MinVer) |  |
+| 6 | Local tag `v0.0.1` (never pushed), build, then delete the tag | the build reports version 0.0.1 (MinVer) | ✅ 2026-12-06: « MinVer: Calculated version 0.0.1 », tag deleted |
 
 ## 5. Bilan
 - **Done:**

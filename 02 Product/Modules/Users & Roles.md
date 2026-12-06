@@ -1,9 +1,9 @@
 ---
 type: module-spec
-version: 0.2
+version: 0.3
 status: draft
 validated: 
-updated: 2026-12-03
+updated: 2026-12-06
 ---
 # Users & Roles: functional spec
 
@@ -12,16 +12,16 @@ updated: 2026-12-03
 |---|---|---|
 | 0.1 | 2026-12-03 | First draft (design block D1). Replaces the empty module note. The third "admin" role and "open drawer" as a given are dropped (Team review #45, #51). |
 | 0.2 | 2026-12-03 | Product owner decisions of 2026-12-03 and reviewer fixes applied. Manual weight: Sprint 1 rule is the ADR-008 §3 override; the session allowance (old option b) is dropped for now; final choice by the Sprint 4 kickoff (USER-027, open question 2). Voids and abandoned tickets: no PIN, audited when they happen, counted per user on the Z (USER-055). Every audited checkout action is written when it happens, targeting the cart Id (USER-025, 050, 051, 052). `ProductPriceEdit` renamed `ProductEdit`. Sessions: one open session per till, a new one may open after a Z the same day (open question 5 closed). One till per shop (out of scope list). Audit-log viewer and the cashier's Z and X cells are open questions 9 and 10. Manager PIN check (USER-029) moved to Sprint 1; lockout and all PIN screens stay Sprint 8; login, logout, switch and lockout events split into USER-056 (Sprint 8). Lockout audit entry and count reset stated (USER-015, 056). Citations of Legal l.76 marked as our own design rule. |
+| 0.3 | 2026-12-06 | Aligned with [[ADR-012 Users roles and permissions]], **accepted 2026-12-06**. Checked against the ADR: the `ProductEdit` rename, audit entries written when the action happens (USER-050–052), and manual weight option (a) for Sprint 1 (USER-027) were already in v0.2; no change to them. Changes: the Purpose no longer calls ADR-012 proposed; USER-016 states that logout is refused while a cart is open (ADR-012 §4); `ProductEdit` covers the **VAT code**, a required choice with no default (PROD-001, product owner 2026-12-06); `Settings` scope spelled out (ADR-013 follow-up 8); `Reprint` points to RCPT-061 and Q5a/Q5b; "Legal l.76" citations replaced by the section name, since that note has changed. |
 
 ## Purpose
-Say **who may do what** at the till, what the user sees when they may not, and what is recorded. The mechanism (storage, PIN hashing, the permission check, the override token, the recovery-code storage, the audit-log format) belongs to [[ADR-012 Users roles and permissions]] (written, `proposed`). This note decides the behaviour; ADR-012 decides how.
+Say **who may do what** at the till, what the user sees when they may not, and what is recorded. The mechanism (storage, PIN hashing, the permission check, the override token, the recovery-code storage, the audit-log format) belongs to [[ADR-012 Users roles and permissions]] (accepted 2026-12-06). This note decides the behaviour; ADR-012 decides how.
 
 Sprint 1 needs the **permission matrix**, the **override rules**, the **Manager PIN check** behind an override, and the **audit log** at domain level (sale, discounts, voids, refunds, manual weight). Login screens, PIN rules, lockout and the recovery code are built in Sprint 8 ([[Sprint Plan]]).
 
 **What to validate now and what later:**
 - **Validate now:** Roles, Permission matrix, Manager override at checkout, Audit log. Sprint 1 code depends on them.
 - **Re-validate at the Sprint 8 kickoff:** Login and PIN, Recovery code, and the restore guard. They are built in Sprint 8, and interviews 02–03 and the pilot set-up may change them before then.
-
 ## Users and tills per shop: what we know
 | Fact | Evidence | n |
 |---|---|---|
@@ -63,7 +63,7 @@ No third role in v1: see open question 1.
 - **yes**: one audit-log entry per action, written **when the action happens** (USER-050, USER-052). At checkout, the entry targets the **cart Id** (USER-051).
 - **record**: the fiscal record itself (ticket, session, Z, cash movement, stock movement) already stores who did it, so no separate entry. An approved override is always audited, whatever this column says (USER-025).
 
-"Sensitive action" below refers to [[Legal & Fiscal Compliance]] l.76 ("Full audit log of sensitive actions"). That line is **our own design rule**, an ungraded design consequence, **not a legal requirement**; no source in that note requires an audit log.
+"Sensitive action" below refers to [[Legal & Fiscal Compliance]], Design consequences ("Full audit log of sensitive actions"). That line is **our own design rule**, an ungraded design consequence, **not a legal requirement**; no source in that note requires an audit log.
 
 | Action | Covers | Cashier | Manager | Audited | Why (non-obvious cells) |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ No third role in v1: see open question 1.
 | `TicketDiscount` | Discount on the whole ticket | override | yes | yes, when applied | Same as `LineDiscount`. |
 | `Refund` | Refund whole lines of a paid ticket by a new ticket (BR-001, ADR-011 §4). The refund ticket stores quantities and every amount **negated** (`Kind = Refund`); the Z and the perpetual totals show refunds as **positive** (product owner decision 2026-12-03). | override | yes | record | Cash leaves the drawer against an old ticket. Refunds are a sensitive action by our own design rule (see above), not by law. |
 | `ManualWeight` | Type a weight instead of reading the checkout scale | override | yes | yes, when typed | Accepted rule: "Typing a weight by hand needs the manager role and is written to the audit log" ([[ADR-008 Hardware abstraction]] §3, l.36). Sprint 1 rule; final choice by the Sprint 4 kickoff (open question 2). |
-| `Reprint` | Print a ticket again (last ticket, or found by number) | yes | yes | yes | After a print failure the cashier must reprint at once (ADR-008 §3). A copy can't be refunded twice, because each line is refunded at most once (ADR-011 §4). Copy marking is a receipt-spec matter (accountant Q5). |
+| `Reprint` | Print a ticket again (last ticket, or found by number) | yes | yes | yes | After a print failure the cashier must reprint at once (ADR-008 §3). A copy can't be refunded twice, because each line is refunded at most once (ADR-011 §4). Copy marking is a receipt-spec matter (RCPT-061; accountant Q5a, Q5b). |
 | `OpenSession` | Open a session: opening float | yes | yes | record | The shop must be able to open without the owner. **At most one open session per till; a new session may open after a Z on the same day** (product owner decision 2026-12-03). The `SessionOpened` record stores the user and the float (ADR-011 §1). |
 | `CashInOut` | Cash added to or taken from the drawer outside a sale | override | yes | record | Changes the expected cash on the Z; taking cash out is the risky half. See open question 6. |
 | `XReport` | Read the current totals without closing | override ⏸ | yes | yes | **Open question 10, decide by Sprint 6.** Proposed: override, because the X shows the expected cash, and a cashier who sees it before a blind count (Team review #56) knows how much can go missing unnoticed. If the blind count is not adopted, this becomes **yes**. |
@@ -83,12 +83,12 @@ No third role in v1: see open question 1.
 | `StockView` | Stock levels and the "to reorder" list (no cost prices) | yes | yes | no | Whoever is at the till can tell the owner what's missing. Cost prices are never shown here. |
 | `GoodsReceipt` | Enter received goods, optional cost price | no | yes | record | Can hide missing goods, and shows cost prices. Revisit if interviews show employees receiving deliveries (open question 7). |
 | `StockAdjustment` | Opening stock and stock counts | no | yes | yes | "Manager, audited" ([[MVP Scope]] l.20). |
-| `ProductEdit` | Create, edit and deactivate products: name, price, **barcodes**, **VAT rate**, sold by **unit or weight**, **minimum stock**, **quick-key position** | no | yes | yes (old and new values) | Prices and VAT rates drive every ticket. Renamed from `ProductPriceEdit` (product owner decision 2026-12-03), so the name matches what it guards; scope as in ADR-012 §2. |
+| `ProductEdit` | Create, edit and deactivate products: name, price, **barcodes**, **VAT code** (a required choice, no default: PROD-001), sold by **unit or weight**, **minimum stock**, **quick-key position** | no | yes | yes (old and new values) | Prices and VAT codes drive every ticket. Renamed from `ProductPriceEdit` (product owner decision 2026-12-03), so the name matches what it guards; scope as in ADR-012 §2. |
 | `ZReportHistory` | Past Z reports, reprint of a past Z | no | yes | no | Shows the shop's turnover. |
 | `AuditLogView` ⏸ | Read the audit log | no | yes | no | **Open question 9, decide by Sprint 6.** |
 | `UserManagement` | Create, deactivate, change role, reset a PIN | no | yes, PIN asked again (USER-028) | yes | — |
 | `BackupRestore` | Back up now, restore, second backup location | no | yes, PIN asked again (USER-028) | yes | Restore is a manager action ([[ADR-009 Local database and backup]] §4). |
-| `Settings` | Store, VAT, receipt, device and backup settings | no | yes | yes (old and new values) | — |
+| `Settings` | Store, VAT, receipt, device and backup settings: dated VAT rates, receipt details, tax regime ([[ADR-013 Shop fiscal settings]], proposed), printer profile and other till devices, backup locations | no | yes | yes (old and new values) | — |
 
 Any action not in this table is **Manager only** until it is added here.
 
@@ -115,7 +115,7 @@ Any action not in this table is **Manager only** until it is added here.
 | USER-013 | A PIN set by someone else (user creation, reset) must be changed by its owner at first use. | Given a Manager reset Sami's PIN, when Sami logs in with it, then the till asks for a new PIN before any other screen; and the old one stops working once the new one is set. | — | Login (PIN) and users (to do) | draft |
 | USER-014 | Any user can change their own PIN by typing the current one first. | Given a logged-in user, when they type a wrong current PIN, then the change is refused and counts toward USER-015. | — | Login (PIN) and users (to do) | draft |
 | USER-015 | **Lockout:** after 5 wrong PINs in a row for one user, that user can't log in or approve for 5 minutes. The count covers the login screen and the override prompt. A correct PIN resets the count to 0, and so does the end of the lock. Other users are not affected. Each lockout is audited (USER-056). | Given 4 wrong PINs for Sami, when the 5th is wrong, then the till shows « Trop d'essais. Réessayez dans 5 minutes. », refuses Sami's correct PIN for 5 minutes, and accepts it after; and another user can log in meanwhile. Given Sami's lock has just ended, when Sami types one wrong PIN, then Sami is not locked again (the count restarted at 0). | — | Login (PIN) and users (to do) | draft |
-| USER-016 | "Changer d'utilisateur" is one action from the checkout, at any time. An open cart stays. The ticket records the user logged in **at payment**. | Given Sami has an open cart, when the Manager switches in and takes payment, then the ticket's user is the Manager; and the lines Sami removed were audited with Sami when Sami removed them. | ADR-011 §1 | Checkout (to do) | draft |
+| USER-016 | "Changer d'utilisateur" is one action from the checkout, at any time. An open cart stays. The ticket records the user logged in **at payment**. | Given Sami has an open cart, when the Manager switches in and takes payment, then the ticket's user is the Manager; and the lines Sami removed were audited with Sami when Sami removed them. Given an open cart, when the user tries to log out, then logout is refused and « Changer d'utilisateur » stays available (ADR-012 §4). | ADR-011 §1; ADR-012 §4 | Checkout (to do) | draft |
 | USER-017 | A forgotten PIN: a Cashier's is reset by a Manager; a Manager's by another Manager, or with the recovery code (USER-042). | Given a Cashier taps « Code PIN oublié ? », then the till tells them to ask a Manager and offers no other path. | — | Login (PIN) and users (to do) | draft |
 
 ### Manager override at checkout
@@ -151,7 +151,7 @@ The database holds the PINs. If it is unreadable, or if the only Manager forgets
 ### Audit log
 | ID | Requirement | Acceptance criteria | BR | Mockup | Status |
 |---|---|---|---|---|---|
-| USER-050 | Audited actions: every matrix action marked **yes**; every approved override; user and settings changes. **Checkout actions** (line removed or lowered, ticket abandoned, discount, manual weight, approved override) are written **when they happen**, not at payment. Identity events are USER-056; recovery-code uses are USER-047. | Given each listed action, when it happens, then exactly one audit entry is written at that moment; given a cart with a removed line that is then abandoned, then both entries exist although no ticket does. Given a matrix action marked **record** done without override, then no separate entry is written. | Our design rule ([[Legal & Fiscal Compliance]] l.76, ungraded, not a legal requirement); ADR-011 §1 | — | draft |
+| USER-050 | Audited actions: every matrix action marked **yes**; every approved override; user and settings changes. **Checkout actions** (line removed or lowered, ticket abandoned, discount, manual weight, approved override) are written **when they happen**, not at payment. Identity events are USER-056; recovery-code uses are USER-047. | Given each listed action, when it happens, then exactly one audit entry is written at that moment; given a cart with a removed line that is then abandoned, then both entries exist although no ticket does. Given a matrix action marked **record** done without override, then no separate entry is written. | Our design rule ([[Legal & Fiscal Compliance]], Design consequences; ungraded, not a legal requirement); ADR-011 §1 | — | draft |
 | USER-051 | Each entry records: date and time, till, session (if one is open), the acting user, the approving Manager (if any), the action name from the matrix, its **target**, and the values (amount, quantity, weight, or old and new value). The target of a checkout action is the **cart Id** (plus the line where there is one); otherwise the ticket, product, user or setting. A paid ticket keeps the Id of the cart it came from, so its checkout entries can be found from the ticket. The acting user is empty only where nobody is logged in (a lockout at the login screen, USER-056; a recovery-code use, USER-047). | Given a line discount of 0,500 DT on "Sucre 1 kg" approved by the Manager, then the entry holds all these fields, with the amount in millimes (500) and the cart Id; and after payment, the ticket's cart Id finds that entry. | BR-003 | — | draft |
 | USER-052 | **No entry, no action.** The entry is written before the action takes effect. If it can't be written, the action is refused and the user is told. | Given the audit write fails, when a Cashier removes a line, then the line stays in the cart and an error is shown; when a Cashier's approved discount is applied, then the discount is not applied. | — | — | draft |
 | USER-053 | Audit entries are never changed or deleted. | Given an existing audit entry, when an `UPDATE` or `DELETE` is run on it, then the database rejects it. | ADR-009 §3 | — | draft |
@@ -176,7 +176,7 @@ The database holds the PINs. If it is unreadable, or if the only Manager forgets
 - **Badge, card, password or fingerprint login:** PIN only ([[MVP Scope]] l.23).
 - **Users shared across tills or stores:** the MVP has **one till per shop** (named compromise, [[MVP Scope]] l.26), so users live on that one till. Shared users come with the server and sync phase (ADR-002, ADR-005; ADR-012 compromise C5).
 - **Training mode** and its audit entries ([[MVP Scope]] l.40; Team review decision 11).
-- **Price override at checkout:** not in the MVP checkout ([[MVP Scope]] l.12); backlog (Team review #46). Our own design rule ([[Legal & Fiscal Compliance]] l.76, not a legal requirement) lists it as audited for when it comes.
+- **Price override at checkout:** not in the MVP checkout ([[MVP Scope]] l.12); backlog (Team review #46). Our own design rule ([[Legal & Fiscal Compliance]], Design consequences; not a legal requirement) lists it as audited for when it comes.
 - **Automatic lock after idle time:** open question 4.
 - **Sales per cashier report, time clock:** not in the MVP.
 - **Arabic UI** ([[MVP Scope]] l.41).

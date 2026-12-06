@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Millime: what is done, what is left</title>
+<style>
+/* Direction G3 tokens (05 Design/Directions/Direction G3.html). Brand blue only on the logo tile;
+   status colours carry meaning only: green done, amber waiting on you. */
+:root {
+  --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ground-1: #DDEBF2; --ground-2: #E8F0F3; --ground-3: #F1F5F6; --sky: rgb(150 200 222 / .4);
+  --sheet: rgb(255 255 255 / .86);
+  --hair: rgb(22 30 36 / .12); --hair-2: rgb(22 30 36 / .2);
+  --ink: #161E24; --ink-2: #404D57; --ink-3: #6B767E;
+  --sea-1: #0D3757;
+  --go: #128357; --warn: #8A5800; --warn-fill: #C98A12; --prog: #5F6B75; --todo: #C3CBD0;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground-3); }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(900px 520px at 6% -6%, var(--sky), transparent 70%),
+    linear-gradient(160deg, var(--ground-1) 0%, var(--ground-2) 45%, var(--ground-3) 100%) no-repeat;
+}
+::selection { background: #CFE2EC; color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+
+header { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: var(--sea-1); color: #fff; display: grid; place-items: center;
+  font-weight: 600; font-size: 24px; line-height: 1; padding-bottom: 3px; }
+h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.stamp { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+
+.summary { margin: 28px 0 0; font-size: 19px; max-width: 68ch; text-wrap: pretty; }
+.summary b, .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.sheet { background: var(--sheet); border: 1px solid var(--hair); border-radius: 16px; padding: 20px 24px; margin-top: 20px; }
+h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+h2 .num { color: var(--ink-2); font-weight: 500; font-size: 15px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px; color: var(--ink-2); }
+.legend li, .st { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.d-done { background: var(--go); } .d-prog { background: var(--prog); } .d-wait { background: var(--warn-fill); } .d-todo { background: var(--todo); box-shadow: inset 0 0 0 1px var(--hair-2); }
+
+.areas { display: grid; gap: 10px; font-size: 15px; }
+.arow { display: grid; grid-template-columns: 7.5rem 1fr 6.5rem; gap: 16px; align-items: center; }
+.areas .name { color: var(--ink); }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgb(22 30 36 / .06); gap: 2px; }
+.bar span { display: block; height: 100%; }
+.areas .count { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; }
+
+.wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-2); padding: 6px 10px; border-bottom: 1px solid var(--hair-2); }
+td { padding: 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.area, td.owner { white-space: nowrap; color: var(--ink-2); }
+td.item { font-weight: 500; min-width: 16ch; }
+td.note { color: var(--ink-2); min-width: 22ch; }
+.st.wait { color: var(--warn); font-weight: 500; }
+.empty { color: var(--ink-2); margin: 0; }
+
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary h2 { margin: 0; }
+details > summary h2::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2);
+  transform: rotate(-45deg); margin-right: 6px; align-self: center; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+details[open] > summary h2::before { transform: rotate(45deg); }
+details[open] > summary { margin-bottom: 12px; }
+@media (prefers-reduced-motion: reduce) { details > summary h2::before { transition: none; } }
+
+footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
+@media (max-width: 640px) {
+  .page { padding: 20px 14px 48px; }
+  .sheet { padding: 16px; }
+  .arow { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .arow .bar { grid-column: 1 / -1; grid-row: 2; margin-bottom: 6px; }
+}
+@media print { body { background: #fff; } .sheet { border-color: #ccc; } details { display: block; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="logo" aria-hidden="true">m</div>
+    <div>
+      <h1>Millime: what is done, what is left</h1>
+      <p class="stamp" id="stamp"></p>
+    </div>
+  </header>
+
+  <p class="summary" id="summary"></p>
+
+  <section class="sheet" id="by-area" aria-labelledby="h-area">
+    <h2 id="h-area">Status by area</h2>
+    <ul class="legend">
+      <li><span class="dot d-done"></span>Done</li>
+      <li><span class="dot d-prog"></span>In progress</li>
+      <li><span class="dot d-wait"></span>Waiting on you</li>
+      <li><span class="dot d-todo"></span>To do</li>
+    </ul>
+    <div class="areas" id="areas"></div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-wait">
+    <h2 id="h-wait">Waiting on you <span class="num" id="n-wait"></span></h2>
+    <div class="wrap"><table><thead><tr><th>Area</th><th>Item</th><th>Note</th></tr></thead><tbody id="t-wait"></tbody></table></div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-open">
+    <h2 id="h-open">In progress and to do <span class="num" id="n-open"></span></h2>
+    <div class="wrap"><table><thead><tr><th>Area</th><th>Item</th><th>Owner</th><th>Status</th><th>Note</th></tr></thead><tbody id="t-open"></tbody></table></div>
+  </section>
+
+  <section class="sheet">
+    <details>
+      <summary><h2>Done <span class="num" id="n-done"></span></h2></summary>
+      <div class="wrap"><table><thead><tr><th>Area</th><th>Item</th><th>Owner</th><th>Note</th></tr></thead><tbody id="t-done"></tbody></table></div>
+    </details>
+  </section>
+
+  <footer>Compiled by Claude from the vault notes (Progress, Sprint 0, Sprint Plan). The online copy of this page is the claude.ai dashboard « Millime: what is done, what is left ».</footer>
+</div>
+
+<script id="data" type="application/json">[
+{"area":"Sprint 0","item":"Agent team, .gitignore (task 1)","status":"done","owner":"Lead","note":"PR #1"},
+{"area":"Sprint 0","item":"Build config, solution, CI (tasks 2–4)","status":"done","owner":"DevOps","note":"PR #2, #3"},
+{"area":"Sprint 0","item":"Fiscal tests and value types (tasks 5–6)","status":"done","owner":"Lead + test-engineer","note":"PR #4, #5, 312 tests"},
+{"area":"Sprint 0","item":"Till window « Millime » (task 7)","status":"done","owner":"Lead","note":"PR #7"},
+{"area":"Sprint 0","item":"GitHub settings: squash only, auto-delete branches (task 8)","status":"done","owner":"You","note":"2026-12-06; Dependabot alerts to confirm"},
+{"area":"Sprint 0","item":"Learning notes (task 9)","status":"done","owner":"Lead","note":"5 notes in 10 Learning"},
+{"area":"Sprint 0","item":"Gate 2 manual checks","status":"in progress","owner":"You","note":"push to main refused, bad format, bad PR title, till FR/EN, MinVer tag"},
+{"area":"Sprint 0","item":"Bilan and retro","status":"in progress","owner":"Lead","note":"≈ 15 h actual vs 14.25 estimated; written after Gate 2"},
+{"area":"Decisions","item":"ADR-001 to ADR-010","status":"done","owner":"You","note":"accepted"},
+{"area":"Decisions","item":"Accept ADR-011","status":"done","owner":"You","note":"accepted 2026-12-06; BR-004, BR-010, BR-011"},
+{"area":"Decisions","item":"Accept ADR-012","status":"done","owner":"You","note":"accepted 2026-12-06"},
+{"area":"Decisions","item":"VAT code on ticket and Z VAT lines","status":"done","owner":"You","note":"yes 2026-12-06; Data Model v3; review fixes running"},
+{"area":"Decisions","item":"Fixed set of VAT codes","status":"done","owner":"You","note":"yes 2026-12-06; in ADR-013 §4 (proposed)"},
+{"area":"Decisions","item":"6 research decisions (invoice, receipt, rounding, VAT default, scope)","status":"done","owner":"You","note":"all yes 2026-12-06"},
+{"area":"Decisions","item":"ADR-014 cash rounding (10-millime coins)","status":"in progress","owner":"Reviewer","note":"customer-favour fallback (§12) added; reviewer check, then yours from 2026-12-07"},
+{"area":"Decisions","item":"Accept ADR-013","status":"in progress","owner":"Reviewer","note":"§4 review fixes in; reviewer check, then yours from 2026-12-07 with 014; blocks Sprint 1"},
+{"area":"Design","item":"Visual directions A–H, G2, G3","status":"done","owner":"Designer","note":"G3 chosen 2026-12-06"},
+{"area":"Design","item":"Checkout and Payment V2.3 in G3","status":"done","owner":"Designer","note":"validated 2026-12-06"},
+{"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
+{"area":"Design","item":"Receipt mockup V1.2","status":"to do","owner":"Designer","note":"after the review-fix round (receipt content now decided)"},
+{"area":"Design","item":"All other screens in G3","status":"to do","owner":"Designer","note":"products, register/Z, goods receipt, low stock, login, settings, backup"},
+{"area":"Product","item":"Receipts & Printing spec v0.2","status":"done","owner":"Product analyst","note":"30 requirements, reviewed"},
+{"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
+{"area":"Product","item":"3 flow decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
+{"area":"Product","item":"Receipt content, invoice backlog, sign-up checklist","status":"in progress","owner":"Product analyst","note":"from the research decisions"},
+{"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
+{"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
+{"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"in progress","owner":"Reviewer","note":"fixes in; reviewer check next"},
+{"area":"Outside","item":"Call the accountant","status":"waiting on you","owner":"You","note":"after the Q24 fixes; Q14, Q15, Q18 first; Q24–Q31 new"},
+{"area":"Outside","item":"Return visit to shop 01","status":"to do","owner":"You","note":"before Sprint 2 (printer)"},
+{"area":"Outside","item":"Collect 3–4 real receipts","status":"to do","owner":"You","note":"decimal comma or point"},
+{"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
+{"area":"Outside","item":"Name checks for « Millime » (INNORPI, domains)","status":"to do","owner":"You","note":"before any public use"},
+{"area":"Outside","item":"Install Node.js","status":"to do","owner":"You","note":"Playwright, Sprint 2"},
+{"area":"Roadmap","item":"Sprint 1: sell a ticket (domain)","status":"to do","owner":"Team","note":"needs ADR-013 and 014 accepted"},
+{"area":"Roadmap","item":"Sprint 2: receipt printer","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 3: scanner and products","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 4: scales","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 5: checkout and payment","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 6: register session and Z","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 7: stock","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 8: users, PIN, backup","status":"to do","owner":"Team","note":""}
+]
+</script>
+<script>
+(() => {
+  const STAMP = "6 December 2026, 14:01";
+  const rows = JSON.parse(document.getElementById('data').textContent);
+  const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
+  const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  const count = { done: 0, prog: 0, wait: 0, todo: 0 };
+  const areas = new Map();
+  for (const r of rows) {
+    const k = KEY[r.status] || 'todo';
+    count[k]++;
+    if (!areas.has(r.area)) areas.set(r.area, { done: 0, prog: 0, wait: 0, todo: 0 });
+    areas.get(r.area)[k]++;
+  }
+
+  document.getElementById('stamp').textContent = 'Snapshot of ' + STAMP;
+  const s = document.getElementById('summary');
+  const b = (n) => el('b', null, String(n));
+  s.append(b(count.done), ' of ', b(rows.length), ' items are done, ', b(count.prog), ' are in progress, ',
+           b(count.wait), (count.wait === 1 ? ' is' : ' are') + ' waiting on you and ', b(count.todo), ' are still to do.');
+
+  const grid = document.getElementById('areas');
+  for (const [name, c] of areas) {
+    const total = c.done + c.prog + c.wait + c.todo;
+    const bar = el('div', 'bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', `${name}: ${c.done} done, ${c.prog} in progress, ${c.wait} waiting on you, ${c.todo} to do`);
+    for (const k of ['done', 'prog', 'wait', 'todo']) {
+      if (!c[k]) continue;
+      const seg = el('span', 'd-' + k);
+      seg.style.flex = String(c[k]);
+      seg.title = `${LABEL[k]}: ${c[k]}`;
+      bar.append(seg);
+    }
+    const row = el('div', 'arow');
+    row.append(el('div', 'name', name), bar, el('div', 'count', `${c.done} of ${total} done`));
+    grid.append(row);
+  }
+
+  const fill = (id, nId, statuses, cols) => {
+    const tb = document.getElementById(id);
+    const list = rows.filter((r) => statuses.includes(r.status));
+    document.getElementById(nId).textContent = String(list.length);
+    if (!list.length) {
+      const tr = el('tr'), td = el('td', 'empty', 'Nothing here.');
+      td.colSpan = cols.length; tr.append(td); tb.append(tr); return;
+    }
+    for (const r of list) {
+      const tr = el('tr');
+      for (const c of cols) {
+        const td = el('td', c);
+        if (c === 'status') {
+          const k = KEY[r.status] || 'todo';
+          const st = el('span', 'st' + (k === 'wait' ? ' wait' : ''));
+          st.append(el('span', 'dot d-' + k), LABEL[k]);
+          td.append(st);
+        } else td.textContent = r[c] || '';
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+  };
+  fill('t-wait', 'n-wait', ['waiting on you'], ['area', 'item', 'note']);
+  fill('t-open', 'n-open', ['in progress', 'to do'], ['area', 'item', 'owner', 'status', 'note']);
+  fill('t-done', 'n-done', ['done'], ['area', 'item', 'owner', 'note']);
+})();
+</script>
+</body>
+</html>
