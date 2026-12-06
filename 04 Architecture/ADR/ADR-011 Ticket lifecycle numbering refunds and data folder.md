@@ -1,6 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
+accepted: 2026-12-06
 ---
 # ADR-011 Ticket lifecycle, numbering, refunds and data folder
 
@@ -92,4 +93,6 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 - **[[ADR-009 Local database and backup]] §1 and §4, [[ADR-010 Money VAT rounding and Z report]] §7 and §9:** they already carry dated notes pointing here; mark those notes as resolved.
 
 ## Status
-proposed (direction accepted by the product owner on 2026-12-03, Team review decisions 7–10; text to be accepted after the overnight re-read, decision 3) (§1 and §4 reworded 2026-12-03 after the D1 review)
+**accepted 2026-12-06** by the product owner, after the overnight re-read and the D1 review. Changes to accepted text applied the same day.
+
+History: proposed (direction accepted by the product owner on 2026-12-03, Team review decisions 7–10; text to be accepted after the overnight re-read, decision 3) (§1 and §4 reworded 2026-12-03 after the D1 review)

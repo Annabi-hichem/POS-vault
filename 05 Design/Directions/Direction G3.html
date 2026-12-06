@@ -15,14 +15,11 @@
    - the blue « m » logo tile and the user pill with Sami's initial in a blue circle;
    - re-measured on the tinted ground: edge darkened #67737C → #5F6B75, secondary text #4B5862 → #404D57;
    - payment no longer repeats the total under the sheet: the pay slot stays empty and inert;
-   - Rubik's wide parentheses: the two glyphs come from Segoe UI (unicode-range), the rest stays Rubik.
+   - Rubik's wide parentheses: measured, Rubik's tnum feature also makes ( and ) figure-wide (25.6 px for the pair at 20 px,
+     12.7 px without). So tabular figures are set on the figures only (amounts, quantities, prices, clock), not on the body.
    Spacing on the Fluent 4 px ramp; radius 12 (keys, tenders) and 16 (panels); pill shape for « Encaisser » and the user label. */
-/* Rubik draws ( and ) with wide side bearings, so « (vrac) » reads « ( vrac ) ». Only U+0028 / U+0029 are taken from
-   Segoe UI, which ships with every Windows PC (the till is Windows-only, ADR-007). Line metrics stay Rubik's. */
-@font-face { font-family: "Millime Parens"; src: local("Segoe UI"), local("SegoeUI"); font-weight: 400; unicode-range: U+0028-0029; }
-@font-face { font-family: "Millime Parens"; src: local("Segoe UI Semibold"), local("SegoeUI-Semibold"); font-weight: 500 700; unicode-range: U+0028-0029; }
 :root {
-  --font: "Millime Parens", "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   /* sky ground: base stops, plus a sky wash at 40 % from the top left (darkest point #C1DDEA, measured in Directions.html) */
   --ground-1: #DDEBF2; --ground-2: #E8F0F3; --ground-3: #F1F5F6; --sky: rgb(150 200 222 / .4);
   --sheet: rgb(255 255 255 / .8);
@@ -36,7 +33,9 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: #CDD2D4; color: var(--ink); font: 18px/1.35 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+body { background: #CDD2D4; color: var(--ink); font: 18px/1.35 var(--font); -webkit-font-smoothing: antialiased; }
+/* tabular figures where figures align or change in place; never on names, so a product's « (vrac) » keeps Rubik's tight parentheses */
+.balance strong, .balance .top span, .balance .sub, .l-amt, .l-detail, .key .kp, .t-a, .t-sub, .bill, .change, .done .sub, .clock, .n-title { font-variant-numeric: tabular-nums; }
 ::selection { background: #CFE2EC; color: var(--ink); }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -211,8 +210,8 @@ body.clean * { animation: none !important; }
 
 /* review-only overlay (#…&measure): measured, not part of the till */
 .measure { position: fixed; left: 8px; bottom: 8px; z-index: 9; max-width: 600px; padding: 8px 12px; background: #FFFFFF; color: #161E24; border: 1px solid #5F6B75; border-radius: 8px; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
-.measure .pp { font: 500 20px/1.2 var(--font); }
-.measure .pp.raw { font-family: "Rubik"; }
+.measure .pp { font: 500 20px/1.2 "Rubik"; }
+.measure .pp.tn { font-variant-numeric: tabular-nums; }
 
 @container till (max-width: 1100px) {
   .bar { gap: 8px; }
@@ -440,20 +439,16 @@ function measure() {
   const over = [...till.querySelectorAll('.t-sub, .t-a, .change, .bill, .kn, .n-title, .btn, .dev, .clock, .who')].filter(e => e.scrollWidth > e.clientWidth + 1);
   const cut = [...till.querySelectorAll('.l-name, .l-detail')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
   const list = till.querySelector('.list'), last = list.lastElementChild.getBoundingClientRect(), lr = list.getBoundingClientRect();
-  /* the white space inside each parenthesis (advance minus ink, on the side facing the word), Rubik alone against Segoe UI's ( ) */
-  const cx = document.createElement('canvas').getContext('2d');
-  const inner = fam => { cx.font = `500 20px ${fam}`; const o = cx.measureText('('), c = cx.measureText(')');
-    return (o.width - o.actualBoundingBoxRight) + (-c.actualBoundingBoxLeft); };
-  const rubik = '"Rubik"', fixed = '"Millime Parens", "Rubik"';
-  const par = inner;
+  /* advance of « ( » + « ) » in Rubik 500 at 20 px, with and without the tnum feature */
+  const probe = (t, tnum) => { const s = document.createElement('span'); s.style.cssText = `position:absolute;left:-9999px;white-space:pre;font:500 20px "Rubik";font-variant-numeric:${tnum ? 'tabular-nums' : 'normal'}`; s.textContent = t; document.body.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+  const par = tnum => probe('(vrac)', tnum) - probe('vrac', tnum);
   const m = document.createElement('div'); m.className = 'measure';
   m.innerHTML = `<b>Surfaces bleues</b> (part de l'écran ${width} × 768) : fond vu en plein ≈ <b>${pc(scr - filled)}</b>, plus le fond vu à 20 % sous la feuille du ticket ${pc(ticketA)} ·
     carte « Total » ${Math.round(cr.width)} × ${Math.round(cr.height)} = <b>${pc(cr.width * cr.height)}</b> · logo ${pc(A(logo))} · rond ${pc(Math.PI * (avr.width / 2) ** 2)}<br>
     Montant : ${Math.round(fig.getBoundingClientRect().width)} px pour ${Math.round(room)} px (${getComputedStyle(fig).fontSize}) ·
     Dernière ligne visible : <b>${last.bottom <= lr.bottom + 1 && last.top >= lr.top - 1 ? 'oui' : 'non'}</b> · Débordements : <b>${over.length}</b>${over.length ? ' (' + over.map(e => e.className || e.tagName).join(', ') + ')' : ''}<br>
     Textes coupés (…) : ${cut.length ? cut.join(' · ') : 'aucun'}<br>
-    Blanc à l'intérieur des deux parenthèses, 20 px : Rubik seule ${par(rubik).toFixed(1)} px <span class="pp raw">(vrac)</span> · avec ( ) de Segoe UI ${par(fixed).toFixed(1)} px <span class="pp">(vrac)</span>
-    · Segoe UI chargée : ${document.fonts.check('500 20px "Millime Parens"', '()') ? 'oui' : 'non'}`;
+    Rubik 20 px, largeur de « ( » + « ) » : avec tnum ${par(1).toFixed(1)} px <span class="pp tn">(vrac)</span> · sans tnum ${par(0).toFixed(1)} px <span class="pp">(vrac)</span>`;
   document.body.append(m);
 }
 pick.addEventListener('change', () => { cur = +pick.value; show(); });

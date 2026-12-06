@@ -338,6 +338,63 @@ Hue separation (OKLab ΔE): card blue / action green 16.7 (hue gap 81°; G was 1
 2. **G2 or F?** Recommendation above: G2 if you prefer its feel and accept decision 1; otherwise F.
 3. **Drawer at 1024 in 2 × 2:** recommendation: yes, keep it. A 7-digit « reste » doesn't fit four in a row at 81 px.
 
+## Direction G3: « Douceur », sky back (2026-12-06) (**enfreint la règle couleur calme (CLAUDE.md)**: ground wash, logo, avatar, total card)
+> The owner chose G2 as the base and asked for G's sky back before the look goes to every screen. Files: `Direction G3.html` (same six states as G2; `&measure` adds the brand-surface shares, total fit, overflow and a parenthesis test), `png/G3-*.png` (1366×768). Every state was also rendered and checked at 1024×768. Nothing is validated.
+
+**Changes from G2** (everything else in G2 kept: 3:1 edges, no blur, oldest-first lines, H's drawer payment, safe after-sale)
+1. **G's sky ground, softer.** A sky wash from the top left at 40 % (G: 55 %) over a pale sky base `#DDEBF2` → `#E8F0F3` → `#F1F5F6`, plus G2's white light from the top right. Darkest point `#C1DDEA`, OKLCH chroma 0.0347 (G's same point: 0.0416). **G's sand patch is not back:** it put a warm hue near the warning amber; now amber and red are the only warm hues on screen.
+2. **Blue « m » logo tile** (`#0D3757`) and **user pill**: white 80 %, a hairline edge, Sami's initial in a `#124B70` circle. The pill has no 3:1 edge on purpose: it is a label, not a key; « Changer d'utilisateur » next to it is the control.
+3. **Re-measured on the tinted ground, two tones changed.** G2's edge `#67737C` fell to 2.97:1 with glare on the darkest sky → **`#5F6B75`**. G2's secondary `#4B5862` fell to 4.08:1 with glare → **`#404D57`**. Nothing else moved.
+4. **Total shown 3 times during payment, not 4.** « À payer » under the sheet is gone; the card, « Compte juste » and « Carte » remain. The pay slot stays **empty and inert**. That is also a safety gain: a second tap on « Encaisser » lands on nothing. The card announces the total to screen readers during payment (`aria-live`), which the « À payer » block used to do.
+5. **Rubik's parentheses: fixed in the font rendering, no wording change.** Measured cause: Rubik's `tnum` feature also makes ( and ) figure-wide, **25.6 px for the pair at 20 px, 12.7 px without**. G2 set tabular figures on the whole body; G3 sets them only where figures align or change in place (amounts, quantities, prices, « reste / rendu », banknotes, clock). Rubik's own parentheses then sit tight: « Pois chiches (vrac) », « Œuf (pièce) ». I chose this over rewording because product names are typed by shop owners and will contain parentheses anyway; the rule fixes every name. **Rule for all screens:** `tabular-nums` on figures, never on names.
+6. **Kept:** no violet (113 colours audited, none in 250–330°), the 4 px ramp, the 3 px ink focus ring, tabular figures measured (Rubik 26.0 px for 0/1/4/7 at 40 px). Small fix: quick keys without a scale icon no longer reserve its space, so « Persil (botte) » fits on one line.
+
+**Re-measured ratios** (WCAG 2; "glare" = 5 % white added to both colours; worst ground = `#C1DDEA`, the sky wash at its centre)
+
+| Pair | G2 | G3 | G3 with glare |
+|---|---|---|---|
+| Edge against the darkest ground | `#67737C` on `#E3E8EA` 3.93:1 | `#5F6B75` on `#C1DDEA` **3.85:1** (G2's edge here: 3.43, **2.97 with glare**) | **3.26:1** |
+| Edge against the lightest ground / the key fill | 4.10 / 4.52 | 4.97 / 5.08 | 4.15 / 4.24 |
+| Secondary text on the darkest ground (clock, « Touches rapides ») | `#4B5862` 5.92:1 | `#404D57` **6.12:1** (G2's colour here: 5.15, **4.08 with glare**) | **4.62:1** |
+| Ink on the darkest ground (« Millime », bar buttons) | n/a | 11.88:1 | 7.04:1 |
+| Ink / secondary on the ticket sheet and the pill (`#F3F8FB`) | 16.14 / 7.00 | 15.76 / 8.12 | 9.19 / 6.04 |
+| User pill: white « S » on `#124B70` / circle against the pill | n/a | 9.27 / 8.66 | 6.74 / 6.32 |
+| Pill against the ground (a label, not a control: not required) | n/a | 1.33 | 1.31 |
+| Logo `#0D3757` against the darkest ground | n/a | 8.70 | 5.85 |
+| Amber 2 px edge against the ground | 4.89 | 4.26 | 3.53 |
+| Red 2 px edge against the sheet | 6.29 | 6.15 | 4.92 |
+| Card, « Encaisser », red and amber text on white | unchanged | | |
+
+Hue separation (OKLab ΔE): avatar blue / action green **19.7** (82°), logo / green 25.2, avatar / red 27.7, avatar / amber 22.0; sky ground / amber **40.3**, / red 43.7, / green 35.7. The ground is far from every meaning colour, and red and amber stand out more on a cool ground than on G2's grey.
+
+**Brand-blue surfaces and their share of the screen** (measured with `&measure`, rectangles, so rounded corners count as covered)
+
+| Surface | 1366×768 | 1024×768 | Notes |
+|---|---|---|---|
+| Ground wash, seen in full (bar, gutters, between keys) | ≈ 19.0 % | ≈ 21.0 % | more during payment and after the sale, where the pay slot is empty or outlined |
+| Ground seen through the ticket sheet (20 %) | 52.7 % of the screen at 20 % | 51.2 % | sheet chroma 0.0067, reads as white |
+| Total card | 11.7 % (800 × 153) | 10.3 % (578 × 140) | unchanged from G2 |
+| Logo tile | 0.1 % (32 × 32) | 0.1 % | |
+| Avatar circle | 0.1 % (36 px) | 0.1 % | |
+
+**Proposed CLAUDE.md line** (Design, for the owner's OK): "Brand blue is allowed on four non-interactive surfaces only: a light sky wash on the ground (OKLCH chroma ≤ 0.035), the logo tile, the user's avatar and the total card. Never on a control, a category or a state; green, red and amber keep their meanings."
+
+**Costs**
+1. G3 is further from the literal calm-colour rule than G2: about a fifth of the screen is tinted ground, all day. The wash is light (chroma ≤ 0.035) and holds no meaning, but it is colour.
+2. Glare margins on edges are thinner than G2's (3.26:1 against 3.38:1), still above 3:1. Darker edges make keys a touch heavier.
+3. Two pill shapes now (« Encaisser » and the user label). The label has no 3:1 edge and no press state, so it should not read as a key; check with cashiers.
+4. The empty pay slot during payment may look like something is missing. It is the safer choice (no target under a double tap); test it.
+5. The impeccable detector was not run: my brief allows Bash only for rendering screenshots.
+
+**Caption (FR):** « G2 avec le ciel de G : un fond bleu ciel léger derrière la barre et autour des panneaux, le logo « m » bleu, Sami dans un rond bleu. Les bords et les textes ont été remesurés sur ce fond. Au paiement, le total n'est plus répété en bas, et les parenthèses de « (vrac) » ne flottent plus. Cette version enfreint la règle « couleur calme » : le fond, le logo, le rond et la carte « Total » sont bleus, jamais une touche. »
+
+**Texts (G3):** no new visible text, no new resource key. « À payer » is no longer shown during payment; check whether another screen uses its key before removing it from the resource files.
+
+**Decisions for the owner (G3)**
+1. **The four brand-blue surfaces as a CLAUDE.md rule** (line above). Recommendation: yes if you keep G3. It replaces G2's one-surface exception with a written, bounded rule the next screens can follow.
+2. **Tabular figures on figures only, never on names.** Recommendation: yes, for every screen: it is the real fix for « ( vrac ) », and figures still align.
+3. **Empty pay slot during payment.** Recommendation: keep it empty; a double tap on « Encaisser » must land on nothing.
+
 ## Direction H: « Comptoir » (keeps the rule)
 - **Layout rethink:** the same content, rearranged. **Picture keys on the left** (12 drawn pictograms, one ink, one stroke, no photos, no colour), **the ticket on the right** with its total at the foot, and **a dock along the bottom edge** (radius 0) holding the ticket actions on the left and « Encaisser » right under the total. **Payment is laid out like the cash drawer:** « Compte juste » on top, then **four drawn banknotes side by side** (5, 10, 20, 50, always in the drawer's order), « Autre montant », and **« Carte » in its own column** behind a vertical rule (18 px of space on each side), with a drawn card-terminal pictogram. During payment the dock shows « Annuler » on the left and an inert « À payer » under the ticket.
 - **Still ≤ 3 interactions:** scan → « Encaisser » → « 20 DT ». The ticket stays visible in both states.
@@ -401,5 +458,6 @@ Hue separation (OKLab ΔE): card blue / action green 16.7 (hue gap 81°; G was 1
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | Round 1 | 2026-12-05 | Three directions × 7 states (Checkout ready and unknown barcode; Payment: choose, partial, typed, cash done, card done). Payment follows decision 4 and the lead's 2026-12-05 rules (card apart, method in words, inert spot after commit, partial tenders show the remainder). | — |
+| Round 2 ter: G3 | 2026-12-06 | G2 plus G's sky (softer, no sand), blue logo tile and blue avatar in a user pill. Re-measured on the tinted ground: edge `#5F6B75` (3.26:1 with glare), secondary `#404D57` (4.62:1 with glare). « À payer » removed under the payment sheet (total shown 3 times, slot empty and inert). Parentheses fixed by scoping `tabular-nums` to figures (Rubik's tnum doubled them: 25.6 vs 12.7 px). `Directions.html` adds G3 next to G2, its palette, hue pairs, ground chroma and violet audit. | product owner (chose G2 as base, wants G's sky back) |
 | Round 2 bis: G2 | 2026-12-06 | G reworked at the owner's request: 3:1 edges (3.38:1 with glare), no blur, oldest-first lines with a highlighted newest line, near-neutral ground (chroma ≤ 0.008), sea blue only on the total card, H's drawer payment in G's sheet, after-sale state, 7-digit total and paper-warning checks. `Directions.html` adds G2 next to G, its palette, a ground-chroma table and its colours in the violet audit. | product owner (likes G) |
 | Round 2 | 2026-12-06 | Five more directions D–H × 2 states (ready, choose tender), Fluent 2 digest applied. No-violet rule: A's figue → caroube `#5B3A22`, C's indigo → charcoal `#1F2A33` and lavender « vrac » → clay; both re-measured and all 7 states re-rendered; file-wide audit finds no hue in 250–330°. Measured: Readex Pro (B) has no tabular figures. Comparison page now covers 8 directions with live contrast, glare model, tabular check, hue separation and violet audit. | — |

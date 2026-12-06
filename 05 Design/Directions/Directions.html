@@ -248,7 +248,7 @@ document.getElementById('violet').innerHTML = `${all.length} couleurs contrôlé
   + (bad.length ? `<span class="low">${bad.join(', ')}</span>` : '<span class="ok">aucune teinte violette</span>.');
 
 /* tabular figures */
-const FONTS = [['A', 'IBM Plex Sans'], ['B', 'Readex Pro'], ['C', 'Cairo'], ['D', 'Kufam'], ['E (mots)', 'El Messiri'], ['E (montants)', 'Mada'], ['F', 'Alexandria'], ['G et G2', 'Rubik'], ['H', 'Noto Sans'],
+const FONTS = [['A', 'IBM Plex Sans'], ['B', 'Readex Pro'], ['C', 'Cairo'], ['D', 'Kufam'], ['E (mots)', 'El Messiri'], ['E (montants)', 'Mada'], ['F', 'Alexandria'], ['G, G2 et G3', 'Rubik'], ['H', 'Noto Sans'],
   ['écartée (D)', 'Changa'], ['candidate', 'Vazirmatn'], ['candidate', 'Tajawal'], ['candidate', 'Almarai'], ['candidate', 'Noto Kufi Arabic'],
   ['candidate', 'Fustat'], ['candidate', 'Beiruti'], ['candidate', 'Reem Kufi'], ['candidate', 'Zain']];
 Promise.all(FONTS.map(([, f]) => document.fonts.load(`600 40px "${f}"`, '0147'))).then(() => {

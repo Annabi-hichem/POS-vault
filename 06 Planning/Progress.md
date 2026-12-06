@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 ## Waiting on the product owner
 Only you can do these. Oldest first.
-- [ ] **Re-read and accept ADR-011, then ADR-012, then ADR-013** (the overnight wait has passed for 011 and 012; 013 was written 2026-12-05). Sprint 1 is blocked until all three are accepted.
+- [ ] **Re-read and accept ADR-012, then ADR-013** (the overnight wait has passed for 012; 013 was written 2026-12-05). Sprint 1 is blocked until both are accepted. *ADR-011 accepted 2026-12-06; BR-004 and BR-010 rewritten, BR-011 added.*
 - [ ] **GitHub settings (Sprint 0 task 8):** squash merging only, PR title + description as the default message, automatically delete head branches. Before the next PR.
 - [ ] **Sprint 0 actual hours** per task (approximate), so Sprint 1 can be estimated.
 - [ ] **Hardware:** purchase date open (product owner, 2026-12-05: not known yet). Development runs on the simulators; nothing depends on the purchase before the Sprint 2 kickoff. Also: does the PC have a free network port for the Ethernet printer? ([[Hardware market options (Tunisia)]])
@@ -85,8 +85,8 @@ gantt
 ### ADRs ([[ADR Index]])
 | Status | ADRs |
 |---|---|
-| Accepted | 001–010 |
-| Proposed | 011, 012 (overnight wait passed), 013 (written 2026-12-05) |
+| Accepted | 001–011 (011 on 2026-12-06) |
+| Proposed | 012 (overnight wait passed), 013 (written 2026-12-05) |
 
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |

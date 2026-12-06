@@ -51,7 +51,7 @@ A discount on the whole ticket is **spread over the lines in proportion to their
 
 ### 7. Refunds
 A refund is a **new ticket** (BR-001) that reverses the selected lines of the original using the original's **snapshot** (price, VAT rate, discount share). VAT is reversed per rate exactly as it was charged.
-- *Note 2026-12-03 (Team review #4, #5):* **the last sentence is false for partial refunds** (two lines of 1.000 DT at 19 %: 319 charged, 160 + 160 = 320 refunded line by line). [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4 (proposed): VAT is computed on the refund ticket with BR-007; refunds are whole lines only, each line at most once.
+- *Note 2026-12-03 (Team review #4, #5):* **the last sentence is false for partial refunds** (two lines of 1.000 DT at 19 %: 319 charged, 160 + 160 = 320 refunded line by line). [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §4: VAT is computed on the refund ticket with BR-007; refunds are whole lines only, each line at most once. **Resolved 2026-12-06** (ADR-011 accepted; now BR-011).
 
 ### 8. Cash rounding and ticket stamp: built in, off by default 🅰️
 - **Cash rounding step** (e.g. 10 millimes) is a store setting, **off by default**. When on, the ticket total stays exact; the rounding difference is recorded as its own payment line ("arrondi").
@@ -68,7 +68,7 @@ A refund is a **new ticket** (BR-001) that reverses the selected lines of the or
   - **per payment method:** amounts; cash rounding total if on;
   - cash: opening float, cash in/out, **expected vs counted, difference**;
   - **perpetual grand total**: cumulative net sales since the till was installed, which never goes back. This makes a missing or removed Z visible.
-  - *Note 2026-12-03 (Team review #3):* **self-contradictory**: net sales go down on a day when refunds exceed sales. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §3 (proposed): two perpetual totals, sales and refunds, each never decreasing.
+  - *Note 2026-12-03 (Team review #3):* **self-contradictory**: net sales go down on a day when refunds exceed sales. [[ADR-011 Ticket lifecycle numbering refunds and data folder]] §3: two perpetual totals, sales and refunds, each never decreasing. **Resolved 2026-12-06** (ADR-011 accepted; now BR-010).
 - 🅰️ A6: this content is enough for the accountant.
 
 ### 10. Business rules to add on acceptance
