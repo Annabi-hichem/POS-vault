@@ -2,8 +2,8 @@
 type: mockup
 screen: Checkout
 version: V2.3
-status: to validate
-validated: 
+status: validated
+validated: 2026-12-06
 ---
 # Mockup: Checkout (and Payment)
 
@@ -11,6 +11,7 @@ validated:
 > Static HTML at the till size: designed for **1366×768 touch**, checked at **1024×768**. Built with the `impeccable` skill.
 > Open it in a browser. The strip at the top (outside the till) picks the state and the screen size, with a one-line French caption for the shop owner; arrow keys step through the states. `#state=pret&w=1024&clean` opens one state without the strip, at its real pixel size.
 > A **validated** mockup is the source of truth for Sprint 5.
+> **Validated 2026-12-06 by the product owner: V2.3**, with the 8 decisions as recommended (V2.1 decisions 1–7, plus the 16 px after-sale line at 1024 until the texts are final) and the new texts (`Payment.Cash.MultipleOf10`, `Payment.SaveFailed.Body`, `Checkout.Done.Next`, `Checkout.LastTicket`, `Payment.Exact.A11y`, `Checkout.Done.PrintFailed.Offline`). The cash-rounding parts marked « en attente ADR-014 » become final only when ADR-014 is accepted; if it changes, those states are redrawn.
 
 ## V2: Checkout and Payment in direction G3 (2026-12-06)
 > The product owner chose **G3** on 2026-12-06 (`05 Design/Directions/Direction G3.html`, `Directions.md` G3 section). V2 redraws Checkout and Payment in G3 as **the reference every later screen follows**, fixes the four weak points of the lead's G3 critique, and adds **cash rounding** (ADR-014, being written as proposed). Sections after this one describe V1.1; where they disagree with V2, V2 is the proposal.
