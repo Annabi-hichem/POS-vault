@@ -5,7 +5,9 @@ status: proposed
 date: 2026-12-05
 validated: 
 ---
-# Visual directions (round 1)
+# Visual directions (rounds 1 and 2)
+
+> **Round 2 (2026-12-06) is at the end of this note**: five new directions D–H, measured fonts and colours, and one recommendation among all eight. Round 1 below is kept as written, except the palettes of A and C (no violet, 2026-12-06) and the measured Readex Pro result.
 
 > The product owner finds Checkout V1.1 right in substance but too plain. This round shows **three visual directions on the same screens, data and texts**, so he can pick one. After his pick, every screen is redone in that direction. Nothing here is validated.
 > Files next to this note: `Direction A.html`, `Direction B.html`, `Direction C.html` (state strip + `#state=…&w=…&clean`, arrow keys step through the states), `Directions.html` (side-by-side comparison, plus the contrast ratios computed live), `png/` (1366×768, 7 states × 3 directions). Each file was also rendered and checked at 1024×768.
@@ -28,7 +30,7 @@ validated:
 | `carte` | After a card sale | « Payé par carte » named while the customer is there |
 
 ## Direction A: « Calme raffiné » (keeps the rule)
-- **Look:** limestone ground, the ticket and the keys as raised off-white sheets with soft elevation, a figue (aubergine) wordmark used only for the logo, focus and selected states. Quiet, precise, layered.
+- **Look:** limestone ground, the ticket and the keys as raised off-white sheets with soft elevation, a caroube (carob brown) wordmark used only for the logo, focus and selected states. Quiet, precise, layered. *(2026-12-06: was figue/aubergine `#5A2A54`; replaced under the product owner's no-violet rule.)*
 - **Font:** **IBM Plex Sans** + **IBM Plex Sans Arabic** (OFL). Real tabular figures; the Arabic was designed with the Latin, so the metrics match.
 - **Palette and contrast** (WCAG 2, computed in `Directions.html`):
 
@@ -38,7 +40,7 @@ validated:
 | Sheet (ticket, keys) | `#FCFBF9` | ink 15.98:1, secondary 6.61:1 |
 | Ticket foot | `#F3F1EC` | secondary 6.06:1 |
 | Ink / secondary | `#1C1F24` / `#565B63` | |
-| Brand figue | `#5A2A54` | on the ground 8.66:1 |
+| Brand caroube (was figue `#5A2A54`) | `#5B3A22` | on the ground 7.91:1 |
 | Main action green | `#1D6B4C` | white on it 6.44:1 |
 | Error red | `#B3261E` | on the sheet 6.32:1 |
 | Warning amber | `#8C5A00` | on the sheet 5.68:1 |
@@ -70,22 +72,22 @@ validated:
   4. Readex Pro is wide: at 1024 the long quick-key names wrap to 3 lines unless set at 16 px (done). Whether Readex Pro has true tabular figures (`tnum`) is **not verified**. If it doesn't, the amount columns shift by a pixel or two, and IBM Plex Sans is the fallback.
 
 ## Direction C: « Expressive, marché » (**enfreint la règle couleur calme (CLAUDE.md)**)
-- **Look:** an indigo night band (status bar, total band, typed-amount and change "displays"); quick keys tinted by family (boulangerie and crèmerie wheat, légumes mint, fruits pomegranate, vrac lavender, boissons sky) with a family name and an icon; a coloured chip on each ticket line; heavy Cairo type.
+- **Look:** a charcoal night band (status bar, total band, typed-amount and change "displays"); quick keys tinted by family (boulangerie and crèmerie wheat, légumes mint, fruits pomegranate, vrac clay, boissons sky) with a family name and an icon; a coloured chip on each ticket line; heavy Cairo type. *(2026-12-06: the indigo `#2B1D5E`, the violet-tinted neutrals and the lavender « vrac » family were replaced under the no-violet rule. Clay sits even closer to the error red than lavender did, ΔE 10.9: one more instance of cost 1 below.)*
 - **How meaning is kept apart, at a cost:** family colours are always **light tints**; meaning colours are always **solid fills** (green button, red banner with white text, amber banner). The error therefore becomes a full red banner, louder than in A and B.
 - **Font:** **Cairo** (OFL, Latin and Arabic), weights up to 900. Its tabular figures are not verified.
 - **Palette and contrast:**
 
 | Role | Hex | Contrast |
 |---|---|---|
-| Night indigo | `#2B1D5E` | white 14.58:1; secondary `#CFC8EA` 9.10:1 |
-| Ground / sheet | `#ECE9F3` / `#FFFFFF` | ink 17.59:1, secondary 8.24:1 |
+| Night charcoal (was indigo `#2B1D5E`) | `#1F2A33` | white 14.61:1; secondary `#C9D4DC` 9.70:1 |
+| Ground / sheet (were violet-tinted) | `#E9ECEE` / `#FFFFFF` | ink `#141C22` 17.23:1, secondary `#4D5963` 7.18:1 |
 | Main action green | `#15803D` | white 5.02:1 |
 | Error banner | `#B42318` | white on it 6.57:1 |
 | Warning banner | `#F2B233` | ink `#2E2000` 8.46:1 |
 | Boulangerie tint / ink | `#F5E1AE` / `#4A3500` | 9.03:1 |
 | Légumes | `#BCE5D5` / `#0B3D2C` | 8.91:1 |
 | Fruits | `#F7C6D1` / `#5C0F25` | 9.00:1 |
-| Vrac | `#D5D1F3` / `#29206A` | 9.44:1 |
+| Vrac clay (was lavender `#D5D1F3`) | `#F0D5C2` / `#4A2410` | 9.67:1 |
 | Boissons | `#C8E0F5` / `#0C3556` | (same method, not listed) |
 
 - **What it costs (the reason the rule exists):**
@@ -112,11 +114,12 @@ Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules
 - Every text pair passes 4.5:1 (lowest 5.32:1). Its two costs are known and bounded: a white rim on green controls and a light amber token for the bar.
 - A is the safe fallback, but it answers "too plain" with "plain, done well". C is worth seeing, and seeing it is the argument against it: the families take the meaning hues and force louder errors.
 - One condition: check Readex Pro's tabular figures before Sprint 5. If they fail, keep B's colours with IBM Plex Sans.
+- **Update 2026-12-06 (measured in `Directions.html`):** Readex Pro has **no tabular figures** (with `tnum` on, the digits measure 26.0 / 21.7 / 25.9 / 22.0 px for 0 / 1 / 4 / 7 at 40 px). B as drawn fails the rule; B is only viable with another font (IBM Plex Sans, Noto Sans, Rubik and Alexandria pass). Round 1's recommendation is superseded by round 2's below.
 
 ## Captions for the shop owner (FR)
 - **A, Calme raffiné :** « Une caisse claire et posée, couleur pierre calcaire. Seul le bouton « Encaisser » est en couleur ; la marque n'apparaît que sur le logo. Reposant pour une journée entière, mais discret. »
 - **B, Couleur de marque :** « Le bleu de Sidi Bou Saïd encadre l'écran ; le ticket et les touches sont blancs comme un mur chaulé. La caisse a une vraie identité, et le vert « Encaisser » reste le seul bouton coloré. »
-- **C, Expressive :** « Une couleur par famille de produits et un bandeau indigo pour les montants. Vivant et vite repérable, mais les couleurs des familles se rapprochent de celles des alertes. Cette version enfreint volontairement la règle « couleur calme ». »
+- **C, Expressive :** « Une couleur par famille de produits et un bandeau anthracite pour les montants. Vivant et vite repérable, mais les couleurs des familles se rapprochent de celles des alertes. Cette version enfreint volontairement la règle « couleur calme ». »
 
 ## Texts (resource files, new for Payment)
 | Resource key | FR | EN | New? (needs OK) |
@@ -151,7 +154,187 @@ Applies Checkout decision 4 (decided 2026-12-05) and the Sale finalisation rules
 4. **Fixed banknote keys (5/10/20/50) vs suggestions that follow the total?** Recommendation: fixed. Hands learn positions, and each key's « rendu / reste » line already gives the arithmetic.
 5. **Pay slot inert during payment** (shows « À payer », not a button)? Recommendation: yes, it absorbs a double tap on « Encaisser ».
 
+---
+
+# Round 2: five more directions, D to H (2026-12-06)
+
+> The product owner asked for more choice and more creativity before he picks. Round 2 adds five directions that differ from A–C and from each other **in concept and layout**, not only in palette. Same French texts and data as round 1, two states each: `pret` (Checkout ready) and `paiement` (choose the tender). Nothing here is validated.
+> Files: `Direction D.html` … `Direction H.html` (same strip and `#state=…&w=…&clean` convention), `png/D-pret.png` … `png/H-paiement.png` (1366×768). Every state was also rendered and checked at 1024×768. `Directions.html` now compares all eight, grouped "keeps the rule" / "breaks the rule", and computes live: contrast (plain and under a glare model), **tabular figures per font (measured)**, hue separation in OKLab, and a no-violet audit.
+> Inputs applied: the product owner's **no-violet rule** (2026-12-06, also applied to A and C), and the **Fluent 2 digest** (`05 Design/References/Fluent 2 digest.md`) as inspiration: 4 px spacing ramp, secondary text and prices at 16 px or more, radii 8 (keys) / 12 (panels) / 0 (bars on the screen edge), 3 px focus stroke, borders on tiles and shadows only for overlays, 3:1 for control edges. Where a direction departs from Fluent on purpose, it says so below.
+> Built with the `impeccable` skill (bolder, delight, colorize modes; critique below) and `frontend-design`.
+
+## What every round-2 direction keeps
+- 48 px targets or more; text ≥ 4.5:1 and large figures ≥ 3:1, measured; amounts in a font whose tabular figures were **measured**, not assumed; OFL font with an Arabic sibling.
+- Round 1 payment rules: one tap commits when the tender covers the total; « Carte » set apart (a rule and 24 px or more of space, or its own column in H) with « Après l'accord du terminal »; banknote keys preview « rendu / reste »; the pay slot is **inert** during payment (« À payer » + amount, no button). After-sale states were not part of this round's brief, so the "method named in words" and "nothing tappable where the tenders were" rules carry over unchanged from round 1 and are not redrawn.
+
+## Measured: tabular figures (the finding that matters most this round)
+Width of 0 / 1 / 4 / 7 at 40 px with `tnum` on, in `Directions.html`:
+
+| Font | Used by | Tabular? | Widths (px) |
+|---|---|---|---|
+| IBM Plex Sans | A | yes | 24.0 all |
+| **Readex Pro** | B | **no** | 26.0 / 21.7 / 25.9 / 22.0 |
+| Cairo | C | yes | 22.4 all |
+| Changa | D, first draft | **no**, dropped | 25.9 / 19.4 / 24.0 / 19.3 |
+| **Kufam** | D | yes | 24.6 all |
+| El Messiri | E, words only | **no** | 23.9 / 12.6 / 22.4 / 19.1 |
+| **Mada** | E, all amounts | yes | 20.5 all |
+| Alexandria | F | yes | 28.0 all |
+| Rubik | G | yes | 26.0 all |
+| Noto Sans (+ Noto Sans Arabic) | H | yes | 22.9 all |
+| Also pass: Vazirmatn, Noto Kufi Arabic, Fustat, Beiruti, Zain · also fail: Tajawal, Almarai, Reem Kufi | | | |
+
+The method measures what the browser renders from Google Fonts. The bundled font files must be re-checked the same way when a font is chosen.
+
+## Direction D: « Nuit » (keeps the rule)
+- **Look:** a graphite till (not black: pure black mirrors the shop's tubes), one vivid colour and it is the action. **Layout change:** the total leaves the ticket foot and joins « Encaisser » in **one band across the bottom of the screen**: the eye reads « Total 17,427 », the hand is already on the button. In payment, the band's right half turns into an inert « À payer ».
+- **How it reads under shop light:** no text weight under 500 (thin light strokes vanish in glare); secondary text set at **≥ 7:1**, not 4.5, so it keeps ≥ 5:1 under the glare model; keys separated by fill **and** a 1 px edge at 3.29:1 (shadows don't show on dark); one vivid fill, no glow.
+- **Font:** Kufam (OFL, Latin + Arabic, weights 400–900), tabular figures measured. Changa was the first draft and failed the measurement.
+- **Palette** (WCAG 2; "glare" = the same pair with 5 % of white added to both, a model of a glossy screen under tubes, not a measurement on a real screen):
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Ground / panel / key | `#121519` / `#1B1F25` / `#272D35` | | |
+| Ink on panel | `#F3F5F8` | 15.15:1 | 8.91:1 |
+| Secondary on panel / on key | `#B9C2CD` | 9.19:1 / 7.71:1 | 5.58:1 / 5.04:1 |
+| Key edge against the ground | `#5F6976` | 3.29:1 | **2.22:1** |
+| « Encaisser » (ink on vivid green) | `#03200F` on `#46E08F` | 10.12:1 | 6.01:1 |
+| Error / warning on panel | `#FF8A80` / `#FFC857` | 7.25:1 / 10.75:1 | 4.49:1 / 6.46:1 |
+
+- **For comparison under the same glare model:** A's secondary text on stone drops to 4.27:1 and B's secondary on blue to 4.41:1. D keeps all its text above 5:1. The model ignores **specular reflections** (the bright image of a tube or of the shop door on the glass), and those show most on a dark screen. D needs a test on the real screen in daylight before anyone picks it.
+- **Fluent's "no brand colour on large surfaces":** respected. The large surfaces are neutral graphite; the only vivid area is the action.
+- **Catalogue rows:** products #174 Digital Signage / Kiosk (high contrast, brightness-aware palette, big targets); styles #7 Dark Mode (OLED), whose own row says *not for high-brightness outdoor* and recommends neon and glow: both declined; styles #71 Modern Dark ("avoid pure #000000"), adopted.
+- **Cost:** low to build (one token set). Risks: daylight glare (above); a dark till is a second theme for every future screen (Back office stays light); fingerprints show more on dark glass.
+- **Caption (FR):** « Une caisse sombre, couleur graphite, où seul « Encaisser » est en vert vif. Le total et le bouton forment une bande en bas de l'écran : on lit le total, la main est déjà sur le bouton. Moins d'éblouissement le soir ; à essayer en plein jour sur le vrai écran avant de choisir. »
+
+## Direction E: « Médina » (**enfreint la règle couleur calme (CLAUDE.md)**)
+- **Look:** whitewash sheets on a sand ground, an indigo-blue bar with a **zellige frieze** (eight-point stars in terracotta, olive lozenges) and **the ticket set in a doorway arch** with a terracotta moulding. The lines carry **dot leaders** from name to amount, like a printed receipt. Keys become a two-column list. The motif stays in the frame: no control, message or amount uses terracotta or olive.
+- **Why it breaks the rule:** terracotta and olive are colour that carries no meaning, all day. They are confined to the frame, but they are there.
+- **Keeping terracotta away from the error red and olive away from the action green:**
+  1. **By value and saturation:** frame colours are light and dusty, meaning colours deep and saturated. Measured in OKLab: terracotta / error crimson ΔE **21.2** (was 10.6 with the first terracotta `#A9573B`), olive / action green ΔE **18.9** (was 10.4 with `#6E7240`), terracotta / warning amber ΔE 16.6.
+  2. **By hue:** the error is a crimson and terracotta an orange-brown (OKLCH hue gap 25°); the action green is a blue-green and olive a yellow-green (hue gap 66°).
+  3. **By place and form:** terracotta and olive only live in the frieze and the moulding. Red only appears inside the white sheet, with an icon and words; green only fills the « Encaisser » key.
+- **Font:** **El Messiri** for words (OFL, Latin + Arabic, a hand-drawn craft character) and **Mada** for every amount. El Messiri's figures are not tabular (measured), so it can't set money. Two families is the price of the character.
+- **Palette:**
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Sand ground / whitewash sheet / ticket foot | `#E6D8C1` / `#FBF7EF` / `#F2EADB` | | |
+| Ink / secondary on whitewash | `#2B2118` / `#67563F` | 14.74:1 / 6.60:1 | 8.85:1 / 5.19:1 |
+| Secondary on sand (lowest) | `#67563F` | 5.02:1 | 4.01:1 |
+| Bar: white / secondary on indigo | `#1F3A5F` | 11.48:1 / 7.79:1 | 7.78:1 / 5.39:1 |
+| Key edge against sand | `#857258` | 3.29:1 | 2.88:1 |
+| « Encaisser » (white on blue-green) | `#0F6B5A` | 6.42:1 | 5.15:1 |
+| Error crimson / warning amber on whitewash | `#B0122C` / `#8A5A00` | 6.62:1 / 5.55:1 | 5.20:1 / 4.55:1 |
+| Frame only: terracotta, olive | `#C48262`, `#8F9160` | not text | |
+
+- **Fluent's caution:** partly against it. The indigo bar is brand colour on a full-width band, and the frieze adds pattern. It works because both stay above the work area and never touch a control; it doesn't remove the all-day visual noise.
+- **Catalogue rows:** styles #61 Nature Distilled (terracotta, sand, olive; "handmade warmth"); products #63 Bakery/Cafe (warm brown + cream), as a warm reference only.
+- **Cost:** medium. Two font families to bundle (with Arabic); an SVG frieze and the arch (cheap CSS); the arch costs about 50 px of ticket height (7 lines fit at 1366 and 1024, an eighth line scrolls sooner). In Arabic the frieze is symmetric and the arch mirrors cleanly.
+- **Caption (FR):** « Murs chaulés sur fond de sable, barre bleu indigo et frise de zellige ; le ticket s'ouvre sous un arc, comme une porte de la médina. Chaleureux et tunisien. Le décor reste dans le cadre, mais il est là toute la journée : cette version enfreint la règle « couleur calme ». »
+
+## Direction F: « Affiche » (keeps the rule)
+- **Look:** a Swiss grid, black type on white, rules instead of boxes, no radius, no shadow. **The total is the screen's headline**: a black field top right with the figure at 118 px, readable from the customer's side of the counter. The ticket becomes a **typographic table** (Qté / kg, Article, Prix, Montant) with heavy rules at its head and foot; sub-total and discount sit as two lines at the foot. Quick keys are cells of a hairline grid. « Encaisser » is a **full-bleed green block** in the corner. A pressed key inverts to black (state by inversion, not elevation).
+- **One signal colour, and it is the action:** the green of a card terminal's « valider » key, with black type on it. Swiss posters often use red as the signal; red is « annuler » on every Tunisian card terminal, so it stays reserved for errors.
+- **Font:** Alexandria (OFL, Latin + Arabic, geometric with a Kufic echo, 100–900), tabular figures measured.
+- **Palette:**
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Paper / ink | `#FFFFFF` / `#141414` | 18.42:1 | 10.28:1 |
+| Secondary on paper / on grey | `#595959` | 7.00:1 / 6.25:1 | 5.50:1 / 4.94:1 |
+| Total: white on black; label on black | `#FFFFFF` / `#D9D9D9` on `#141414` | 18.42:1 / 13.05:1 | 10.28:1 / 7.42:1 |
+| « Encaisser » (ink on signal green) | `#141414` on `#00A650` | 5.76:1 | 3.54:1 (label is 44 px bold, large text) |
+| Error / warning on paper | `#C8221A` / `#8F5B00` | 5.68:1 / 5.73:1 | 4.68:1 / 4.72:1 |
+
+- **Fluent's caution:** respected for brand colour (there is none on surfaces). The large black field is neutral; the large green block is the action itself.
+- **Catalogue rows:** styles #50 Swiss Modernism 2.0 (strict grid, single accent), #1 Minimalism & Swiss Style, #78 Bold Typography (Mobile Poster) (oversized figures, 0 radius, colour shift instead of elevation for active state); products #102 Inventory & Stock Management (functional neutral + status colours only).
+- **Cost:** the cheapest of the eight to build and to render on a low-end PC (no shadow, gradient or blur). Three real costs:
+  1. A 118 px total doesn't fit totals of 1 000 DT and more in the column. The total needs a size step (for example 88 px above 6 digits). Not drawn.
+  2. At 1024 the « Prix » column is dropped to keep names readable; the line amount stays. The cashier loses the unit price at a glance on small screens (it stays in the line detail of the other directions).
+  3. Hairlines at 1 px can blur on a panel scaled to 125 %. Rules are 1 or 3 px on purpose; check on the real PC.
+- **Caption (FR):** « Du noir sur du blanc, comme une affiche : le total en très grand en haut à droite, lisible aussi par le client ; le ticket en tableau. Un seul vert, celui de la touche « valider » du terminal de paiement. Très lisible, très franc, et différent de toutes les caisses du marché. »
+
+## Direction G: « Douceur » (**enfreint la règle couleur calme (CLAUDE.md)**)
+- **Look:** the feel of a modern banking app. A ground from morning sky to sand (no violet), translucent sheets, generous radius (20–28 px), **the total as a "balance card"** in deep-sea blue on top of the ticket, and the ticket read like a statement, **newest line first**, with a round badge showing how each line came in (barcode, scale, scale label). That's information, not decoration. **Payment is a translucent sheet laid over the keys**, the only overlay and so the only real shadow, rising in 240 ms (no motion with reduced motion).
+- **Why it breaks the rule:** the gradient ground and the coloured card are colour with no meaning.
+- **Font:** Rubik (OFL, Latin + Arabic, softly rounded), tabular figures measured. Its parentheses are drawn wide, so « (vrac) » looks spaced.
+- **Palette** (the sheet's background is computed: white 62 % over the darkest point of the ground):
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Ink / secondary on glass (worst case) | `#10222C` / `#4A5D68` on `#E7F1F6` | 14.23:1 / 5.99:1 | 8.44:1 / 4.76:1 |
+| Card: white / secondary on its lightest end | `#FFFFFF` / `#DDEDF4` on `#1A7189` | 5.57:1 / 4.64:1 | 4.61:1 / 3.88:1 |
+| « Encaisser » (white on the gradient's lightest end) | `#128357` | 4.76:1 | 4.07:1 |
+| Error / warning on glass | `#B42318` / `#8A5800` | 5.73:1 / 5.27:1 | 4.60:1 / 4.31:1 |
+| **Tile edge (glass against the ground)** | | **1.27:1, fails Fluent's 3:1** | 1.26:1 |
+
+- **Fluent's caution:** against it on three counts: colour on large surfaces, shadows and translucency on tiles, and radii far above 12. Under bright light the tiles **dissolve into the ground**: only the labels say where a key is.
+- **Catalogue rows:** products #42 Banking / Traditional Finance (navy, here deep-sea blue), #91 Personal Finance Tracker (glassmorphism); styles #19 Soft UI Evolution; styles #65 Gradient Mesh / Aurora, whose own row says *do not use for data interfaces or accessibility-critical*: only a three-stop soft gradient was taken.
+- **Cost:** the highest. `backdrop-filter` blur costs GPU on the low-end PCs Tunisian shops use, inside WebView2 (ADR-007). Newest-first contradicts the printed receipt and Checkout V1.1, and that's a misread risk when a customer compares them. Tile edges fail 3:1.
+- **Caption (FR):** « Comme une appli de banque : le total sur une carte bleu mer, des feuilles translucides, la dernière ligne en haut. Moderne et doux ; plus fragile sous une forte lumière, et le ticket à l'écran n'est plus dans l'ordre du ticket imprimé. Cette version enfreint la règle « couleur calme ». »
+
+## Direction H: « Comptoir » (keeps the rule)
+- **Layout rethink:** the same content, rearranged. **Picture keys on the left** (12 drawn pictograms, one ink, one stroke, no photos, no colour), **the ticket on the right** with its total at the foot, and **a dock along the bottom edge** (radius 0) holding the ticket actions on the left and « Encaisser » right under the total. **Payment is laid out like the cash drawer:** « Compte juste » on top, then **four drawn banknotes side by side** (5, 10, 20, 50, always in the drawer's order), « Autre montant », and **« Carte » in its own column** behind a vertical rule (18 px of space on each side), with a drawn card-terminal pictogram. During payment the dock shows « Annuler » on the left and an inert « À payer » under the ticket.
+- **Still ≤ 3 interactions:** scan → « Encaisser » → « 20 DT ». The ticket stays visible in both states.
+- **Font:** Noto Sans + Noto Sans Arabic (OFL; designed together, widest script coverage), tabular figures measured. The catalogue's Arabic pairing row points to the Noto family.
+- **Palette:**
+
+| Role | Hex | Contrast | With glare |
+|---|---|---|---|
+| Ground / sheet / ticket foot | `#ECEBE8` / `#FFFFFF` / `#F6F5F2` | | |
+| Ink / secondary on white | `#1A1C1E` / `#585D64` | 17.09:1 / 6.64:1 | 9.87:1 / 5.28:1 |
+| Secondary on ground (lowest) | `#585D64` | 5.57:1 | 4.47:1 |
+| Key edge against the ground / the key | `#858179` | 3.25:1 / 3.88:1 | 2.90:1 / 3.43:1 |
+| « Encaisser » (white on green) | `#1E6B47` | 6.46:1 | 5.18:1 |
+| Error / warning on white | `#B3261E` / `#8C5A00` | 6.54:1 / 5.87:1 | 5.22:1 / 4.81:1 |
+
+- **Fluent's caution:** respected (neutral surfaces, borders on tiles, no shadows, bar at radius 0).
+- **Catalogue rows:** products #174 Digital Signage / Kiosk (touch targets above 48, no scroll); styles #75 Flat Design Mobile (Touch-First) (no elevation, immediate press feedback); typography #27 Arabic pairing (Noto Sans Arabic).
+- **Cost:** medium to high, and not visual:
+  1. **Every quick key needs a pictogram.** That means a drawn library, a field on the quick key, and a name-only fallback for products without one. That's data, a ProductEdit change and drawing work, out of the MVP as scoped.
+  2. **Hand travel:** for a right-handed cashier with the screen on the right, the keys sit under the far hand. « Encaisser » (bottom right) to « 20 DT » (middle left) crosses the screen.
+  3. It changes the validated Checkout V1.1 layout: Checkout would need a new version and re-validation.
+- **Caption (FR):** « Une autre disposition : les touches rapides à gauche avec un dessin de chaque produit, le ticket à droite, « Encaisser » en bas juste sous le total. Au paiement, les billets sont rangés comme dans le tiroir-caisse, toujours au même endroit, et la carte a sa propre colonne. »
+
+## Self-critique (impeccable critique, degraded run)
+⚠️ DEGRADED: single context. No subagent tool in this session, and the impeccable detector was not run, because my brief allows Bash only for rendering screenshots. The review below comes from the 1366 and 1024 renders.
+1. **Design specificity:** D (band), E (arch and frieze), F (total as headline), H (drawer and pictograms) could not be lifted unchanged into another product. G's balance card is a borrowed banking idiom: specific to banking, not to a till.
+2. **Fixed during the round:** E clipped its last ticket line, and long key names wrapped to 3 lines (stacked name/price fixed it); H's banknote watermark collided with the value (removed); H overflowed at 1024 (back to 4 columns); D's title was clipped at 1024; secondary text below 16 px in the 1024 overrides; tile edges under 3:1 in D, E, H (darkened); E's frieze colours too close to red and green (ΔE ~10, now ~19–21); G's card text at 4.24:1 (now 4.64:1); G's inert slot looked like a button (outline removed); D's and E's first fonts had no tabular figures (replaced).
+3. **Still open, per direction:** D: daylight reflections are untested; in payment the band shows the total and « À payer » side by side (the same amount twice). E: three decorative elements (bar, frieze, moulding) for 10 hours a day. F: large-total size step and the dropped price column at 1024. G: tile edges 1.27:1; newest-first; blur cost. H: pictogram supply; hand travel.
+4. **Under the glare model,** key edges fall below 3:1 in D (2.22), E (2.88) and H (2.90). Text stays readable everywhere; edges are the first thing glare takes. No light direction has an edge problem as bad as G's.
+
+## Recommendation among all eight: **F « Affiche »**
+- **It answers the owner's ambition with the till rules intact.** No till on the market looks like a Swiss poster, and it is the most readable of the eight: ink at 18.4:1, the total at 118 px that the customer can read too, every text pair above 5.5:1 under the glare model except the signal-green key's label (3.54:1, still above the 3:1 large-text floor). It keeps the calm-colour rule: one colour, and it means "act".
+- **Nothing to misread:** one green, and it is « Encaisser »; the ticket is a table with labelled columns; banknote keys show « rendu / reste » in black on white. Its font (Alexandria) has measured tabular figures and an Arabic sibling.
+- **Cheapest to build and to run:** no shadow, no gradient, no blur, so it is fast in WebView2 on a low-end PC, and the closest to the Fluent digest (0 radius on edge-attached bars, borders not shadows, 3 px focus).
+- **The two costs to accept:** a size step for 7-digit totals, and the unit-price column dropped at 1024. Both are small layout rules, not rework.
+- **What it beats:** B was round 1's pick, but its font fails tabular figures (measured) and its blue frame goes against Fluent's large-surface caution; with a font swap it stays the safe identity choice. D is the boldest light-or-dark choice, but I wouldn't pick a dark till for a supérette with a glass door before a daylight test on the real screen. H's **drawer-ordered payment is worth keeping whatever the direction**: it is a layout idea, not a look. That is a separate decision (below).
+- **Pretty but wrong for an all-day till:** **G** (tiles dissolve in bright light at 1.27:1, blur is costly on shop PCs, newest-first contradicts the receipt); **E** (charming and the most Tunisian, but decorative colour and pattern all day, and two font families); **C** (already argued in round 1: the families take the meaning hues).
+
+## Texts (resource files): round 2
+| Resource key | FR | EN | New? (needs OK) |
+|---|---|---|---|
+| Checkout.Cart.NewestFirst (G only) | Le plus récent en haut | Newest first | yes |
+| Checkout.Cart.Col.Qty (F only) | Qté / kg | Qty / kg | yes |
+| Checkout.Cart.Col.Item (F only) | Article · {0} lignes | Item · {0} lines | yes |
+| Checkout.Cart.Col.UnitPrice (F only) | Prix (DT) | Price (DT) | yes |
+| Checkout.Cart.Col.Amount (F only) | Montant | Amount | yes |
+| Checkout.Cart.LabelShort (F only) | étiq. | label | yes (abbreviation of « Étiquette balance »: check cashiers read it) |
+| Checkout.Cart.Subtotal, Checkout.Cart.TicketDiscount (F splits the sub-line in two) | Sous-total · Remise sur le ticket | Subtotal · Ticket discount | no (existing texts, new layout) |
+| All other texts | as round 1 | | no |
+
+## Decisions needed from the product owner (round 2)
+1. **Which direction, among the eight?** Recommendation: **F**, with a size step for large totals. If you want a warmer identity, B with a font that has tabular figures (IBM Plex Sans or Noto Sans) is the safe alternative.
+2. **Fonts:** must have measured tabular figures. Recommendation: the chosen direction's font only if it passes (A, C, D, F, G, H pass; B fails; E's word font fails and uses Mada for money).
+3. **Payment laid out like the cash drawer (H's idea) in any direction?** Recommendation: yes, test it with the cashiers interviewed in `08 Meetings`: the banknote order matches the drawer the hand already knows. Cost: none beyond the layout.
+4. **Dark till (D):** only after a daylight test on the real screen in a shop with a glass door. Recommendation: don't pick D from a mockup.
+5. **Newest line first (G):** recommendation: no. The printed receipt is chronological, and the two must read the same.
+
+---
+
 ## Versions
 | Version | Date | Change | Feedback (who) |
 |---|---|---|---|
 | Round 1 | 2026-12-05 | Three directions × 7 states (Checkout ready and unknown barcode; Payment: choose, partial, typed, cash done, card done). Payment follows decision 4 and the lead's 2026-12-05 rules (card apart, method in words, inert spot after commit, partial tenders show the remainder). | — |
+| Round 2 | 2026-12-06 | Five more directions D–H × 2 states (ready, choose tender), Fluent 2 digest applied. No-violet rule: A's figue → caroube `#5B3A22`, C's indigo → charcoal `#1F2A33` and lavender « vrac » → clay; both re-measured and all 7 states re-rendered; file-wide audit finds no hue in 250–330°. Measured: Readex Pro (B) has no tabular figures. Comparison page now covers 8 directions with live contrast, glare model, tabular check, hue separation and violet audit. | — |
