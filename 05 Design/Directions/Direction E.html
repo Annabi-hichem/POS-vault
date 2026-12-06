@@ -6,19 +6,20 @@
 <title>Direction E · Médina · Millime</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Mada:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Direction E, « Médina » : whitewash sheets on sand, an indigo bar with a zellige frieze, and the ticket set in a doorway arch.
    The motif lives in the frame only (frieze + arch moulding). Terracotta and olive never touch a control or a message:
    red stays crimson and only appears inside the white sheet with an icon; the action green is a blue-green, never olive. */
 :root {
   --font: "El Messiri", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --figures: "Mada", "Segoe UI Variable Text", sans-serif;   /* El Messiri has no tabular figures (measured): every amount uses Mada */
   --sand: #E6D8C1;
   --chaux: #FBF7EF; --chaux-2: #F2EADB; --press: #EADFCB;
-  --line: #E0D3BC; --line-strong: #A8957A;
+  --line: #E0D3BC; --line-strong: #857258;
   --ink: #2B2118; --ink-2: #67563F; --ink-3: #9F8F7B;
   --indigo: #1F3A5F; --on-indigo: #FFFFFF; --on-indigo-2: #C9D6E6;
-  --terra: #A9573B; --olive: #6E7240;
+  --terra: #C48262; --olive: #8F9160;   /* kept light and dusty so they stay far from the crimson error and the action green */
   --go: #0F6B5A; --go-press: #0A5547; --go-ink: #FFFFFF;
   --err: #B0122C; --warn: #8A5A00;
   --r: 8px;
@@ -62,7 +63,7 @@ body.clean .stage { padding: 0; justify-content: flex-start; }
 .bar { grid-area: bar; margin: 0 -14px; position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0 14px 20px 20px; background: var(--indigo); color: var(--on-indigo); font-size: 17px; }
 .bar::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 20px; background-color: var(--sand);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='%23A9573B'%3E%3Crect x='4' y='4' width='12' height='12'/%3E%3Crect x='4' y='4' width='12' height='12' transform='rotate(45 10 10)'/%3E%3C/g%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%23E6D8C1'/%3E%3Crect x='26' y='6' width='8' height='8' fill='%236E7240' transform='rotate(45 30 10)'/%3E%3Cpath d='M0 .5h40M0 19.5h40' stroke='%23A9573B'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cg fill='%23C48262'%3E%3Crect x='4' y='4' width='12' height='12'/%3E%3Crect x='4' y='4' width='12' height='12' transform='rotate(45 10 10)'/%3E%3C/g%3E%3Ccircle cx='10' cy='10' r='2.6' fill='%23E6D8C1'/%3E%3Crect x='26' y='6' width='8' height='8' fill='%238F9160' transform='rotate(45 30 10)'/%3E%3Cpath d='M0 .5h40M0 19.5h40' stroke='%23C48262'/%3E%3C/svg%3E");
   background-size: 40px 20px; border-top: 2px solid var(--terra);
 }
 .brand { display: inline-flex; align-items: center; gap: 9px; }
@@ -139,6 +140,7 @@ body.clean .stage { padding: 0; justify-content: flex-start; }
 .t-big { font-size: 32px; font-weight: 700; line-height: 1.05; }
 .t-sub { font-size: 16px; color: var(--ink-2); display: flex; flex-direction: column; line-height: 1.2; margin-top: 4px; }
 .covers .t-sub b { color: var(--ink); }
+.l-amt, .l-detail, .tot .subl, .tot .main strong, .due strong, .t-a, .t-big, .t-sub b, .key .kp, .clock { font-family: var(--figures); }
 .t-sub b { font-weight: 500; }
 .covers .t-sub b { font-weight: 700; }
 .split { flex: none; border-top: 1px solid var(--line-strong); margin-top: 12px; padding-top: 24px; }

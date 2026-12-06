@@ -9,25 +9,27 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* Direction C, « Marché » : DELIBERATELY BREAKS the calm-colour rule (CLAUDE.md) so the cost can be judged.
-   Colour per quick-key family (light tints on keys, a solid chip on ticket lines), saturated indigo frame and displays.
+   Colour per quick-key family (light tints on keys, a solid chip on ticket lines), a charcoal frame and displays.
+   2026-12-06: no violet (product owner). The indigo became charcoal, the violet-tinted neutrals became cool greys,
+   and the « vrac » family moved from lavender to clay.
    How meaning stays distinct here: family colours are always LIGHT TINTS; meaning colours are always SOLID fills
    (green = main action, red banner = what was asked did not happen, amber banner = a device needs attention). */
 :root {
   --font: "Cairo", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --desk: #CFCAD8;
-  --night: #2B1D5E;       /* indigo de nuit: bar, displays (total, typed amount, change) */
-  --night-2: #3C2C78;
+  --desk: #CDD0D2;
+  --night: #1F2A33;       /* charbon de nuit: bar, displays (total, typed amount, change) */
+  --night-2: #2E3C47;
   --on-night: #FFFFFF;
-  --on-night-2: #CFC8EA;
-  --frame: #ECE9F3;
+  --on-night-2: #C9D4DC;
+  --frame: #E9ECEE;
   --sheet: #FFFFFF;
-  --sheet-2: #F5F3FA;
-  --press: #E4E0EF;
-  --line: #E1DDEA;
-  --line-strong: #ABA4BF;
-  --ink: #1A1530;
-  --ink-2: #514B66;
-  --ink-3: #8F89A3;
+  --sheet-2: #F4F6F7;
+  --press: #E1E5E8;
+  --line: #DDE2E5;
+  --line-strong: #A3ADB4;
+  --ink: #141C22;
+  --ink-2: #4D5963;
+  --ink-3: #8A949C;
   --go: #15803D; --go-press: #116A32; --go-ink: #FFFFFF;
   --err: #B42318;
   --warn: #F2B233; --warn-ink: #2E2000;
@@ -35,10 +37,10 @@
   --pain-t: #F5E1AE; --pain-i: #4A3500; --pain-c: #C08A12;
   --leg-t: #BCE5D5;  --leg-i: #0B3D2C;  --leg-c: #23936A;
   --fru-t: #F7C6D1;  --fru-i: #5C0F25;  --fru-c: #CC3A63;
-  --epi-t: #D5D1F3;  --epi-i: #29206A;  --epi-c: #5A4BC8;
+  --epi-t: #F0D5C2;  --epi-i: #4A2410;  --epi-c: #B5602F;
   --boi-t: #C8E0F5;  --boi-i: #0C3556;  --boi-c: #2E7CC0;
   --r: 14px;
-  --lift: 0 1px 0 rgb(43 29 94 / .18), 0 4px 10px -5px rgb(43 29 94 / .35);
+  --lift: 0 1px 0 rgb(20 30 40 / .18), 0 4px 10px -5px rgb(20 30 40 / .35);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -91,7 +93,7 @@ body.clean .till { box-shadow: none; }
 .till[data-w="1366"] { --w: 1366px; --side: 508px; }
 .till[data-w="1024"] { --w: 1024px; --side: 392px; }
 
-/* status bar: indigo band */
+/* status bar: charcoal band */
 .bar { grid-area: bar; display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 17px; padding-left: 4px; color: var(--on-night); }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: #FFFFFF; padding-right: 6px; --mark-ink: var(--night); }
 .brand svg { width: 28px; height: 28px; }
@@ -111,7 +113,7 @@ body.clean .till { box-shadow: none; }
 .ticket {
   grid-area: ticket; display: flex; flex-direction: column; min-height: 0; margin-top: 0;
   background: var(--sheet); border-radius: 16px; overflow: hidden;
-  box-shadow: 0 1px 2px rgb(43 29 94 / .08), 0 12px 28px -16px rgb(43 29 94 / .4);
+  box-shadow: 0 1px 2px rgb(20 30 40 / .08), 0 12px 28px -16px rgb(20 30 40 / .4);
 }
 .c-head { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 22px; min-height: 68px; flex: none; border-bottom: 1px solid var(--line); }
 .c-head .t { flex: 1; min-width: 0; }
@@ -152,7 +154,7 @@ body.clean .till { box-shadow: none; }
 .notice .btn { border-color: #FFFFFF; background: #FFFFFF; color: var(--err); }
 .notice .btn.quiet { background: transparent; color: #FFFFFF; }
 
-/* total: an indigo display band, readable from the customer's side */
+/* total: a charcoal display band, readable from the customer's side */
 .tot { flex: none; height: 100px; background: var(--night); color: var(--on-night); padding: 8px 22px 10px; display: flex; flex-direction: column; justify-content: center; }
 .tot .subl { font-size: 16px; color: var(--on-night-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tot .main { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
@@ -434,7 +436,7 @@ const pay = (o = {}) => o.due !== undefined
 /* ---------- states ---------- */
 const S = [
   { id: 'pret', g: 'Caisse', t: 'Prêt à encaisser',
-    cap: 'Une couleur par famille (boulangerie, légumes, fruits, vrac), reprise par une pastille sur chaque ligne du ticket. Le total s\'affiche sur un bandeau indigo, comme un afficheur.',
+    cap: 'Une couleur par famille (boulangerie, légumes, fruits, vrac), reprise par une pastille sur chaque ligne du ticket. Le total s\'affiche sur un bandeau anthracite, comme un afficheur.',
     html: () => bar() + ticket(FULL, { discount: DISCOUNT }) + quick() + pay() },
   { id: 'inconnu', g: 'Caisse', t: 'Code-barres inconnu',
     cap: 'Le prix de la règle enfreinte : l\'erreur doit passer en bandeau rouge plein pour ne pas se confondre avec la touche rose des fruits ou la pastille d\'une ligne.',
@@ -449,7 +451,7 @@ const S = [
     cap: 'Montant tapé à la main, affiché comme sur un afficheur : la caisse montre le rendu, puis « Valider » enregistre. On garde la confirmation : c\'est là que naissent les grosses erreurs.',
     html: () => bar() + ticket(FULL, { discount: DISCOUNT, lock: 1 }) + typedPanel(25000) + pay({ due: DUE }) },
   { id: 'rendu', g: 'Paiement', t: 'Vente enregistrée : espèces, rendu',
-    cap: 'Le moyen de paiement en toutes lettres, le rendu sur l\'afficheur indigo. Aucune touche là où étaient les billets : un double appui ne fait rien. « Réimprimer » est à gauche, sur le ticket.',
+    cap: 'Le moyen de paiement en toutes lettres, le rendu sur l\'afficheur anthracite. Aucune touche là où étaient les billets : un double appui ne fait rien. « Réimprimer » est à gauche, sur le ticket.',
     html: () => bar() + ticket(FULL, { discount: DISCOUNT, paid: 1 }) + donePanel('cash') + pay({ off: 1 }) },
   { id: 'carte', g: 'Paiement', t: 'Vente enregistrée : carte',
     cap: 'Payé par carte, écrit en clair pendant que le client est encore là : une erreur de moyen se voit tout de suite.',

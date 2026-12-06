@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Direction A, « Calcaire » : neutral limestone surfaces, one brand colour (figue) used sparingly.
+/* Direction A, « Calcaire » : neutral limestone surfaces, one brand colour (caroube) used sparingly.
    Colour for meaning only: green = the main action; red = what was asked did not happen; amber = a device needs attention. */
 :root {
   --font: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -22,7 +22,7 @@
   --ink: #1C1F24;
   --ink-2: #565B63;
   --ink-3: #8D9198;
-  --brand: #5A2A54;      /* figue: wordmark, focus, selected */
+  --brand: #5B3A22;      /* caroube (carob brown): wordmark, focus, selected. Replaced the plum « figue » on 2026-12-06 (no violet) */
   --go: #1D6B4C; --go-press: #165A3F; --go-ink: #FFFFFF;
   --err: #B3261E;
   --warn: #8C5A00;
@@ -38,7 +38,7 @@ body {
   font: 18px/1.35 var(--font); font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: #E4D3E0; color: var(--ink); }
+::selection { background: #E6D9CC; color: var(--ink); }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -422,7 +422,7 @@ const pay = (o = {}) => o.due !== undefined
 /* ---------- states ---------- */
 const S = [
   { id: 'pret', g: 'Caisse', t: 'Prêt à encaisser',
-    cap: 'Tout est scanné : le total se lit de loin, un seul bouton vert. La couleur de la marque (figue) ne sert qu\'au logo et au focus.',
+    cap: 'Tout est scanné : le total se lit de loin, un seul bouton vert. La couleur de la marque (caroube) ne sert qu\'au logo et au focus.',
     html: () => bar() + ticket(FULL, { discount: DISCOUNT }) + quick() + pay() },
   { id: 'inconnu', g: 'Caisse', t: 'Code-barres inconnu',
     cap: 'Code introuvable : rien n\'est ajouté, son d\'erreur. Le rouge ne sert qu\'à ça : ce qui a été demandé n\'a pas eu lieu.',
