@@ -140,7 +140,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Sprint 1","item":"Gate 1: scope, structure, dates","status":"done","owner":"You","note":"yes to all 2026-12-07; 14 h; 2026-12-07 → 2026-12-20"},
 {"area":"Sprint 1","item":"EF Core packages and dotnet-ef manifest (task 2)","status":"done","owner":"DevOps","note":"EF Core 10.0.15; on feat/data-spike"},
 {"area":"Sprint 1","item":"Data spike: triggers survive table rebuilds (task 3)","status":"done","owner":"Lead + test-engineer","note":"3 commits: 41f3f77 (mechanism), 8be6105 and ce2e5ed (the triggers now commit inside the rebuild's transaction, also on indexed tables: found by the reviewer, confirmed by a probe); runtime fault-injection test; 328 tests green"},
-{"area":"Sprint 1","item":"Merge the PR for feat/data-spike","status":"waiting on you","owner":"You","note":"reported merged 2026-12-07, but GitHub still shows main at 35d4bea and the branch open: check the merge went through; paste the updated description first"},
+{"area":"Sprint 1","item":"Merge the PR for feat/data-spike","status":"done","owner":"You","note":"PR #10 squash-merged 2026-12-08: main at c15ade1, content identical to ce2e5ed"},
 {"area":"Sprint 1","item":"Failing tests, sale and payment (task 4)","status":"done","owner":"Test-engineer","note":"72 test methods, 207 cases, written red first"},
 {"area":"Sprint 1","item":"Domain code: cart, VAT, discounts, cash settlement, finalisation (task 5)","status":"done","owner":"Lead","note":"/code-review high: 4 bugs fixed test-first (100 % discount stuck the cart; weighed line at 0; FiscalClock on Windows 1809; Exempt row above 0 %); 541 tests green; split into 3 branches, pushed"},
 {"area":"Sprint 1","item":"Open and merge the 3 sale PRs","status":"waiting on you","owner":"You","note":"feat/sale-vat-rates and feat/cash-settlement first, then feat/sale-cart (the lead merges main into it); descriptions ready in the scratchpad"},
@@ -202,7 +202,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "7 December 2026, 22:52";
+  const STAMP = "8 December 2026, 00:55";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
