@@ -31,7 +31,7 @@ updated: 2026-12-03
 | 5 | Checkout and payment screens end to end (scan, weigh, pay, print) | Mockups: Checkout, Payment | ? |  |  | draft |  |
 | 6 | Register session: open, cash in/out, X, close with Z report | BR-002, BR-010, **BR-014** (signed « Arrondi espèces » Z line, the Z cash identity, ADR-014 §8–§9), BR-012/013 (session open checks the fiscal profile); mockup: Close; inputs listed in [[Cash Register & Shifts]] (2026-12-07) | ? |  |  | draft |  |
 | 7 | Stock: goods receipt, stock adjustment (opening stock, counts), low-stock alerts, negative stock warning | ADR-005; mockups: Goods receipt, Stock alerts | ? |  |  | draft |  |
-| 8 | Users and PIN login screens, PIN rules and lockout, user management; backup settings and restore (recovery code, restore on a new PC) | ADR-009, ADR-011 §5; mockup: Login | ? |  |  | draft |  |
+| 8 | Users and PIN login screens, PIN rules and lockout, user management; backup settings and restore (recovery code, restore on a new PC) | ADR-009, ADR-011 §5; mockup: Login. *Note 2026-12-07 (Login V1.2): the « Redémarrer Millime » button needs the WPF host to restart itself (start a new process, then exit); no sprint holds that host work yet, and the button does nothing until it exists.* | ? |  |  | draft |  |
 
 **Label-scale PLU push:** after the first pilot ([[Feature Backlog]], decision 5).
 
