@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-05
+updated: 2026-12-07
 ---
 # Progress
 
@@ -7,10 +7,18 @@ updated: 2026-12-05
 > Dates after Sprint 0 are **indicative**: 2-week sprints back to back. The real dates follow the measured pace; the demo date is set at the end of Sprint 1.
 
 ## Sprint 1 (2026-12-07 → 2026-12-20)
-Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in one transaction; 14 h; refund first in Sprint 2. Plan and tests by name: [[Sprint 1]]. Next: tasks 2 (devops, EF Core packages) and 3 (data spike), each on its own branch once you give the go.
+Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in one transaction; 14 h; refund first in Sprint 2. Plan and tests by name: [[Sprint 1]].
+
+**Checkpoint 2026-12-07 (evening): tasks 2–5 done.**
+- Tasks 2–3, `feat/data-spike`: 3 commits (41f3f77, 8be6105, ce2e5ed). The append-only triggers now commit inside the rebuild's own transaction, also on indexed tables; the reviewer found the indexed case and a probe confirmed it. 328 tests green. **Reported merged; GitHub still shows it open** (main at 35d4bea): to check.
+- Task 4: 72 failing test methods (207 cases) written first.
+- Task 5: domain code, `/code-review high` (4 bugs fixed test-first), 541 tests green, split into 3 PRs pushed: `feat/sale-vat-rates`, `feat/cash-settlement`, then `feat/sale-cart` (contains the other two).
+- Next: task 6 (schema), after the 2026-12-08 decisions on RC/RNE and VAT-code storage, which must land before its first migration.
 
 ## Waiting on the product owner
 Only you can do these. Oldest first.
+- [ ] **Merge the PRs (2026-12-07):** check that `feat/data-spike` is really merged (last commit ce2e5ed; paste the updated description); open the 3 sale PRs and merge `feat/sale-vat-rates` and `feat/cash-settlement` first, then the lead merges main into `feat/sale-cart`.
+- [ ] **Decide on 2026-12-08** (fiscal items: overnight wait done; the reviewer's final recheck of the ADR notes and Login V1.2 first, paused tonight by the usage limit). In this order: (1) RC or RNE, recommendation (b) remove the field (law 2018-52; [[Legal & Fiscal Compliance]]); (2) VAT codes stored as `STD`/`R13`/`R7`/`EXEMPT`; (3) the ADR-009 notes (marker, restore with WAL files, startup probe with free-space check, append-only migration rules, pilot gate), ADR-012 §5/§6 (a right PIN also locks when the login can't be recorded; 100 MB margin), ADR-008 §4 scanner rule; (4) the ADR-013 §4 PROD-022 note and the Data Model v5 parts; (5) Login V1.2 Q1–Q10 ([[Login]]). Items 1–2 must land before Sprint 1 task 6's migration.
 - [x] ~~**Decide ADR-014 (cash rounding) and ADR-013**~~ **accepted 2026-12-07** ("yes to all" on the acceptance sheet, after the overnight wait and the reviewer's recheck). Sprint 1 is unblocked. Change lists applied 2026-12-07 (architect: BR-012/013/014, Data Model v4, flows, dated notes; product analyst: Receipts & Printing v0.6, PROD-001, Users & Roles v0.4, Payments, Feature Backlog C1–C5, Cash Register inputs for Sprint 6; designer: Receipt, Checkout, Directions notes); reviewer: ready for Sprint 1 planning; its fixes applied the same day. **Open:** the designer's edit adding the Shop settings and First-run setup screens (Sprint 3) to UI-UX Principles was refused by a permission check: you add the two rows, or allow a narrower edit. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*
 - [x] ~~**GitHub settings (Sprint 0 task 8)**~~ done 2026-12-06: squash merging only, PR title + description as the default message, automatically delete head branches, Dependabot alerts and security updates on.
 - [x] ~~**Sprint 0 actual hours**~~ ≈ 15 h in total vs 14.25 estimated (+5 %), 2026-12-06. Sprint 1 keeps the 14 h planned per sprint.
@@ -33,13 +41,15 @@ Only you can do these. Oldest first.
 - [ ] **Install Node.js** before the mockup work, for Playwright MCP.
 
 ## Teams (daily standup)
-*Checkpoint 2026-12-05.*
-- **Code:** `main` up to date, no open branch, working tree clean.
-- **Vault:**
-  - ADR-011, 012, 013 proposed;
-  - shop 01 facts of 2026-12-05 recorded;
-  - business model, Open Questions and this note updated;
-  - hardware brainstorm reviewed.
+*Checkpoint 2026-12-07 (evening). The table below is from 2026-12-05 except where noted.*
+- **Code:** `main` at 35d4bea; open on GitHub: `feat/data-spike` (3 commits), `feat/sale-vat-rates`, `feat/cash-settlement`, `feat/sale-cart`; both worktrees clean (`D:\Dev\POS` on `feat/sale-cart`, `D:\Dev\POS.data-spike`).
+- **Today's agent rounds (all reported, reviewed):**
+  - product analyst: the 11 Products & Inventory decisions recorded (spec, MVP Scope, Feature Backlog, RCPT-002);
+  - architect: three rounds on the ADR-009 notes (marker, restore, startup probe, migration rules), Data Model v5–v6, Sale finalisation failure cases, ADR-013 §4, ADR-007, ADR-008 §4, ADR-012 §5/§6, Architecture Overview startup sequence;
+  - designer: Login V1.1 → V1.2 after two reviews (52 states);
+  - compliance: RC or RNE (law 2018-52), grades corrected after review, accountant Q5d;
+  - reviewer: six reviews; the final recheck stopped on the usage limit and resumes after the reset.
+- **Waiting on the lead:** analyst round (Login spec gaps S1–S17, PROD-003 scale code, backlog items) after the 2026-12-08 decisions; one line in Sale finalisation l.324 (architect).
 
 | Team | Owner | Writes to | Current work | Status | Next |
 |---|---|---|---|---|---|
@@ -74,8 +84,19 @@ gantt
 ```
 
 ## Status by area
-### Current sprint: Sprint 0 (walking skeleton)
-**Closed 2026-12-06: tasks 9 of 9, Gate 2 passed, ≈ 15 h actual vs 14.25 estimated.** Next: Sprint 1, once ADR-013 and ADR-014 are accepted. Details in [[Sprint 0]].
+### Current sprint: Sprint 1 (sell a ticket, saved append-only)
+| # | Task | Status |
+|---|---|---|
+| 1 | Gate 1 | done 2026-12-07 |
+| 2–3 | EF Core packages; data spike | done; `feat/data-spike`, merge to confirm |
+| 4 | Failing tests, sale and payment | done |
+| 5 | Domain code | done; 3 PRs pushed |
+| 6 | Schema | to do, after the 2026-12-08 decisions |
+| 7 | Transactions | to do (cut line: moves to Sprint 2 if late) |
+| 8 | README fixes | to do |
+
+### Previous sprint: Sprint 0 (walking skeleton)
+**Closed 2026-12-06: tasks 9 of 9, Gate 2 passed, ≈ 15 h actual vs 14.25 estimated.** Details in [[Sprint 0]].
 
 | # | Task | Status |
 |---|---|---|
@@ -90,32 +111,34 @@ gantt
 | Sprint | Status |
 |---|---|
 | D1 design block | done 2026-12-03 |
-| 0 | in progress |
-| 1–8 | planned, not estimated (Sprint 1 is estimated after Sprint 0's actual hours and the ADR acceptances) |
+| 0 | done 2026-12-06 |
+| 1 | in progress (2026-12-07 → 2026-12-20), 14 h |
+| 2–8 | planned, not estimated; pilot gate (5 restore and migration tests) in the [[Sprint Plan]] |
 
 ### ADRs ([[ADR Index]])
 | Status | ADRs |
 |---|---|
-| Accepted | 001–012 (011 and 012 on 2026-12-06) |
-| Proposed | 013 (written 2026-12-05), 014 cash rounding (written and reviewed 2026-12-06; 4 choices for you; decide before or with 013; earliest acceptance 2026-12-07) |
+| Accepted | 001–014 (013 and 014 on 2026-12-07) |
+| Proposed dated notes | ADR-007 (`Users/` folder, OK given), ADR-008 §4, ADR-009 §1–§4, ADR-012 §5/§6, ADR-013 §4 (PROD-022): decide 2026-12-08 |
 
 ### Mockups ([[UI-UX Principles]] screen inventory)
 | Screen | Sprint | Status |
 |---|---|---|
-| Visual direction (all screens) | — | round of 3 directions running (2026-12-05) |
+| Visual direction (all screens) | — | G3 chosen 2026-12-06 |
 | Receipt | 2 | **V1.3 validated 2026-12-07** (V1.2 validated 2026-12-06); spec v0.5 → v0.6 after ADR-014 acceptance (decision 10, K–M, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatch table) |
-| Checkout (early, for shop 01 feedback) | 5 | v1.1 content; redrawn in the chosen direction |
+| Checkout and Payment | 5 | **V2.3 validated 2026-12-06**; the next version records Login Q8a/Q8b |
 | Device settings | 2–4 | to do |
 | Product management | 3 | to do |
 | Payment | 5 | to do |
 | Register / Z | 6 | to do |
 | Goods receipt, Low stock | 7 | to do |
-| Login, Backup | 8 | to do |
+| Login and users | 8 | **V1.2** (2026-12-07, after two reviews); final recheck pending; Q1–Q10 for you on 2026-12-08 |
+| Backup, Startup failure | 8 | to do (Startup failure gets a "can't write to the disk" cause, ADR-009 §2 note) |
 
 ### Outside actions
 | Action | Status | Needed by |
 |---|---|---|
-| Accountant (Q1, Q14, Q15, Q18, Q19) | to do | Q14/Q15 before Sprint 1 (or tests ship on the named assumption); Q1 before any pilot |
+| Accountant (Q1, Q14, Q15, Q18, Q19; new Q5d on RC/RNE) | to do | Q14/Q15 (tests ship on the named assumption until then); Q1, Q5d (iii), and (i)–(ii) if the register field is removed, before the pilot |
 | Return visit to shop 01 | to do; no date yet | the Sprint 2 kickoff (printer), the Sprint 4 kickoff (scale labels) |
 | Hardware purchase | models chosen in the brainstorm; timing to decide | the Sprint 2 kickoff (recommended) |
 | Name checks for "Millime" (INNORPI, domains) | to do | before any public use |
