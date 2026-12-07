@@ -20,6 +20,7 @@ updated: 2026-12-07
 - [ ] **Stock adjustment** (manager, audited): one movement type that covers opening stock and stock counts *(added 2026-12-03, Team review decision 12)*
 - [ ] **Goods receipt (purchase entry) screen:** product, quantity, optional cost price; creates stock movements *(added 2026-12-03, interview 01)*
 - [ ] **Low-stock alerts:** minimum quantity per product, plus a "to reorder" list *(added 2026-12-03, interview 01)*
+- [ ] **Stock list:** the active products with their stock and minimum, no cost price, « non compté » for a product not yet counted; Cashier and Manager (`StockView`) *(added 2026-12-07, product owner, [[Products & Inventory]] STOCK-004, decision 10)*
 - [ ] **Users:** cashier and manager roles, PIN login
 - [ ] **Back office inside the till** for a single offline shop (ADR-002): products, prices, users, the Z report history
 - [ ] **Works fully offline**, with a local SQLite database and a backup
@@ -36,6 +37,7 @@ updated: 2026-12-07
 - [ ] Invoices from the till (any customer who asks) and e-invoicing (El Fatoora). *2026-12-06:* the pilot uses a **numbered paper invoice book**, a named compromise (decided 2026-12-06, confirmed 2026-12-07 after the overnight wait): see "Invoice on request (2026-12-06)" below
 - [ ] **Network label scale (Wi-Fi) PLU push**: after the first pilot *(moved 2026-12-03, Team review decision 5: n = 0, protocol risk)*
 - [ ] Customer display
+- [ ] **Previous goods receipts** (read-only list): *moved 2026-12-07 (product owner, [[Products & Inventory]] STOCK-016, decision 11)*; a wrong receipt is corrected by a stock count. [[Feature Backlog]], with its trigger
 - [ ] Cash drawer and catalogue CSV import: **decide after interviews 02–03** (Team review decision 12)
 - [ ] Training mode *(Team review decision 11)*
 - [ ] Arabic UI (ADR-004)
@@ -49,6 +51,8 @@ updated: 2026-12-07
 | Move the **customer credit book (*carnet*)** into the MVP | Interview 01: sells on credit | proposed. **Wait for 2 more interviews** before deciding |
 | Label-scale PLU push moved out of the MVP, to after the first pilot | No scale seen in any interview (n = 0); protocol documentation risk (ADR-008) | ✅ accepted 2026-12-03 (Team review decision 5) |
 | Stock adjustment added (opening stock, counts) | Without opening stock, low-stock alerts are wrong from day one (Team review #35) | ✅ accepted 2026-12-03 (Team review decision 12) |
+| Stock list added (STOCK-004) | Not from an interview: `StockView` already grants "stock levels" to both roles ([[Users & Roles]], Permission matrix), and it is the only place a product « non compté » shows ([[Products & Inventory]], STOCK-003). Evidence of the need: n = 0 | ✅ agreed 2026-12-07 (product owner, [[Products & Inventory]] decision 10) |
+| Previous goods receipts (STOCK-016) left out, to the backlog | Never in the list above; written in the [[Products & Inventory]] spec, then moved out. Evidence of the need: n = 0 | ✅ agreed 2026-12-07 (product owner, [[Products & Inventory]] decision 11) |
 | Move the **cash drawer** into the MVP (catalogue import unchanged) | Shop 01 bought a drawer (n = 1, 2026-12-05); low cost through the printer | **proposed, conditional** 2026-12-05: only if an RJ11 drawer used daily on an ESC/POS receipt printer is seen. See "Proposed change 2026-12-05" below |
 
 ## MVP acceptance scenario
