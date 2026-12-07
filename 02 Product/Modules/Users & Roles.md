@@ -21,6 +21,8 @@ Say **who may do what** at the till, what the user sees when they may not, and w
 
 Sprint 1 needs the **permission matrix**, the **override rules**, the **Manager PIN check** behind an override, and the **audit log** at domain level (sale, discounts, voids, refunds, manual weight). Login screens, PIN rules, lockout and the recovery code are built in Sprint 8 ([[Sprint Plan]]).
 
+> *Note 2026-12-07 (Sprint 1 gate 1 passed, product owner "yes to all"; [[Sprint 1]]):* Sprint 1 keeps only ADR-012 §2's **`Authorization`**: the value, the re-check at finalisation, one use per Id, and `ApprovedById`. **`PermissionService`, the permission matrix, the Manager PIN check (USER-029) and the audit log move to Sprint 3.** This overrides the paragraph above, the 0.2 changelog's "Manager PIN check (USER-029) moved to Sprint 1", and the Sprint 1 row of "Delivery by sprint" until this spec's next version realigns them.
+
 **What to validate now and what later:**
 - **Validate now:** Roles, Permission matrix, Manager override at checkout, Audit log. Sprint 1 code depends on them.
 - **Re-validate at the Sprint 8 kickoff:** Login and PIN, Recovery code, and the restore guard. They are built in Sprint 8, and interviews 02–03 and the pilot set-up may change them before then.

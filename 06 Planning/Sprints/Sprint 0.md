@@ -118,7 +118,7 @@ Each PR stays under 400 changed lines. The order follows the dependencies: CI ne
 - **Done:** tasks 1–9 (PR #1–#7); Gate 2 passed, all six checks (2026-12-06).
 - **Carried over:**
   - `docs/README.md` still says `Strings.fr.resx` and `net10.0-windows` (a `docs/` branch);
-  - named compromises moved to Sprint 1: `till.json` replaces `--culture`; logging and a crash log.
+  - named compromises moved to Sprint 1: `till.json` replaces `--culture`; logging and a crash log. *Note 2026-12-07: moved again, to **Sprint 2**, at Sprint 1 gate 1 (the till first needs settings and a log there; [[Sprint 1]], "Moved out").*
 - **Estimate vs actual (h):** 14.25 estimated, **≈ 15 actual** (+5 %, product owner's total; not split per task). Hour estimates held for the first sprint, so Sprint 1 keeps 14 h planned of 20 h capacity. Not counted: the design and decision work that ran beside the sprint (ADR-011 to 014, research, mockups). If it continues during Sprint 1 it eats the same 20 h; that is the first thing to measure at Sprint 1's end.
 - **What went wrong:**
   - PRs #1–#7 went in as **merge commits**, because task 8 (squash only) came last. It should have been first: a repo setting costs minutes and every PR before it is a permanent exception in `main`'s history.

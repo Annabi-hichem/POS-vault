@@ -126,6 +126,7 @@ flowchart TB
 ## Startup sequence
 1. **Single instance:** a second copy of the app on the same PC exits (two writers would race for ticket numbers).
 2. **Read `till.json`** from `%LocalAppData%\PosData\`. Missing → first-run setup (store, till codes, first manager). *(Bootstrap file proposed in Team review #8, Sprint 1 scope.)*
+   - *Note 2026-12-07 (Sprint 1 gate 1, question 1):* `till.json` and logging moved to **Sprint 2**. Sprint 1 has no `Pos.Till` → `Pos.Data` reference (gate 2, check 5): the database runs only in tests. Sprint 1 feature folders: `Fiscal/`, `Sales/`, `Payments/`, `Register/`, `Shop/`, `Products/`, the same names in `Pos.Domain` and `Pos.Data` (gate 1, question 2; [[ADR-007 Solution structure]]).
    - **Open point, designed with restore in Sprint 8:** after a disk failure, a new PC has no `till.json`. First-run setup should also offer « Restaurer une sauvegarde », taking the TillId and the store and till codes from the backup ([[ADR-012 Users roles and permissions]] §8).
 3. **Data path guard:** refuse to start if the data path is inside the app folder (ADR-011 §5).
 4. **Open the database**, `PRAGMA quick_check`. Failure → no selling; offer a restore (ADR-009 §2). How the restore authenticates is an open question settled with the restore flow in Sprint 8 ([[ADR-012 Users roles and permissions]] §8).

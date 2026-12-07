@@ -6,6 +6,9 @@ updated: 2026-12-05
 > One page to follow the project. Updated at every sprint event, like the [[Sprint Plan]] (start, gate 1, gate 2, end), and when an item below changes.
 > Dates after Sprint 0 are **indicative**: 2-week sprints back to back. The real dates follow the measured pace; the demo date is set at the end of Sprint 1.
 
+## Sprint 1 (2026-12-07 → 2026-12-20)
+Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in one transaction; 14 h; refund first in Sprint 2. Plan and tests by name: [[Sprint 1]]. Next: tasks 2 (devops, EF Core packages) and 3 (data spike), each on its own branch once you give the go.
+
 ## Waiting on the product owner
 Only you can do these. Oldest first.
 - [x] ~~**Decide ADR-014 (cash rounding) and ADR-013**~~ **accepted 2026-12-07** ("yes to all" on the acceptance sheet, after the overnight wait and the reviewer's recheck). Sprint 1 is unblocked. Change lists applied 2026-12-07 (architect: BR-012/013/014, Data Model v4, flows, dated notes; product analyst: Receipts & Printing v0.6, PROD-001, Users & Roles v0.4, Payments, Feature Backlog C1–C5, Cash Register inputs for Sprint 6; designer: Receipt, Checkout, Directions notes); reviewer: ready for Sprint 1 planning; its fixes applied the same day. **Open:** the designer's edit adding the Shop settings and First-run setup screens (Sprint 3) to UI-UX Principles was refused by a permission check: you add the two rows, or allow a narrower edit. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*

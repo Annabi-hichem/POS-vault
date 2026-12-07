@@ -174,8 +174,9 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
 {"area":"Outside","item":"Name checks for « Millime » (INNORPI, domains)","status":"to do","owner":"You","note":"before any public use"},
 {"area":"Outside","item":"Install Node.js","status":"to do","owner":"You","note":"Playwright, Sprint 2"},
-{"area":"Roadmap","item":"Sprint 1: sell a ticket (domain)","status":"to do","owner":"Team","note":"unblocked 2026-12-07; reviewer: ready for planning; plan drafted on your go"},
-{"area":"Roadmap","item":"Sprint 2: receipt printer","status":"to do","owner":"Team","note":""},
+{"area":"Roadmap","item":"Sprint 1: sell a ticket, saved append-only","status":"in progress","owner":"Team","note":"2026-12-07 → 2026-12-20; gate 1 passed (yes to all); 14 h; next: EF Core packages and the data spike"},
+{"area":"Roadmap","item":"Go for the first Sprint 1 branches (tasks 2 and 3)","status":"waiting on you","owner":"You","note":"chore/ef-core-packages (devops) and feat/data-spike (lead + test-engineer)"},
+{"area":"Roadmap","item":"Sprint 2: refund first, then the receipt printer","status":"to do","owner":"Team","note":"also till.json, logging, backup before migration, money formatter (≈ 8 h before printer work)"},
 {"area":"Roadmap","item":"Sprint 3: scanner and products","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 4: scales","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 5: checkout and payment","status":"to do","owner":"Team","note":""},
@@ -186,7 +187,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "7 December 2026, 00:56";
+  const STAMP = "7 December 2026, 06:59";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };

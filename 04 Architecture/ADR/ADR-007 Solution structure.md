@@ -68,6 +68,7 @@ flowchart TD
   - `tests/Pos.Domain.Tests/Architecture/` checks the rules: no floating-point type in the Domain public API (BR-003), and Domain references nothing but the base library. *This adds a test to the dependency rule above*, because a project reference alone doesn't stop someone adding one.
   - **No empty folders in advance**; `Users/` only after [[ADR-012 Users roles and permissions]] is accepted.
   - The tree and the rules are also in the repo's `docs/README.md`.
+  - *Note 2026-12-07 (Sprint 1 gate 1, question 2, product owner):* Sprint 1 adds `src/Pos.Data` (`net10.0`, references `Pos.Domain` only) and `tests/Pos.Data.Tests`. Feature folders, the same names in `Pos.Domain` and `Pos.Data`: `Fiscal/`, `Sales/`, `Payments/`, `Register/`, `Shop/`, `Products/`; plus `Pos.Data/Migrations/`. The refund joins `Sales/` in Sprint 2 and moves to `Sales/Refunds/` only past about 10 files.
 - *Note 2026-12-05 (Sprint 0 task 7):* `Pos.Till` targets `net10.0-windows10.0.17763.0` (Windows 10 1809 or later), not plain `net10.0-windows`.
   - **Why:** BlazorWebView's WPF control in .NET 10 (`WebView2CompositionControl`) calls Windows graphics APIs through `Microsoft.Windows.SDK.NET`, which ships only for a Windows 10 target.
   - With `net10.0-windows` the till crashed when the window first showed (FileNotFoundException, found by running it).
