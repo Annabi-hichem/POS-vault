@@ -137,6 +137,12 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Sprint 0","item":"Gate 2 manual checks","status":"done","owner":"You","note":"all six passed 2026-12-06"},
 {"area":"Sprint 0","item":"Bilan and retro","status":"done","owner":"Lead","note":"≈ 15 h vs 14.25 estimated; Sprint 0 closed 2026-12-06"},
 {"area":"Sprint 0","item":"Confirm Dependabot alerts are on","status":"done","owner":"You","note":"alerts and security updates on, 2026-12-06"},
+{"area":"Sprint 1","item":"Gate 1: scope, structure, dates","status":"done","owner":"You","note":"yes to all 2026-12-07; 14 h; 2026-12-07 → 2026-12-20"},
+{"area":"Sprint 1","item":"EF Core packages and dotnet-ef manifest (task 2)","status":"done","owner":"DevOps","note":"EF Core 10.0.15; on feat/data-spike"},
+{"area":"Sprint 1","item":"Data spike: triggers survive table rebuilds (task 3)","status":"done","owner":"Lead + test-engineer","note":"spike caught a real bug (triggers dropped by EF's rebuild), fixed; code review: recursive_triggers, MissingTriggers check; 325 tests green; commit 41f3f77 pushed"},
+{"area":"Sprint 1","item":"Open and merge the PR for feat/data-spike","status":"waiting on you","owner":"You","note":"GitHub CLI not installed: open it from the compare link, description ready; or install gh (winget install GitHub.cli)"},
+{"area":"Sprint 1","item":"Failing tests, sale and payment (task 4)","status":"to do","owner":"Test-engineer","note":"next, after the spike PR is merged"},
+{"area":"Sprint 1","item":"Domain, schema, transactions (tasks 5–7)","status":"to do","owner":"Lead + test-engineer","note":"cut line: task 7 moves whole to Sprint 2 if late"},
 {"area":"Decisions","item":"ADR-001 to ADR-010","status":"done","owner":"You","note":"accepted"},
 {"area":"Decisions","item":"Accept ADR-011","status":"done","owner":"You","note":"accepted 2026-12-06; BR-004, BR-010, BR-011"},
 {"area":"Decisions","item":"Accept ADR-012","status":"done","owner":"You","note":"accepted 2026-12-06"},
@@ -148,7 +154,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Decisions","item":"Accept ADR-013 shop fiscal settings","status":"done","owner":"You","note":"accepted 2026-12-07 (13.1–13.6); Sprint 1 unblocked"},
 {"area":"Decisions","item":"Confirm the paper invoice book for the pilot","status":"done","owner":"You","note":"confirmed 2026-12-07"},
 {"area":"Decisions","item":"Apply the ADR-013/014 change lists","status":"done","owner":"Architect + Product analyst + Designer","note":"2026-12-07: BR-012/013/014, Data Model v4, flows, spec v0.6, PROD-001, backlog C1–C5, Sprint 6 inputs; reviewed, fixes applied"},
-{"area":"Design","item":"Add Shop settings and First-run setup screens to the inventory (Sprint 3)","status":"waiting on you","owner":"You","note":"designer's edit refused by a permission check: you add the two rows, or allow a narrower edit"},
+{"area":"Design","item":"Screen inventory: add Shop settings and First-run setup (Sprint 3), set the validated statuses","status":"waiting on you","owner":"You","note":"refused twice by a permission check (designer, then lead, 2026-12-07): you edit UI-UX Principles, or add a permission rule for it"},
 {"area":"Design","item":"Visual directions A–H, G2, G3","status":"done","owner":"Designer","note":"G3 chosen 2026-12-06"},
 {"area":"Design","item":"Checkout and Payment V2.3 in G3","status":"done","owner":"Designer","note":"validated 2026-12-06"},
 {"area":"Design","item":"Brand-blue line in CLAUDE.md","status":"waiting on you","owner":"You","note":"edit refused by a permission check; you add it or allow it"},
@@ -157,7 +163,8 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Compliance","item":"VAT code labels checked against the VAT Code","status":"done","owner":"Compliance","note":"2026-12-06, reviewed: art. 7 names no rate category; labels from the law decided (V.2); 2026 rates 🟡, Q11 stays a pilot gate"},
 {"area":"Decisions","item":"VAT labels from the law and receipt VAT block by rate (V.1, V.2)","status":"done","owner":"You","note":"yes 2026-12-06; spec v0.6 and dated notes (BR-007, Data Model, ADR-010 §5) after acceptance"},
 {"area":"Design","item":"Receipt mockup V1.3 (VAT rows grouped by rate)","status":"done","owner":"Designer","note":"validated 2026-12-07; the Sprint 2 reference"},
-{"area":"Design","item":"All other screens in G3","status":"to do","owner":"Designer","note":"products, register/Z, goods receipt, low stock, login, settings, backup"},
+{"area":"Design","item":"Login and users mockup V1 (G3)","status":"in progress","owner":"Designer","note":"started 2026-12-07 from Users & Roles v0.4; first of the remaining screens, one spec-backed screen at a time"},
+{"area":"Design","item":"Remaining screens in G3, in sprint order","status":"to do","owner":"Designer","note":"each after its spec: products, shop settings, first-run (Sprint 3); register/Z (6); goods receipt, low stock (7); backup (8)"},
 {"area":"Product","item":"Receipts & Printing spec v0.5","status":"done","owner":"Product analyst","note":"decisions 1–9 written; reviewed"},
 {"area":"Product","item":"6 receipt decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
 {"area":"Product","item":"3 flow decisions","status":"done","owner":"You","note":"all yes 2026-12-06"},
@@ -165,6 +172,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Product","item":"Decisions H (hidden VAT code) and I (colons on receipt rows)","status":"done","owner":"You","note":"both yes 2026-12-06; written into PROD-001 and Receipts v0.5"},
 {"area":"Product","item":"Decision J (long cashier name)","status":"done","owner":"You","note":"yes 2026-12-06: the name wraps under « Servi par : », no length limit"},
 {"area":"Product","item":"Receipts & Printing spec v0.6","status":"done","owner":"Product analyst","note":"after acceptance 2026-12-07: ADR-014 changes, J, K–M, V.1–V.2, VAT fallback, quantity-1 refund line, hyphen minus, V1.2 mismatches"},
+{"area":"Product","item":"Products & Inventory spec v0.1","status":"in progress","owner":"Product analyst","note":"started 2026-12-07; feeds the Product management (Sprint 3) and stock (Sprint 7) mockups; then the reviewer"},
 {"area":"Product","item":"Payments spec","status":"to do","owner":"Product analyst","note":"by Sprint 5"},
 {"area":"Compliance","item":"Verify three AI legal reports","status":"done","owner":"Compliance","note":"2026-12-06; grocery outside NACEF; invoice on request mandatory; no 0 % rate"},
 {"area":"Compliance","item":"Review fixes: grades, quotes, Q24 wording","status":"done","owner":"Compliance","note":"2026-12-06; question list ready for the call"},
@@ -174,9 +182,9 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
 {"area":"Outside","item":"Name checks for « Millime » (INNORPI, domains)","status":"to do","owner":"You","note":"before any public use"},
 {"area":"Outside","item":"Install Node.js","status":"to do","owner":"You","note":"Playwright, Sprint 2"},
-{"area":"Roadmap","item":"Sprint 1: sell a ticket, saved append-only","status":"in progress","owner":"Team","note":"2026-12-07 → 2026-12-20; gate 1 passed (yes to all); 14 h; next: EF Core packages and the data spike"},
-{"area":"Roadmap","item":"Go for the first Sprint 1 branches (tasks 2 and 3)","status":"waiting on you","owner":"You","note":"chore/ef-core-packages (devops) and feat/data-spike (lead + test-engineer)"},
-{"area":"Roadmap","item":"Sprint 2: refund first, then the receipt printer","status":"to do","owner":"Team","note":"also till.json, logging, backup before migration, money formatter (≈ 8 h before printer work)"},
+{"area":"Roadmap","item":"Sprint 1: sell a ticket, saved append-only","status":"in progress","owner":"Team","note":"2026-12-07 → 2026-12-20; gate 1 passed; 14 h; tasks 2–3 done; next: failing sale and payment tests (task 4)"},
+{"area":"Decisions","item":"Accept the ADR-009 §3 note: every migration recreates the triggers","status":"waiting on you","owner":"You","note":"proposed 2026-12-07 by the architect; reviewer next; accept tomorrow, after the PR is merged"},
+{"area":"Roadmap","item":"Sprint 2: refund first, then the receipt printer","status":"to do","owner":"Team","note":"also till.json, logging, backup before migration with the missing-trigger startup check, money formatter (≈ 8 h before printer work)"},
 {"area":"Roadmap","item":"Sprint 3: scanner and products","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 4: scales","status":"to do","owner":"Team","note":""},
 {"area":"Roadmap","item":"Sprint 5: checkout and payment","status":"to do","owner":"Team","note":""},
@@ -187,7 +195,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "7 December 2026, 06:59";
+  const STAMP = "7 December 2026, 12:08";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
