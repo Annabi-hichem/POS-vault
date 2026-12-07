@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Legal & Fiscal Compliance
 
@@ -37,6 +37,9 @@ Items 2 and 3 above are now backed by official texts. Details and quotes: [[#Res
 - **New: retention 10 years ✅** (law 96-112 art. 25, JORT); invoices at least 3 years (law 2015-36 art. 33).
 - **New: displayed price = cash price, all taxes included ✅** (law 2015-36 art. 29). Confirms ADR-010 A1. It also bears on ADR-014. Our reading of « prix au comptant » is a cash price as opposed to a credit price, not a price exact to the millime, so art. 29 neither allows nor forbids rounding (✅ (reading)); it is the text to weigh against rounding cash **up** (Q16f).
 - **No new no-go** for grocery / supérette retail.
+
+### Summary update 2026-12-07 (trade register)
+- **« Registre de commerce » is outdated.** Law 2018-52 (JORT n° 89, 06/11/2018, ✅) repealed law 95-44 on the registre du commerce (art. 64), replaced the old registration numbers (art. 62) and made the **tax identifier the enterprise's single identifier** (art. 14). The commercial register lives on as a sub-register of the RNE (art. 8). Invoices must show the RNE number (art. 50, fine 250–10 000 DT, art. 58); whether a till ticket must is open (Q5d). Not a no-go. Details: [[#Trade register: RC or RNE (added 2026-12-07)]].
 
 ## Research round 2026-12-06 (three AI reports, verified)
 > **Inputs:** three AI research reports (ChatGPT, Gemini, Claude), kept unchanged as unverified input in `03 Domain/Research inputs/` ([[2026-12-06 ChatGPT]], [[2026-12-06 Gemini]], [[2026-12-06 Claude]]). The reports are **not sources**. Every row below was re-read in the source named, on 2026-12-06, and quoted in the original language. A row that could not be opened stays ⚠️, whatever the reports said.
@@ -143,7 +146,7 @@ Items 2 and 3 above are now backed by official texts. Details and quotes: [[#Res
 | Forfaitaires are outside the art. 18 II invoice duty (all three). | Follows from the art. 18 II wording quoted in R8 (« autres que ceux soumis au régime forfaitaire »). | ✅ (reading) |
 | Cash payments of 5 000 DT or more: 20 % fine, minimum 2 000 DT (CDPF art. 83 ter, LF 2023 art. 60; ChatGPT); plus an 8 % seller fine (Gemini). Claude instead reports LF 2026 repealing LF 2019 art. 45, a different rule on property and vehicle sales. | Not read (lois.tn page not found). Rarely relevant to a grocery till. | ⚠️ (Q31) |
 | Penalties for NACEF breaches: CDPF art. 94 (Gemini, press). | Not read. | ⚠️ (unchanged) |
-| Matricule fiscal format `1234567/A/M/000` (Gemini, Claude). | Vendor and consultancy pages only. | ⚠️ |
+| Matricule fiscal format `1234567/A/M/000` (Gemini, Claude). | Vendor and consultancy pages only. *2026-12-07:* the structure (13 characters: 7 digits, key, VAT code, category, 3-digit establishment) is now 🟡 from a Ministry of Finance document; separators and code values still ⚠️. See [[#Trade register: RC or RNE (added 2026-12-07)]]. | ⚠️ (structure 🟡) |
 | Credit notes must carry the original invoice's number and date (Gemini). | Professional and vendor pages only; no official text read. | ⚠️ |
 | 10-year retention under the Code de commerce (Claude, Gemini). | Not opened; law 96-112 art. 25 now covers the point (R6). | ⚠️ (superseded by ✅) |
 | A Tunisian 0 % VAT rate for groceries (Gemini's "0 % for exports", Claude's "tea and coffee to zero rate"). | No 0 % rate in art. 7 (R3). Exports fall under other regimes, not a domestic rate. | ✅ (DGELF) as of 1/1/2023 |
@@ -314,6 +317,49 @@ Notes:
 | The full text of the VAT Code (art. 18) | Consolidated PDFs exist on chaexpert.com (2016, 2018, 2022), an accounting firm's site, not an official publication. Our tools couldn't extract their text. | Not read: get a readable official copy, or ask the accountant |
 | How long to keep records (believed to be 10 years) | Not found | ⚠️ |
 
+## Trade register: RC or RNE (added 2026-12-07)
+> **Why:** ADR-013 §2a (A8), Receipt V1.3 (« RC : {0} », `Receipt.Header.TradeRegister`), the Login setup step (« Registre de commerce (facultatif) ») and the Data Model field `TradeRegister` all assume a « registre de commerce » number. Nothing in this note backed it.
+> **Reading limits:** law 2018-52 was read on jort.tn, whose page for this law shows the **Arabic text only** (header: « traduction française (pour information, seul le texte arabe fait foi) »; no French translation of the articles on the page). The Arabic was read **through a fetch tool, not by a person**, in short quoted pieces (the page has some OCR noise). A French copy exists (ICNL, .docx, non-official) but our tools could not extract it. French words given next to the Arabic below are **our reading**, not a translation from an official text.
+
+### Law 2018-52 (Registre national des entreprises)
+| Finding | Source (date) | Status |
+|---|---|---|
+| Loi n° 52 de 2018 du 29/10/2018 relative au registre national des entreprises, JORT n° 89 du 06/11/2018, p. 4644–4653. | jort.tn, read 2026-12-07: https://jort.tn/view/journal-officiel/fr/2018/89/loi-2018-52/ | ✅ |
+| **Art. 64 repeals the registre du commerce law:** it repeals « القانون عدد 44 لسنة 1995 المؤرخ في 2 ماي 1995 المتعلق بالسجل التجاري » (law 95-44 on the registre du commerce, as amended by law 2010-15) and all contrary provisions. | Same | ✅ (Arabic, read by tool) |
+| **But the « registre de commerce » survives as a sub-register of the RNE.** Art. 8 lists sub-registers, among them « سجل تجاري يسجل به التجار والشركات التجارية » (a commercial register for traders and commercial companies), a professional register and an associations register. | Same | ✅ (Arabic, read by tool) |
+| **Who must register:** art. 7 (1) « كل شخص طبيعي تونسي أو أجنبي له صفة التاجر على معنى المجلة التجارية » (every natural person who is a trader within the Commercial Code). Art. 17: a natural person files « قبل الممارسة الفعلية لنشاطه » (before actually starting the activity). Art. 14: « التسجيل إجباري وشخصي ولا يمكن التسجيل أكثر من مرة في سجل واحد ». A sole-trader grocery is therefore in the RNE. | Same | ✅ (Arabic, read by tool); "a grocer is a trader" is ✅ (reading) |
+| **The identifier is the tax identifier.** Art. 14: « يعتمد المعرف الجبائي المسند من الإدارة المكلفة بالجباية كمعرف وحيد للمؤسسة طيلة وجودها. » (the fiscal identifier given by the tax administration is adopted as the enterprise's **single identifier** for its whole existence) and « ولا يمكن تسجيل المؤسسة بالسجل الوطني للمؤسسات إلا بعد الحصول على معرف جبائي. » Art. 2 defines registration as « إحداث ملف خاص بالمؤسسة وإسنادها معرفاً خاصاً بها » (creating a file and giving the enterprise its own identifier). | Same | ✅ (Arabic, read by tool) |
+| **Old RC numbers were replaced.** Art. 62: « يتولى المركز تغيير عدد تسجيل الأشخاص المسجلين تطبيقا لمقتضيات القانون عدد 44 لسنة 1995 », within « 3 أشهر من تاريخ مباشرة المركز لمهامه ». Art. 63: existing registrants « أن يقوموا بتحيين المعطيات والمعلومات الخاصة بهم » within six months of the centre starting. So **an old « RC » number is no longer the trader's registration number.** | Same | ✅ (Arabic, read by tool); the conclusion is ✅ (reading) |
+| **Entry into force:** art. 60, « بعد مرور ثلاثة أشهر من تاريخ نشره بالرائد الرسمي », so about 6 February 2019; until then law 95-44 kept applying. Press: the centre opened on 6 or 7 February 2019. | Same; press: Webmanager Center (12/11/2018), managers.tn (11/02/2019), Oxford Business Group | ✅ for the rule; the date is our arithmetic; the opening date ⚠️ (press) |
+| **Duty to show the number on documents (art. 50):** « يجب على كل شخص مسجل، أن يبين بقائماته ومطالب شرائه وجداول أسعار بضاعته أو خدماته وإعلاناته وكل مراسلاته والمقتطعات المتعلقة بنشاطه، عدد الترسيم بالسجل » (pieced together from short quotes of one sentence). | Same | ✅ (Arabic, read by tool) |
+| **What art. 50's list means:** it follows word for word, in the same order, the list of repealed law 95-44 art. 67: « Toute personne immatriculée indique le nom du tribunal ainsi que son numéro d'immatriculation » « en tête de ses factures, notes de commande, tarifs et documents publicitaires » « … toutes correspondances et récépissés concernant son activité. » So قائمات = factures, مطالب شراء = notes de commande, جداول أسعار = tarifs, إعلانات = documents publicitaires, مراسلات = correspondances, **المقتطعات = récépissés**. | Law 95-44 (JORT n° 37, 09/05/1995), French, WIPO Lex copy, read 2026-12-07: https://www.wipo.int/wipolex/edocs/lexdocs/laws/fr/tn/tn029fr.pdf | 95-44 quotes ✅ (copy) (repealed text); the word mapping is ✅ (reading) |
+| **Penalty (art. 58):** « يعاقب بخطية من مائتي وخمسين دينار إلى عشرة آلاف دينار كل شخص خالف أحكام الفصل 50 », and the same for showing « عدد تسجيل غير صحيح » (an incorrect number). **250 to 10 000 DT.** | jort.tn (above) | ✅ (Arabic, read by tool) |
+| No amendment of law 2018-52 found (searched in French and Arabic, 2026-12-07). | Searches | ⚠️ (absence; not a consolidated text) |
+
+### Does a till receipt need a register number?
+| Finding | Source (date) | Status |
+|---|---|---|
+| **Invoices: yes.** Art. 50 covers « قائماته » (factures, reading above). A shop's invoices, including the pilot's paper invoice book and a future invoice-from-ticket, must show the RNE registration number. | Art. 50, art. 58 (above) | ✅ (reading) |
+| **Till ticket: not settled.** No text names the till ticket. Art. 50 also covers « المقتطعات المتعلقة بنشاطه » (récépissés concerning its activity). Whether a sales ticket is such a « récépissé » is not said anywhere we read. | Same | ⚠️ (Q5d) |
+| The other mention lists we have read name **no register number**: VAT Code art. 18 II (invoice: date, client, seller's « carte d'identification fiscale », designation, HT price, VAT rates and amounts; R8); law 2015-36 art. 33 (invoice for « Toute vente d'un produit ou toute prestation de service pour une activité professionnelle »: « le nom et l'adresse des parties ainsi que leur matricule fiscal », no register number); decree 2019-1126 art. 7 (NACEF ticket: « raison sociale, nom commercial et matricule fiscal », no register number; R4). | R8 (DGELF); law 2015-36, jort.tn French page re-read 2026-12-07: https://jort.tn/view/journal-officiel/fr/2015/77/loi-2015-36/ ; R4 (DGI copy) | ✅ / ✅ (DGELF) / ✅ (DGI copy) for each text; the absence ✅ for the parts read |
+| **Is « عدد الترسيم بالسجل » (art. 50) the same number as the fiscal identifier (art. 14)?** The law never says so in one sentence. Art. 2 (registration gives an identifier) and art. 14 (the fiscal identifier is the single identifier) point that way. If so, **printing the matricule fiscal already shows it.** | Art. 2, 14, 50 | inference (Q5d) |
+| Companies (SARL, SUARL): the Code des sociétés commerciales may add mentions on company documents (form, capital, register number). Not read. | — | ⚠️ (Q5d) |
+| **Verdict for the product:** no text read requires a register number on a retail till ticket; one text (art. 50) may, if a ticket is a « récépissé ». **Not a no-go** for grocery / supérette retail. The **real risk is the label « RC »**: it invites the shop to type its pre-2019 RC number, which art. 62 replaced; printed on a document covered by art. 50, that is « عدد تسجيل غير صحيح » under art. 58. | Reading of the rows above | ✅ (reading) for "RC is outdated"; the ticket question ⚠️ (Q5d) |
+
+### Format of the identifier
+| Finding | Source (date) | Status |
+|---|---|---|
+| **Matricule fiscal structure (Ministry of Finance):** « Le matricule fiscal comprend 13 caractères », laid out as N7…N1 « Numéro matricule fiscal » (7 digits), X1 « Clé du matricule fiscal » (1 letter), X2 « Code TVA », X3 « Code Catégorie », E1–E3 « N° établissement secondaire ». The same document's declarant record uses 12 (number, key, category, establishment « qui doit être égale à 000 »), without the VAT code. No separators (« / ») are given, and the allowed code values are not listed. | Ministère des Finances, « Dépôt de la liste des factures émises en suspension des taxes … Cahier des charges, Année 2007 », PDF on jibaya.tn (read 2026-12-07): https://jibaya.tn/wp-content/uploads/2023/11/cah_charg_dep_fact_compressed.pdf | 🟡 (official technical document, 2007, not a legal text). Upgrades the structure part of the R11 ⚠️ row |
+| **« Identifiant unique » = the first 8 characters of the matricule fiscal** (7 digits + key letter), e.g. MF 0000120/H/P/M/000 → IU 0000120H; a French business-identifier table gives Tunisia's « IU » as `cccccccL`. | lookuptax.com, lefrancaisdesaffaires.fr (2025), noqta.tn (vendor / third-party pages, read 2026-12-07) | ⚠️ |
+| The official procedures portal uses the term « Identifiant Unique » for the RNE company search (« Entrer l'Identifiant Unique »), without defining it. A second RNE procedure still lets users search by « le numéro du registre du commerce ». | idaraty.tn, « Recherche Sociétés – RNE » (last update 2026-11-30); « Bulletin Officiel – RNE » (last update 2026-06-30) | 🟡 (term in use; no format) |
+| **Not to be confused:** the RNE's « identifiant numérique » required from 1/7/2026 is an **electronic-identity login** (DIGIGO for companies, Houwiyeti for individuals) for the RNE's online services, not a register number. | La Presse via allAfrica (29/06/2026) | ⚠️ (press) |
+
+**What this means for the product (2026-12-07):**
+1. **Label « RC » / « Registre de commerce » is outdated** (✅ (reading)): the law that created it is repealed (art. 64) and old numbers were replaced (art. 62). Whatever the product owner decides, the label should not invite an old RC number.
+2. **A separate register field may be redundant**: the RNE identifier is the tax identifier (art. 14, ✅), and the receipt already prints « MF : … ». Whether the art. 50 number is that same identifier is inference, and whether a ticket is covered at all is open (Q5d).
+3. **Invoices must carry the RNE number** (✅ (reading), art. 50): relevant for the pilot's paper invoice book (the shop's own duty) and for the invoice-from-ticket backlog item.
+4. **Matricule fiscal format** is now 🟡 (13 characters, five parts). Enough to show an input mask or a hint; validating the key letter or the code values would need a source we don't have.
+
 ## Personal data
 - Tunisian data protection law (2004), authority **INPDP**. It applies to customer files and loyalty programs. ⚠️ Not researched yet; needed before the loyalty module.
 
@@ -364,3 +410,13 @@ Notes:
 - Ministère des Finances, durée de conservation (no date): https://www.finances.gov.tn/ar/node/940
 - Arrêté du ministre des finances du 20/02/2020 (comptabilité générale de l'Etat), JORT n° 18 (3/3/2020), copy: https://gbo.commerce.gov.tn/storage/downloads/July2021/V7imjbituJUzi9XzHa5O.pdf
 - BCT compilations (not readable with our tools): https://www.bct.gov.tn/bct/siteprod/documents/2024_Reglementation_Bancaire.pdf ; https://www.bct.gov.tn/bct/siteprod/documents/reg_bancaire.pdf
+
+*Trade register (read 2026-12-07):*
+- Loi n° 2018-52 du 29/10/2018 (registre national des entreprises), JORT n° 89 (06/11/2018), p. 4644–4653, Arabic text: https://jort.tn/view/journal-officiel/fr/2018/89/loi-2018-52/
+- Loi n° 95-44 du 02/05/1995 (registre du commerce, repealed), JORT n° 37, French, WIPO Lex copy: https://www.wipo.int/wipolex/edocs/lexdocs/laws/fr/tn/tn029fr.pdf
+- Loi n° 2010-15 du 14/04/2010 (amending 95-44), WIPO Lex: https://www.wipo.int/wipolex/fr/legislation/details/8218
+- Ministère des Finances, cahier des charges « Dépôt de la liste des factures émises en suspension des taxes », 2007 (matricule fiscal structure): https://jibaya.tn/wp-content/uploads/2023/11/cah_charg_dep_fact_compressed.pdf
+- idaraty.tn, « Recherche Sociétés – RNE » (updated 2026-11-30): https://idaraty.tn/public/index.php/fr/procedures/recherche-societes-rne ; « Bulletin Officiel – RNE » (updated 2026-06-30): https://idaraty.tn/public/index.php/fr/procedures/bulletin-officiel-rne
+- La Presse via allAfrica (29/06/2026), RNE « identifiant numérique »: https://fr.allafrica.com/stories/202606290606.html
+- Non-official French copy of law 2018-52 (ICNL, .docx, not extracted): https://www.icnl.org/wp-content/uploads/Loi-n°-2018-52-du-29-octobre-2018-2-1.docx
+- Third-party format pages (⚠️): https://lookuptax.com/docs/fr/numero-identification-fiscale/tunisie-numero-fiscal ; https://www.lefrancaisdesaffaires.fr/wp-content/uploads/2025/04/formats-et-noms-des-numeros-dentreprise.pdf

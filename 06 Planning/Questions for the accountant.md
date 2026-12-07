@@ -1,7 +1,7 @@
 ---
 status: open
 created: 2026-12-03
-updated: 2026-12-06
+updated: 2026-12-07
 lang: fr
 ---
 # Questions pour l'expert-comptable / le bureau de contrôle des impôts
@@ -21,7 +21,7 @@ lang: fr
      - **Q16** (arrondi en espèces, hypothèse A4) ;
      - **Q11** (taux et listes de TVA après les LF 2024 à 2026) : les taux livrés avec la caisse ne pourront plus être corrigés pour les tickets déjà émis ; poser Q30 en même temps ;
      - **Q2** (à partir de quoi il y a consommation sur place) : la liste des contrôles à l'inscription d'un magasin en dépend.
-   - **À poser aussi avant le pilote :** Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, **Q7, Q8 et Q28** (factures : la facture sur demande est obligatoire pour tout client, art. 29 loi 2015-36 ; pendant le pilote, elle sera faite sur le carnet de factures papier du magasin, voir Q28d).
+   - **À poser aussi avant le pilote :** Q1 et Q4 (un « oui » à Q1 bloquerait le type de commerce choisi), Q6, **Q5d (iii)** (numéro RNE sur le carnet de factures papier du pilote), **Q7, Q8 et Q28** (factures : la facture sur demande est obligatoire pour tout client, art. 29 loi 2015-36 ; pendant le pilote, elle sera faite sur le carnet de factures papier du magasin, voir Q28d).
 5. **Hors première version** : Q3 (seulement si Q1 = oui), Q9 et Q10 (facture électronique), Q13 (fidélité).
 
 ## A. Caisse enregistreuse fiscale (NACEF)
@@ -56,6 +56,22 @@ lang: fr
      *Déjà trouvé :* le Ministère des Finances cite comme exonérés « certains produits alimentaires de base (couscous, pâtes alimentaires de qualité ordinaire, farine, semoules, …) » (finances.gov.tn, « Aperçu général sur la fiscalité », non daté, 🟡, page en partie périmée). Rien sur la mention à imprimer.
      *Trouvé le 2026-12-06 (répond à la 2e partie) :* le Code de la TVA ne prévoit **aucun taux de 0 %** (art. 7 : 19 %, 7 %, 13 %, ✅ DGELF au 01/01/2023), et une opération exonérée n'ouvre pas droit à déduction (art. 9), contrairement à une opération taxable. À notre lecture, une épicerie ne vend pas de produits « à 0 % » au sens propre, mais des produits **exonérés** ; selon l'art. 1 §II 11 (voir Q24, lecture à confirmer), ce seraient la plupart de ses produits alimentaires. Reste la 1re partie : quelle mention imprimer (« Exonéré », « Exo. », autre) ?
      *Trouvé le 2026-12-06 :* le Code emploie le mot « exonérés » (art. 1 §II 11 ; chapitre I, section « Exonérations » ; tableau A), mais aucun texte lu ne fixe la mention à imprimer sur un ticket. L'art. 7 ne donne pas non plus de nom aux taux ( « au taux de 19% », « au taux de 7 % » pour le tableau B, « au taux de 13% » pour une liste).
+   - **5d. Registre de commerce ou RNE** *(ajout 2026-12-07)* : le logiciel prévoit aujourd'hui un champ facultatif « Registre de commerce », imprimé « RC : … » sous le matricule fiscal.
+     - (i) Le **ticket de caisse** remis à un particulier fait-il partie des documents de l'art. 50 de la loi 2018-52, en particulier des « المقتطعات المتعلقة بنشاطه » (que nous lisons comme les « récépissés concernant son activité » de l'ancienne loi 95-44, art. 67) ? Faut-il donc y imprimer le numéro d'inscription au RNE ?
+     - (ii) Le « عدد الترسيم بالسجل » de l'art. 50 est-il l'**identifiant unique** du RNE, c'est-à-dire l'identifiant fiscal (art. 14) ? Si oui, le matricule fiscal imprimé sur le ticket et sur la facture suffit-il, ou faut-il une ligne distincte (« RNE : … ») ?
+     - (iii) Sur les **factures** (le carnet papier du magasin pendant le pilote, puis les factures tirées d'un ticket), quelle mention exacte faut-il pour le numéro RNE, et avec quel libellé ?
+     - (iv) Si le magasin est exploité par une **société** (SARL, SUARL), le Code des sociétés commerciales impose-t-il d'autres mentions sur les factures ou les tickets (forme, capital, numéro au registre) ?
+     - (v) Un commerçant inscrit avant 2019 peut-il encore utiliser son **ancien numéro de registre de commerce** sur ses documents, ou est-ce un « numéro incorrect » au sens de l'art. 58 ?
+     - (vi) L'identifiant unique est-il bien formé des **8 premiers caractères du matricule fiscal** (7 chiffres et la lettre clé) ?
+     *Pourquoi :* décide si le ticket et les paramètres du magasin gardent un champ distinct pour le registre, avec quel libellé. L'art. 58 punit d'une amende de 250 à 10 000 DT l'absence du numéro ou un numéro incorrect sur les documents de l'art. 50 : un ancien numéro RC imprimé par erreur serait un risque pour le commerçant.
+     *Déjà trouvé (2026-12-07) :* loi n° 2018-52 du 29/10/2018 relative au registre national des entreprises (JORT n° 89 du 06/11/2018, texte arabe lu sur jort.tn par un outil, pas par une personne, ✅) :
+     - l'art. 64 abroge la loi 95-44 relative au registre du commerce ;
+     - l'art. 8 garde un « سجل تجاري » (registre de commerce) comme sous-registre du RNE ;
+     - l'art. 14 fait de l'identifiant fiscal attribué par l'administration fiscale l'identifiant unique de l'entreprise pendant toute son existence ;
+     - l'art. 62 charge le Centre de changer les numéros des personnes inscrites sous la loi 95-44 ;
+     - l'art. 50 impose d'indiquer le numéro d'inscription sur « قائماته ومطالب شرائه وجداول أسعار بضاعته أو خدماته وإعلاناته وكل مراسلاته والمقتطعات المتعلقة بنشاطه » ;
+     - l'art. 58 fixe l'amende : 250 à 10 000 DT.
+     Aucun texte lu ne nomme le ticket de caisse. Le Code de la TVA (art. 18 II), la loi 2015-36 (art. 33) et le décret 2019-1126 (art. 7) ne demandent pas de numéro de registre, seulement le matricule fiscal. Structure du matricule fiscal selon un cahier des charges du Ministère des Finances (2007, 🟡) : 13 caractères, soit 7 chiffres, la clé, le code TVA, le code catégorie et 3 chiffres pour l'établissement secondaire. « Identifiant unique = 8 premiers caractères du matricule fiscal » : sites non officiels seulement (⚠️).
 6. Le **droit sur les tickets de vente** (art. 117-I n° 10 du Code des droits d'enregistrement et de timbre) :
    - Quel montant ?
    - Quels commerces sont concernés (seulement les grandes surfaces ?) ?
