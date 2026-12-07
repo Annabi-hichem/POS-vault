@@ -1,6 +1,6 @@
 ---
 status: draft
-version: 4
+version: 5
 updated: 2026-12-07
 ---
 # Data Model (second draft, MVP)
@@ -12,6 +12,12 @@ updated: 2026-12-07
 > - **ADR-014** (its "Changes to accepted text", item 5): cash rounding leaves `StoreSettings` (a rule in code, BR-014); `Payment.Method` cites ADR-014 / BR-014, and `Payment` gets two CHECK constraints; the refund sign convention gains the `CashRounding` row; `ZReport.CashExpected` and `ZReportPaymentLine` are defined.
 > - **ADR-013** (follow-ups 1–5): new insert-only `StoreFiscalProfile`, referenced by `SessionOpened.FiscalProfileId`; `Store` keeps only `Id` and `Code`; `VatRate` gets `Seq`, `LawReference`, `CreatedAtUtc`, `CreatedById` and moves to the trigger-protected list; `StoreSettings` loses the VAT-registered line (open point 2 closed); `TillSettings` holds the printer profile. The `TicketVatLine` fallback key is withdrawn (ADR-013 §4 accepted).
 > - **Decision V.1** (product owner, 2026-12-06): `TicketVatLine` rows stay one per code; the receipt prints them per rate, as sums.
+> *Change 2026-12-07 (v5), [[Products & Inventory]] v0.1 decisions (product owner, 2026-12-07) and the ADR-009 §3 note review; proposed:*
+> - **`StockMovement`:** an `Adjustment` may be 0 (decision 3, STOCK-021); `Reason` is a closed code list from STOCK-023, required on an adjustment and only there. **Must land before [[Sprint 1]] task 6 (schema) merges**; after it, one generated migration.
+> - **`Product`:** new `ScaleItemCode` (PROD-006; Sprint 4 needs it); `QuickKeyOrder` unique (PROD-008).
+> - **`GoodsReceiptLine.UnitCost`:** per unit or per kg (STOCK-010); HT or TTC waits on decision 4.
+> - **Conventions:** a row for migrations on append-only tables ([[ADR-009 Local database and backup]] §3 note).
+> - **`AuditLog`:** system event `AppendOnlyRepaired`; an automatic restore or repair at startup has no actor.
 
 ## Conventions
 | Topic | Rule | Why |
@@ -25,6 +31,7 @@ updated: 2026-12-07
 | Enums | Stored as text (`Sale`, `Refund`, `Cash`…) | Readable in a DB viewer; reordering an enum can't silently change history |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`; **a `CashRounding` payment row takes either sign, on a sale or a refund** (added 2026-12-07, ADR-014 §7). **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
 | Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers. *2026-12-07, proposed (product owner to accept):* the triggers are recreated by **every** migration, not only the table's first ([[ADR-009 Local database and backup]] §3, note 2026-12-07) | D1 review m8; a bug can't store a refund with a positive total |
+| Migrations on append-only tables | *2026-12-07, proposed:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one |
 | Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002, Consequences ("Every record … carries its store/till") |
 | Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
@@ -286,9 +293,21 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 | SoldBy | text | `Unit` or `Weight` |
 | Price | long | per unit or per kg, TTC (ADR-010 §2) |
 | VatCode | text | points to a `VatRate` code; the rate in force at sale time is snapshotted on the line. **Required, no default:** chosen when the product is created, nothing pre-filled; only codes of the shipped set that have a rate in force and are not hidden by the release; a product keeps a hidden code until a user changes it (ADR-013 §4, accepted 2026-12-07) |
+| ScaleItemCode | int? | *Added 2026-12-07, proposed ([[Products & Inventory]] PROD-006).* The article number the shop's label scale prints inside its EAN-13 labels (prefix `2x`, then the code digits, then the value digits, ADR-008 §2). Null for a product sold by unit, and for a weighed product with no scale label. Details below the table |
 | MinStock | long? | low-stock alert threshold |
-| QuickKeyOrder | int? | position on the quick-key pad (MVP checkout) |
+| QuickKeyOrder | int? | position on the quick-key pad (MVP checkout). **Unique** (*2026-12-07, PROD-008*): deactivating a product clears it (PROD-012), so a plain unique index means "one active product per position"; SQLite allows several NULLs in a unique index |
 | IsActive | bool | products are deactivated, never deleted (lines reference them) |
+
+**`ScaleItemCode`** (2026-12-07, proposed):
+- **Stored as a number** (`INTEGER`), not text. PROD-006 compares codes as numbers (« 0042 » = « 42 »); storing the number makes the unique index enforce exactly that rule, and the Sprint 4 label lookup is an integer match on the label's parsed code part. Leading zeros are a display matter (padded to the format's code digits if the designer wants it).
+- **Unique** across active and deactivated products: a deactivated product keeps its code (PROD-012). A plain unique index; the NULLs don't collide.
+- **CHECK** `ScaleItemCode IS NULL OR (SoldBy = 'Weight' AND ScaleItemCode >= 0)`: only a weighed product has one (PROD-006). So a sold-by change to `Unit` (allowed while the product has no movement, PROD-003) must clear it, as it clears the minimum stock; asked of the product analyst for PROD-003's text.
+- **Not a CHECK:** the digit limit. It is the code digits of the store's `ScaleLabelFormat` (a setting that can change), checked in code at save. `int` holds every code of up to 9 digits. An EAN-13 label has 13 digits: at least 1 of prefix, 1 check digit and 4 or more of value (ADR-008 §2), so the code part has at most 7.
+- `Product` is mutable and audited (`ProductEdit`), so this is an ordinary column: no trigger, no fiscal migration.
+- **To confirm at the shop 01 visit** (label photo, [[Sprint Plan]] dependencies for Sprint 4):
+  1. the code digits on the label, which bound the field;
+  2. that the scale uses **one** item number per product whatever the label type (weight or price). If it uses two, one field is not enough;
+  3. whether the scale also prints labels for items sold **by the piece**. If it does, PROD-006's "weighed only" and the CHECK above change.
 
 **Barcode**: Id, ProductId, Code (unique). Several per product.
 
@@ -330,17 +349,33 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 |---|---|---|
 | Id, TillId, ProductId | guid | |
 | Kind | text | `Sale`, `Refund`, `Receipt`, `Adjustment` (ADR-005, Decision, Stock row; transfer comes with multi-store) |
-| Quantity | long | signed: sale −, refund +, receipt +, adjustment ±. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR (Kind = 'Adjustment' AND Quantity <> 0)` |
+| Quantity | long | signed: sale −, refund +, receipt +, adjustment ± **or 0**. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR Kind = 'Adjustment'` *(2026-12-07, proposed: was `Kind = 'Adjustment' AND Quantity <> 0`; note below)* |
 | TicketLineId | guid? | sale and refund |
 | GoodsReceiptLineId | guid? | receipt |
-| Reason | text? | adjustment: opening stock, count, damage |
+| Reason | text? | **adjustment only, required there**: one code of a closed list (below). CHECK `(Kind = 'Adjustment' AND Reason IS NOT NULL) OR (Kind <> 'Adjustment' AND Reason IS NULL)` *(2026-12-07, proposed: was free text "opening stock, count, damage")* |
 | UserId | guid | No `ApprovedById`: adjustments and receipts are Manager only, and sale and refund movements follow their ticket |
 | AtUtc | datetime | |
+
+*2026-12-07, proposed ([[Products & Inventory]] decisions 2 and 3, product owner 2026-12-07):*
+- **A 0 `Adjustment` is allowed.** A count equal to the calculated stock writes an `Adjustment` of 0 with its audit entry (STOCK-021). Why a row and not only the audit entry: a product's stock is **known** once it has been counted (STOCK-003), and audit details are never read to compute anything ([[ADR-012 Users roles and permissions]] §6). So "known" = **the product has at least one `Adjustment` row**; every adjustment comes from a count (STOCK-020). The 0 row leaves `SUM(Quantity)` unchanged. Sale, refund and receipt keep their strict sign.
+- **When:** free if it lands before [[Sprint 1]] task 6 (schema) merges. After that it is one generated migration that rebuilds an append-only table; the ADR-009 §3 mechanism recreates its triggers. Deadline: the pilot (every till starts it from an empty database, [[ADR-013 Shop fiscal settings]] follow-up 15).
+- **`Reason` codes** (STOCK-023, the spec's fixed list; resource keys `StockCount.Reason.{Code}`; stored as text, Conventions "Enums"):
+
+| Code | FR | EN |
+|---|---|---|
+| `OpeningStock` | Stock initial | Opening stock |
+| `Count` | Inventaire | Inventory count |
+| `Damage` | Casse, perte ou périmé | Damaged, lost or expired |
+| `ReceiptCorrection` | Correction d'une réception | Goods receipt correction |
+
+  - **No CHECK on the list of codes**, only on its presence. The domain enum refuses an unknown code. Why: STOCK-023 makes a new reason a release, and a CHECK listing the codes would turn each new reason into a rebuild of this append-only table.
+  - Codes outside the spec are not added here. Gaps are in "Open points" (7).
 
 Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (≈ 500 lines a day, ≈ 180 000 movements a year) an indexed sum is fast in SQLite. ADR-005's "cached" is added only when a measurement on a real catalogue shows the need; a cache would be a mutable table that has to stay consistent. Recorded by a dated note on ADR-005.
 
 **GoodsReceipt** (append-only): Id, TillId, UserId, ReceivedAtUtc, Reference (delivery note number, optional).
 **GoodsReceiptLine** (append-only): Id, GoodsReceiptId, ProductId, Quantity, UnitCost (optional, millimes). Each line has exactly one `Receipt` stock movement, written in the same transaction.
+*2026-12-07 (STOCK-010):* `UnitCost` is per unit, or **per kg** for a weighed product (its `Quantity` is in grams). Whether it is HT or TTC waits on decision 4 of [[Products & Inventory]] (after the shop 01 visit, **before Sprint 7**). The table is append-only, so the basis must be fixed before the first receipt is stored: a cost with no stated basis can't be read back later.
 
 ### Audit
 **AuditLog** (append-only; format in ADR-012 §6)
@@ -351,8 +386,8 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 | Seq | long | gap-free per till, assigned in the write transaction; ordering and a visible gap if a row disappears |
 | AtUtc | datetime | |
 | SessionId | guid? | if one is open |
-| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`) |
-| ActorUserId | guid? | the acting user; null only when nobody is logged in (a lockout at the login screen, a restore authorised by the recovery code). For `LockedOut`, the actor is the logged-in user and the locked user is the target |
+| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`, `AppendOnlyRepaired`). *2026-12-07, proposed:* `AppendOnlyRepaired` = the startup check recreated missing append-only triggers, Details naming them; `BackupRestored` also covers the automatic restore of the pre-migration backup, Details giving the cause ([[ADR-009 Local database and backup]] §3 note) |
+| ActorUserId | guid? | the acting user; null only when nobody is logged in (a lockout at the login screen, a restore authorised by the recovery code, an automatic restore or trigger repair at startup). For `LockedOut`, the actor is the logged-in user and the locked user is the target |
 | ApprovedById | guid? | Manager who approved an override |
 | TargetType, TargetId | text?, guid? | `Ticket`, `TicketLine`, `Product`, `User`, `Setting`…. Checkout entries target the **cart Id** (= the future Ticket Id), written when the action happens; if the cart is never paid, no ticket has that Id (ADR-012 §6) |
 | Details | text | JSON; values in millimes and grams, old and new values for edits; never used to compute totals |
@@ -384,5 +419,10 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
    - **Sketch for the future invoice ADR, not a decision:** an append-only `Invoice` table with `InvoiceTicket` links; the Z computes the invoiced and global splits at close from those links, as additive Z lines (see "Other Z content" under `ZReportPaymentLine`). An invoice made for a ticket whose Z is already closed can't change that Z; how it is reported is part of Q26.
    - **When:** with the [[Feature Backlog]] item "Invoice from a ticket", which needs its own fiscal ADR. Trigger: **before the first shop after the pilot**; Q26 is an input to that ADR. *(Reworded 2026-12-06 after the second review: it read "Later, when Q26 is answered", which didn't match the backlog trigger.)*
 6. *Note 2026-12-06:* a net `ZReportVatLine` mixes sales VAT and refund VAT (see the note under `ZReportVatLine`); the question is added to Q17 (compliance-researcher).
+7. *2026-12-07:* **stock-out causes the `Reason` list doesn't name** (STOCK-023 has four codes; evidence for any other: n = 0). Not invented here; for the product analyst and the shop 01 visit:
+   - goods the owner takes for the household (« consommation personnelle »): today they would go under `Damage` or `Count`, which misstates why the stock moved;
+   - goods sent back to a supplier: no return-to-supplier flow exists; `ReceiptCorrection` fits only a receipt typed wrong.
+   A new code is a release (STOCK-023) and needs no migration (no CHECK on the list), so this can wait for evidence.
+8. *2026-12-07:* `Product.ScaleItemCode`: digit count, one code per product across label types, and per-piece labels, all to confirm at the shop 01 visit (label photo), before Sprint 4 (see `ScaleItemCode` under `Product`).
 
 *Settled 2026-12-03:* refund sign (ADR-011 §4); `ScaleLabelFormat` is per store (dated note on ADR-008 §5).

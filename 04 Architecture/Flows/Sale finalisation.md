@@ -13,6 +13,7 @@ sprint: 1 (domain and storage), 2 (printing), 4 (scale), 5 (screens)
 > - **ADR-013 §4 (follow-up 6):** a line snapshots only its VAT **code** at add time; the cart's per-code totals are a preview; `TicketFinalisation` resolves the bp of sale lines at commit (local date, Africa/Tunis) and computes the stored per-code totals from them.
 > - **ADR-014 (its Changes, item 6):** cash is settled to 10 millimes (BR-014). « Compte juste » is two keys; a banknote or typed amount keeps the nearest payable amount and gives the rest as change; the difference from the total is a `CashRounding` payment row; `Finalise` re-checks the settlement. **Decision 4 reworded** (acceptance item 14.3, same effect): a « Compte juste » key, cash that brings the cash handed over to the nearest payable amount (or the exact amount due), or « Carte » for the rest, commits. With notes shown only when they reach the nearest payable amount (Checkout V2 decision 1, validated in V2.3, acceptance item 14.4): **every key commits in one tap, except « Autre montant »**.
 > - **V.1** (product owner, 2026-12-06): `TicketVatLine` stays one row per code; the receipt prints the sum per rate (RCPT-040).
+> *Change 2026-12-07 ([[Products & Inventory]] v0.1, decisions of the product owner 2026-12-07; proposed):* two failure cases for a product changed while its line is in the cart. **Deactivated:** the line still sells. **Sold-by changed:** `Finalise` refuses and writes nothing (PROD-003); one diagram step reads the current sold-by inside the write transaction. Details in "Failure cases".
 > **Line numbers in this note moved; cite a section name or a step instead.** *(Updated 2026-12-06 after the second review.)* [[Receipts & Printing]], [[ADR-013 Shop fiscal settings]] and [[MVP Scope]] now cite sections. Stale references by line number remain in the ux-designer's notes, theirs to fix:
 > - [[Checkout]]: "Purpose and user story" (l.57–89, weighing); "Flows" items 1 (l.122–141) and 3 (l.62–79); "States", missing-price row (l.244); "Texts", `Checkout.Reprint` and `Checkout.Done.PrintFailed` (l.166).
 > - [[Directions]]: "Payment, first draft" (l.122–141, l.183–208; l.198 in the « Carte » bullet); "Texts (resource files, new for Payment)", `Payment.Done.Cash` and `Payment.Done.Card` (l.208).
@@ -162,6 +163,7 @@ sequenceDiagram
     Co-->>UI: after-sale state of that ticket, no original printed (a copy only through « Réimprimer », as a DUPLICATA)
   else new ticket
     Fin->>DB: read this till's open session (SessionOpened with no Z), if none: ROLLBACK, refuse
+    Fin->>DB: read each line's product SoldBy now, if one differs from the line's snapshot: ROLLBACK, refuse naming the line (PROD-003)
     Fin->>DB: resolve each sale line's bp: the VatRate row with the latest ValidFrom ≤ the local date now (ties: highest Seq) (ADR-013 §4)
     Fin->>Fin: per-code TTC, VAT, HT from those bp (BR-007), the cart's preview is not used
     Fin->>DB: Seq = MAX(Seq) for this till + 1, Number = Store-Till-Seq(8 digits) (BR-004)
@@ -173,7 +175,7 @@ sequenceDiagram
     alt commit succeeds
       Fin->>DB: COMMIT (synchronous=FULL: durable on return)
       Fin-->>Co: FinalisedTicket + ReceiptDocument (original, unmarked)
-    else any other error (no open session, constraint, disk, I/O)
+    else any other error (no open session, sold-by changed, constraint, disk, I/O)
       Fin->>DB: ROLLBACK (nothing written, no number used)
       Fin-->>Co: error, cart stays in memory, cashier retries
     end
@@ -303,6 +305,17 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 ## Failure cases
 - **Barcode not found / invalid scale label:** nothing added; message; the cashier searches by name.
 - **Product price 0, or a VAT code with no rate in force at the local date:** refused at add time (catalogue error), message to call the manager. This covers a code with only a future-dated rate: rates are never removed and the date only moves forward, so a rate in force at add time is still in force at commit ([[ADR-013 Shop fiscal settings]] §4, accepted 2026-12-07). *(Reworded 2026-12-06.)*
+- **Product deactivated after its line went into the cart** *(2026-12-07, proposed)*: **the line still sells.** `Finalise` doesn't look at `IsActive`; it writes the ticket line from the snapshot and the `Sale` stock movement as usual. Why:
+  - deactivation stops a product being **added** (scan, search, quick key: PROD-012, PROD-014). It says nothing about a line already added, and a line keeps its snapshot like after a price or VAT code change (PROD-011, ADR-005);
+  - nothing in the write breaks: products are never deleted, so `ProductId` still points to a row; the line's VAT code still has a rate in force (rates are never removed, ADR-013 §4); a deactivated product still takes stock movements (its refunds write them, and it can be counted, PROD-012);
+  - the customer has the goods at the counter. Refusing would make the cashier take back goods being bought, for a catalogue reason. If the product was deactivated because it must not be sold, the cashier removes the line (`RemoveLine`, audited).
+  - Proposed test (test-engineer names it): `PROD012_Line_added_before_deactivation_is_sold`.
+- **Sold-by changed after the line was added** *(2026-12-07, proposed; PROD-003, product owner 2026-12-07)*: **`Finalise` refuses the ticket and writes nothing** (no ticket, no payment, no movement, no number used); the cart stays as it was, and « Le mode de vente de {0} a changé pendant la vente. Retirez la ligne et ajoutez l'article à nouveau. » shows (`Checkout.Line.SoldByChanged`). The cashier removes the line and adds the product again, which takes the new mode. Why:
+  - the line's quantity is in its snapshot unit (units, or grams), and the `Sale` movement is minus that quantity. The product's other movements are in the **new** unit, so the stock sum would add units to grams ([[Data Model]], Conventions, "Quantities"). The ticket itself would be consistent; the stock would not;
+  - a sold-by change is allowed only while the product has **no** movement (PROD-003), and a line in a cart is not a movement, so this can happen;
+  - **the check reads the product inside the write transaction**, after `BEGIN IMMEDIATE` (diagram step "read each line's product SoldBy"). A product edit is a write, so it can't land between the check and the commit.
+  - Only sales need it: once a line is sold, its product has a movement and its sold-by is locked, so a refund line always matches.
+  - Test: `PROD003_Finalisation_refuses_line_with_stale_sold_by`.
 - **Weight changed, unstable, or scale offline at the tap:** nothing added, the new reading or state shows; tap again once stable (design points, weighing).
 - **Payments don't sum to the total, or the cash settlement fails its re-check** (BR-014, ADR-014 §5: change ≠ tendered − amount, a zero cash amount, an amount neither payable nor the exact due, change with a non-nearest amount, more than one `CashRounding` row or one without a `Cash` row): `Finalise` refuses; nothing written, no number used. (The screen only calls `Pay` once a tender settles; this is the guard behind it.)
 - **Second `Pay` for the same cart:** the stored ticket comes back as `AlreadyFinalised`; nothing written, no original printed (design points).
