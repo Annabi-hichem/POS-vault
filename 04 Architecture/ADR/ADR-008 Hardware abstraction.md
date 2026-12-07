@@ -39,6 +39,12 @@ Protocols differ per brand, and CI must never need a device (CLAUDE.md). A devic
 
 ### 4. Keyboard-wedge scanners
 A keyboard scanner types into whatever has focus in the WebView. The checkout page listens globally for **fast keystroke bursts ending with Enter** and turns them into `Scanned(code)`, even when a text field has focus. Where the scanner supports it, **serial (USB-COM) mode is preferred**, because it avoids focus problems entirely. The device settings let the user choose.
+- *Note 2026-12-07 (proposed; Login V1.1 review, [[Login]] flow 3, M4 and spec gap S11):* **the burst listener also runs on the login, PIN-entry and approval-prompt screens**, where a scan is **ignored**: its characters never reach the field, it never counts as a PIN try, and one neutral line says so (`Login.ScanIgnored`). §4 above covers only the checkout page.
+  - **On these screens a burst counts as a scan only if it is longer than 6 characters** (and fast, ending with Enter, as on the checkout). Why: a PIN is at most 6 digits (USER-011), and someone practised can type a short PIN and Enter on a physical keyboard about as fast as a scanner sends it, so speed alone can't tell the two apart. Length can: EAN-8, the shortest common retail barcode, has 8 digits, and the shop's scale labels are EAN-13 (§2).
+  - Keys that arrive within the burst gap are held until the burst ends, then applied as typing (6 or fewer) or dropped as a scan (more than 6), so a scan's first digits never show in the PIN field.
+  - In serial mode, a `Scanned(code)` on these screens is ignored the same way.
+  - **Named limit:** a code of 6 characters or fewer (a shop's own short codes) scanned at the login screen would read as typed digits and cost one PIN try. Nobody scans at login on purpose, and the real fix already exists: serial mode, which §4 prefers. No backlog item: n = 0 shops with codes that short.
+  - Tests, with the login screen: `ADR008_Burst_longer_than_six_at_login_is_a_scan_and_ignored`, `ADR008_Six_fast_digits_and_enter_at_login_are_typing`.
 
 ### 5. Configuration and simulators
 - Device settings (type, brand, port or IP address, label format) **belong to the till**, because they describe its own hardware. They are edited in the back-office screens inside the till. *(Adds a "device settings: owned by the till" row to [[ADR-005 Data ownership and sync]] once accepted.)*
@@ -65,3 +71,5 @@ A keyboard scanner types into whatever has focus in the WebView. The checkout pa
 
 ## Status
 accepted (decided by the product owner, 2026-12-03)
+
+*Pending, 2026-12-07:* the §4 note of 2026-12-07 (scanner at login) is **proposed**. The accepted text above it is unchanged.

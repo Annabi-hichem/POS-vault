@@ -156,6 +156,15 @@ Two review findings land here:
   - **Actions with no record** (`Reprint`, `XReport`, `OpenDrawer`, `Login`…): on their own.
   - **`TicketFinalisation` writes no audit entries.** The ticket rows carry `ApprovedById`; the entries were written earlier.
   - In every case: **no entry, no action** (USER-052). The use case validates the change, commits the entry, then applies the change in memory. If the write fails, the change is refused and the cart is as before.
+  - *Note 2026-12-07 (proposed; Login V1.1 review, [[Login]] "Audit entries" and spec gap S10. It changes accepted audit text, so treat it like a business note: overnight wait and the reviewer before acceptance):* **the lockout write, and the one exception to "no entry, no action".**
+    - **One transaction:** the 5th wrong PIN writes the `PinLockout` row (`LockedUntilUtc`, `FailedCount` = 0, §5) and its `LockedOut` entry together. So there is never a stored lock without its entry, or an entry without its lock.
+    - **If that transaction fails, the lock still applies, in memory:** `PermissionService` keeps the locked user and the end time and refuses that user's PIN until then (5 minutes, USER-015). The entry goes to the log file and to the deferred audit entries ([[ADR-009 Local database and backup]] §3, note 2026-12-07), so it reaches the audit log at the next start that can write.
+    - **The same for a wrong PIN whose count can't be written:** that user is locked in memory at once. Why: a till that can't store the count can't count; treating the failed write as "one more wrong try, not stored" would let guessing go on without end.
+    - **Why an exception, and why it can't be shown not to arise.** The rule above refuses an action whose entry can't be written. Here the action protects: refusing the lock because its entry failed reopens PIN guessing, which is what the lockout exists to stop. And the case does arise: the startup probe ([[ADR-009 Local database and backup]] §2, note 2026-12-07) proves the audit log can be written at start, not for the rest of the day (a disk that fills, an I/O error), and it doesn't prove disk space at all.
+    - **Why memory is enough:** it holds for the life of the process. A restart clears it, but a till whose database still refuses writes then stops at Startup failure (the same probe), before any login screen; a till that can write again stores the next wrong tries normally.
+    - **So the rule reads:** no entry, no action, **except a lockout**, which applies even if its entry can't be written. The deferred entries of ADR-009 (an automatic restore, written once the database is migrated) are not a second exception: like §8's restore records (§8, "Records"), they record, as soon as the database can take it, an event that happened while it couldn't; the log file has it at once.
+    - Tests: `USER015_Lockout_and_its_entry_commit_together`, `USER015_Lockout_applies_in_memory_when_its_write_fails`, `USER015_Unstored_wrong_pin_locks_in_memory`.
+    - **In step with ADR-009's proposed notes:** the system events also include `AppendOnlyRepaired` and `IntegrityNoticeAcknowledged`, and `ActorUserId` is also null for an automatic restore or trigger repair at startup (l.142–145 above; the [[Data Model]] already lists them). Applied to that text when both notes are accepted.
 - **Who writes it:** use-case classes in Pos.Domain (e.g. the checkout use case, which holds the cart) call the `IAuditLog` port. The `Cart` itself stays pure: no port, no IO ([[Sale finalisation]]).
 - **Retention:** never purged. Fiscal retention is believed to be 10 years (Team review #29).
 
@@ -234,3 +243,5 @@ Two review findings land here:
 **accepted 2026-12-06** by the product owner, after the overnight re-read and the D1 review. §8 (recovery code) stays open until Sprint 8; its constraint (checkable outside the database) is accepted.
 
 History: proposed 2026-12-03; revised the same day after the D1 review.
+
+*Pending, 2026-12-07:* the §6 note of 2026-12-07 (lockout write) is **proposed**. The accepted text above it is unchanged.

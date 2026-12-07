@@ -1,6 +1,6 @@
 ---
 status: draft
-version: 5
+version: 6
 updated: 2026-12-07
 ---
 # Data Model (second draft, MVP)
@@ -18,6 +18,12 @@ updated: 2026-12-07
 > - **`GoodsReceiptLine.UnitCost`:** per unit or per kg (STOCK-010); HT or TTC waits on decision 4.
 > - **Conventions:** a row for migrations on append-only tables ([[ADR-009 Local database and backup]] §3 note).
 > - **`AuditLog`:** system event `AppendOnlyRepaired`; an automatic restore or repair at startup has no actor.
+> *Change 2026-12-07 (v6), review of v5 (m8, m9) and the ADR-009 round-2 notes; proposed:*
+> - **`StockMovement.Reason`:** the CHECK also refuses an empty string (m8).
+> - **`Product.QuickKeyOrder`:** moving a key to a taken position is tested on a real SQLite file (m8, PROD-008).
+> - **Conventions:** the migrations row gains the destructive-operation rule (ADR-009 §3 note, M3); the enums row gains the `VatCode` storage proposal (m9, **to settle before [[Sprint 1]] task 6's first migration**) and the rename rule.
+> - **`AuditLog`:** `BackupRestored` after an automatic restore is a deferred entry, written once the database is migrated; new system event `IntegrityNoticeAcknowledged` (the Manager notice after a trigger repair).
+> - **`till.json`:** written last by first-run setup; with `till.json` present and no database, the till refuses to sell (ADR-009 §1 note, M5).
 
 ## Conventions
 | Topic | Rule | Why |
@@ -28,10 +34,10 @@ updated: 2026-12-07
 | Quantities | `long`: units for unit items, **grams** for weighed items | BR-006 |
 | VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…): exempt is its own legal category, and two codes can share a rate after a dated change (change line above) | ADR-010 §1; product owner, 2026-12-06 |
 | Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly` | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
-| Enums | Stored as text (`Sale`, `Refund`, `Cash`…) | Readable in a DB viewer; reordering an enum can't silently change history |
+| Enums | Stored as text (`Sale`, `Refund`, `Cash`…): the member name. *2026-12-07, proposed:* **renaming a member of an enum stored in an append-only table is a schema change**, refused in review: old rows keep the old text and would no longer read. **Exception proposed (m9): `VatCode`** is stored as its documented code (`STD`, `R13`, `R7`, `EXEMPT`) by one value converter, not as its member name (`Std`…); see `VatRate` | Readable in a DB viewer; reordering an enum can't silently change history |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`; **a `CashRounding` payment row takes either sign, on a sale or a refund** (added 2026-12-07, ADR-014 §7). **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
 | Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers. *2026-12-07, proposed (product owner to accept):* the triggers are recreated by **every** migration, not only the table's first ([[ADR-009 Local database and backup]] §3, note 2026-12-07) | D1 review m8; a bug can't store a refund with a positive total |
-| Migrations on append-only tables | *2026-12-07, proposed:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one |
+| Migrations on append-only tables | *2026-12-07, proposed:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row. **No `DropTable`, no `DropColumn`, no `AlterColumn` that changes a type or makes a column NOT NULL** on an append-only table; CI test `ADR009_No_destructive_operation_on_append_only_tables` (Sprint 1 task 6) | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one. A table rebuild copies rows with `INSERT … SELECT`, which no trigger sees: a NOT NULL change copies them through `IFNULL` (rewriting past rows), a type change converts them |
 | Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002, Consequences ("Every record … carries its store/till") |
 | Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
@@ -151,6 +157,7 @@ erDiagram
 **TillSettings** (one row per till, mutable, audited): printer profile (its field list is [[Receipts & Printing]] RCPT-080, not repeated here; ADR-013 §2c), scanner mode, checkout scale (port, protocol), second backup location. *(2026-12-07: "paper width" replaced by the printer profile, ADR-013 follow-up 5. Not fiscal: no versioning; a reprint uses it for layout only.)*
 
 *Not in the database:* `till.json` in `%LocalAppData%\PosData\` holds what's needed before the DB opens: TillId, store and till codes, data path ([[Architecture Overview]]; Team review #8). If the recovery-code recommendation in ADR-012 §8 is adopted, its hash lives there too.
+*2026-12-07, proposed ([[ADR-009 Local database and backup]] §1 note, reviewer M5):* first-run setup writes `till.json` **last**, so "no `till.json`" is the only first run. With `till.json` present and no database at its data path, the till refuses to sell and offers a restore; it never creates a fresh database there, whose `Seq` would start again at 1 (BR-004). The marker `migration-in-progress.json` and the deferred entries `pending-audit.json` sit next to the database file (ADR-009 §3 note).
 
 ### Users
 **User** (mutable; never deleted, only deactivated, USER-005)
@@ -295,7 +302,7 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 | VatCode | text | points to a `VatRate` code; the rate in force at sale time is snapshotted on the line. **Required, no default:** chosen when the product is created, nothing pre-filled; only codes of the shipped set that have a rate in force and are not hidden by the release; a product keeps a hidden code until a user changes it (ADR-013 §4, accepted 2026-12-07) |
 | ScaleItemCode | int? | *Added 2026-12-07, proposed ([[Products & Inventory]] PROD-006).* The article number the shop's label scale prints inside its EAN-13 labels (prefix `2x`, then the code digits, then the value digits, ADR-008 §2). Null for a product sold by unit, and for a weighed product with no scale label. Details below the table |
 | MinStock | long? | low-stock alert threshold |
-| QuickKeyOrder | int? | position on the quick-key pad (MVP checkout). **Unique** (*2026-12-07, PROD-008*): deactivating a product clears it (PROD-012), so a plain unique index means "one active product per position"; SQLite allows several NULLs in a unique index |
+| QuickKeyOrder | int? | position on the quick-key pad (MVP checkout). **Unique** (*2026-12-07, PROD-008*): deactivating a product clears it (PROD-012), so a plain unique index means "one active product per position"; SQLite allows several NULLs in a unique index. *v6:* **moving a key to a position another product holds is tested on a real SQLite file** (proposed name `PROD008_Quick_key_moves_to_a_taken_position_on_sqlite`). Why: SQLite checks a unique index row by row at each `UPDATE`, never at commit, so the move works only if the other product's key is cleared (or moved) first; whether EF orders the two updates that way, and what it does with a swap (a cycle), is what the test proves |
 | IsActive | bool | products are deactivated, never deleted (lines reference them) |
 
 **`ScaleItemCode`** (2026-12-07, proposed):
@@ -325,6 +332,13 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 
 *2026-12-07 (ADR-013 follow-up 3):* `Seq`, `LawReference`, `CreatedAtUtc` and `CreatedById` added; the table moved from "insert-only by convention" to the trigger-protected list. The seed runs at startup after the migrations and inserts a code's first row only if that code has no row yet. **Seed rows have no audit entry** (no user, no `Settings` action). So `ADR013_VatRate_insert_audited` covers Manager entries only; the seed is tested by `ADR013_VatRate_seed_is_only_guardrail_exception`.
 *Note 2026-12-07 (Sprint 1 gate 1, question 2):* the domain class for this table is **`DatedVatRate`**; the table name stays `VatRate`. Reason: `Pos.Domain/Fiscal/VatRate` is already the basis-point value type, and renaming it would touch 300+ tests.
+*Note 2026-12-07, v6 (reviewer m9; proposed, product owner to decide **before [[Sprint 1]] task 6's first migration**):* **how `VatCode` is stored.**
+- **The gap:** the code's enum is `Std`, `R13`, `R7`, `Exempt` (`src/Pos.Domain/Fiscal/VatCode.cs`); this note, [[ADR-013 Shop fiscal settings]] §4 (accepted, l.91) and [[ADR-010 Money VAT rounding and Z report]] say `STD`, `R13`, `R7`, `EXEMPT`; the enums convention stores the member name. Left as is, the database would hold `Std` and `Exempt`, which no document names.
+- **Recommendation: one value converter** stores each member as its documented code (`Std` ↔ `STD`, `R13` ↔ `R13`, `R7` ↔ `R7`, `Exempt` ↔ `EXEMPT`), registered once for every `VatCode` property (`ConfigureConventions`); an unknown stored code fails to read. Why:
+  1. the code is a fiscal identifier kept in append-only rows (`TicketLine`, `TicketVatLine`, `ZReportVatLine`, `VatRate`) that can never be rewritten (ADR-009 §3 note, M3). Pinning it to the documented code makes it independent of a C# name that a refactor can change;
+  2. no accepted fiscal text changes: ADR-013 §4 keeps its codes, and the rules that cite `EXEMPT` (ADR-013 §4, ADR-010, the Z's exempt row here) stay literally true.
+- **Alternative: the documents follow the code** (store `Std`, `Exempt`; no converter, the convention applies unchanged). Simpler by one small class, but it needs dated notes on accepted ADR-013 §4 (a fiscal ADR, so an overnight wait), and leaves the stored code tied to the member name.
+- Test, on a real SQLite file, with task 6: `ADR013_VatCode_stored_as_documented_code` (every member round-trips and is stored as `STD`, `R13`, `R7` or `EXEMPT`).
 
 A rate change = a new row with a new `ValidFrom`; products don't change. Tickets keep their snapshot code and bp. Exempt is its own code (`EXEMPT`, 0 bp), and its own Z line (Team review #28) comes from `VatCode`: lines, ticket VAT lines and Z VAT lines are grouped by code, never by rate alone. So two codes that reach the same bp after a dated change (e.g. `R13` raised to 1900 next to `STD` 1900) stay separate rows. There is no 0 % rate in the VAT Code (art. 7, [[Legal & Fiscal Compliance]] R3), so `EXEMPT` is the only 0 bp code. *(Reworded twice on 2026-12-06: before v3, nothing stored the code; the first v3 text gave a true 0 % as the reason, which the research round ruled out.)*
 
@@ -352,7 +366,7 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 | Quantity | long | signed: sale −, refund +, receipt +, adjustment ± **or 0**. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR Kind = 'Adjustment'` *(2026-12-07, proposed: was `Kind = 'Adjustment' AND Quantity <> 0`; note below)* |
 | TicketLineId | guid? | sale and refund |
 | GoodsReceiptLineId | guid? | receipt |
-| Reason | text? | **adjustment only, required there**: one code of a closed list (below). CHECK `(Kind = 'Adjustment' AND Reason IS NOT NULL) OR (Kind <> 'Adjustment' AND Reason IS NULL)` *(2026-12-07, proposed: was free text "opening stock, count, damage")* |
+| Reason | text? | **adjustment only, required there**: one code of a closed list (below). CHECK `(Kind = 'Adjustment' AND Reason IS NOT NULL AND Reason <> '') OR (Kind <> 'Adjustment' AND Reason IS NULL)` *(2026-12-07, proposed: was free text "opening stock, count, damage"; v6: `Reason <> ''` added, so an empty string can't pass for a reason)* |
 | UserId | guid | No `ApprovedById`: adjustments and receipts are Manager only, and sale and refund movements follow their ticket |
 | AtUtc | datetime | |
 
@@ -386,14 +400,14 @@ Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (�
 | Seq | long | gap-free per till, assigned in the write transaction; ordering and a visible gap if a row disappears |
 | AtUtc | datetime | |
 | SessionId | guid? | if one is open |
-| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`, `AppendOnlyRepaired`). *2026-12-07, proposed:* `AppendOnlyRepaired` = the startup check recreated missing append-only triggers, Details naming them; `BackupRestored` also covers the automatic restore of the pre-migration backup, Details giving the cause ([[ADR-009 Local database and backup]] §3 note) |
-| ActorUserId | guid? | the acting user; null only when nobody is logged in (a lockout at the login screen, a restore authorised by the recovery code, an automatic restore or trigger repair at startup). For `LockedOut`, the actor is the logged-in user and the locked user is the target |
+| Action | text | matrix action name (`RemoveLine`, `Refund`…) or system event (`Login`, `Logout`, `UserSwitched`, `LockedOut`, `RecoveryCodeUsed`, `BackupRestored`, `AppendOnlyRepaired`). *2026-12-07, proposed:* `AppendOnlyRepaired` = the startup check recreated missing or wrong append-only triggers, Details naming each and whether it was missing or wrong; `BackupRestored` also covers the automatic restore of the pre-migration backup, Details giving the cause ([[ADR-009 Local database and backup]] §3 note). *v6:* that `BackupRestored` is a **deferred** entry: kept in `pending-audit.json` and the log file, written at the first start whose migration succeeds, with its `Id` and `AtUtc` fixed at the restore and `"deferred": true` in Details (so its `Seq` follows the writing, not `AtUtc`). A `LockedOut` entry whose write failed takes the same path ([[ADR-012 Users roles and permissions]] §6 note 2026-12-07). New system event `IntegrityNoticeAcknowledged`: a Manager acknowledged the notice shown after an `AppendOnlyRepaired` |
+| ActorUserId | guid? | the acting user; null only when nobody is logged in (a lockout at the login screen, a restore authorised by the recovery code, an automatic restore or trigger repair at startup). For `LockedOut`, the actor is the logged-in user and the locked user is the target. For `IntegrityNoticeAcknowledged`, the Manager |
 | ApprovedById | guid? | Manager who approved an override |
 | TargetType, TargetId | text?, guid? | `Ticket`, `TicketLine`, `Product`, `User`, `Setting`…. Checkout entries target the **cart Id** (= the future Ticket Id), written when the action happens; if the cart is never paid, no ticket has that Id (ADR-012 §6) |
 | Details | text | JSON; values in millimes and grams, old and new values for edits; never used to compute totals |
 
 ### No table for
-- **Backups:** the backup folder is the source of truth (file names carry the time); "last backup older than 24 h" reads the folder. Backup runs go to the log file; restores go to the audit log.
+- **Backups:** the backup folder is the source of truth (file names carry the time; final names only, a temp file is an unfinished backup, ADR-009 §4 note); "last backup older than 24 h" reads the folder. Backup runs go to the log file; restores go to the audit log (an automatic restore as a deferred entry, ADR-009 §3 note).
 - **Roles and permissions:** two fixed roles and the matrix live in code (ADR-012 §1, §2).
 - **Open cart:** in memory only (ADR-011 §1; the `CartDraft` table was rejected).
 - **Sync state / outbox:** no sync in the MVP.
