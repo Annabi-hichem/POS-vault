@@ -245,7 +245,7 @@ body.clean * { animation: none !important; }
 .uslot:empty { height: 0; margin-top: -8px; }   /* below the spacer: a notice takes spare space, nothing above moves */
 /* the shop form (first run step 3, placeholder of Shop settings) */
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-content: start; }
-.form .f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form .f { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-width: 0; }   /* a wrapped label never pushes its field out of line with its neighbour */
 .form .wide { grid-column: 1 / -1; }
 
 /* menu (Checkout) */
@@ -724,7 +724,7 @@ const S = [
       <div class="form">
         <div class="f"><p class="g-l">Nom du magasin</p><div class="tfield s">Supérette El Amen</div></div>
         <div class="f"><p class="g-l">Matricule fiscal</p><div class="tfield s on">${n('1234567/A/M/000')}<span class="caret"></span></div></div>
-        <div class="f wide"><p class="g-l">Adresse</p><div class="tfield s">14, rue Ibn Khaldoun, ${n('2036')} Ariana</div></div>
+        <div class="f wide"><p class="g-l">Adresse</p><div class="tfield s">14, rue Ibn Khaldoun, 2036 Ariana</div></div>
         <div class="f"><p class="g-l">Registre de commerce <span class="opt">(facultatif)</span></p><div class="tfield s"><span class="ph">—</span></div></div>
         <div class="f"><p class="g-l">Téléphone <span class="opt">(facultatif)</span></p><div class="tfield s">${n('71 234 567')}</div></div>
         <div class="f half"><p class="g-l">Code du magasin</p><div class="tfield s">${n('S01')}</div></div>
