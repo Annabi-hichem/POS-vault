@@ -106,15 +106,15 @@ body.clean * { animation: none !important; }
 
 /* people: one tile per active user. Neutral initials: blue is only the logged-in user's avatar (G3). */
 .people { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 112px; gap: 12px; align-content: start; }
-.person { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 14px; padding: 16px 40px 16px 16px; text-align: left;
+.person { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 14px; padding: 16px; text-align: left;
   border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); }
 .person:active { background: var(--press); }
 .ini { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--hair-2); background: var(--tile-1); color: var(--ink-2); display: grid; place-items: center; font-size: 22px; font-weight: 600; }
 .person .ini { grid-row: 1 / 3; }
-.person .pn { font-size: 24px; font-weight: 500; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.person .pr { font-size: 18px; line-height: 1.25; color: var(--ink-2); }
+.person .pn { font-size: 24px; font-weight: 500; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 24px; }
+.person .pr { font-size: 18px; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
 .person .pr .ic { vertical-align: -3px; margin-right: 6px; }
-.person[aria-pressed="true"] { border: 2px solid var(--ink); padding: 15px 39px 15px 15px; background: var(--tile-1); }
+.person[aria-pressed="true"] { border: 2px solid var(--ink); padding: 15px; background: var(--tile-1); }
 .person .pick { position: absolute; top: 12px; right: 12px; }
 
 /* task column: the right column, same width as the checkout's */
@@ -282,8 +282,8 @@ body.clean * { animation: none !important; }
   .m-head h1 { font-size: 28px; }
   .prose { font-size: 18px; }
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 100px; }
-  .person { padding: 12px 36px 12px 12px; column-gap: 12px; grid-template-columns: 48px minmax(0, 1fr); }
-  .person[aria-pressed="true"] { padding: 11px 35px 11px 11px; }
+  .person { padding: 12px; column-gap: 12px; grid-template-columns: 48px minmax(0, 1fr); }
+  .person[aria-pressed="true"] { padding: 11px; }
   .ini { width: 48px; height: 48px; font-size: 20px; }
   .person .pn { font-size: 22px; }
   .p-head h2 { font-size: 24px; }
