@@ -16,6 +16,6 @@ Naming: `ADR-001 Short title`. Ideas still being explored go in `09 Brainstorm` 
 | 009 | [[ADR-009 Local database and backup]] | accepted; 2026-12-07 notes proposed (§1–§4) | 2026-12-03 |
 | 010 | [[ADR-010 Money VAT rounding and Z report]] | accepted | 2026-12-03 |
 | 011 | [[ADR-011 Ticket lifecycle numbering refunds and data folder]] | accepted 2026-12-06 | 2026-12-03 |
-| 012 | [[ADR-012 Users roles and permissions]] | accepted 2026-12-06; 2026-12-07 note proposed (§6) | 2026-12-03 |
+| 012 | [[ADR-012 Users roles and permissions]] | accepted 2026-12-06; 2026-12-07 notes proposed (§5, §6, C6) | 2026-12-03 |
 | 013 | [[ADR-013 Shop fiscal settings]] | accepted 2026-12-07 | 2026-12-05 |
 | 014 | [[ADR-014 Cash rounding]] | accepted 2026-12-07 | 2026-12-06 |

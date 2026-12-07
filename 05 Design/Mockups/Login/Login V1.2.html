@@ -18,6 +18,10 @@
    whatever the warning (audit). Option (b), V2.3's size with a fixed 2-line slot and the short warning, is one comparison
    state (auto-4-court). The menu covers the pay slot over a cart with items: « Encaisser » is hidden while it is open
    (Q8b). The recovery code field empties after a wrong code.
+   V1.2, 2026-12-07 recheck: `erreur` offers « Redémarrer Millime » and reads the same for a right or a wrong PIN; new
+   `erreur-ticket` (the error on the switch screen: the kept ticket will be lost); the recovery sequence follows S17's
+   order (new code shown and typed back before the new PIN, the old code valid until then); `auto-bloque` preselects the
+   Manager who can still approve; step 3's example matricule has the right structure.
    No motion on these screens except the sheets' rise, copied from Checkout V2.3; none with reduced motion. */
 :root {
   --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -366,12 +370,13 @@ body.clean * { animation: none !important; }
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></symbol>
   <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 8v4.5l3 2"/></symbol>
-  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-receipt"viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></symbol>
 </svg>
 
 <header class="review" id="review">
-  <span><b>Login V1.2 · Connexion et utilisateurs, direction G3</b> <span class="meta">pas validé · spec Users &amp; Roles v0.4 · corrections du relecteur sur V1.1 · 07/12/2026</span></span>
+  <span><b>Login V1.2 · Connexion et utilisateurs, direction G3</b> <span class="meta">pas validé · spec Users &amp; Roles v0.4 · corrections du relecteur sur V1.1, puis relecture · 07/12/2026</span></span>
   <span class="nav">
     <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
     <select id="pick" aria-label="État affiché"></select>
@@ -443,6 +448,10 @@ function pinTask(o) {
 }
 const idle = (t, line = '') => `<section class="task idle" aria-label="Code PIN">${icon('keypad', 'ic-xl')}<p>${t}</p>${line}</section>`;
 const forgot = `<button class="btn quiet">Code PIN oublié ?</button>`;
+/* recheck: the till restarts itself, so the text never depends on how the window can be closed */
+const restart = `<button class="btn">${icon('restart', 'ic-s')}Redémarrer Millime</button>`;
+/* one text for a right or a wrong PIN when the till can't write: it gives no verdict on the PIN (Q10) */
+const WRITE_FAILED = `Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime.`;
 const RULE = `4 à 6 chiffres. Évitez un même chiffre répété (${n('0000')}) ou une suite (${n('1234')}).`;
 /* the lock, at the moment and later: same box, end time always shown as « jusqu'à » + time */
 const lockNow = (what, until, extra = '') => `<p class="t bad">${icon('stop', 'ic-m')}Trop d'essais.</p><p>Réessayez dans ${n('5')} minutes.</p><p>${what} jusqu'à</p><p class="until">${n(until)}</p>${extra}`;
@@ -600,11 +609,15 @@ const S = [
     cap: `Contrôle : des noms longs ou proches (« Mohamed Amine », « Mohamed Ali », « Abdelkarim Ben Salah ») passent sur deux lignes, jamais coupés par « … ». La longueur maximale d'un nom est une question pour la spec (S3).`,
     html: () => bar() + loginMain({ ids: ['mounir', 'amine', 'ali', 'abdel', 'sami', 'yassine'], sel: 'ali' }) + pinTask({ title: 'Mohamed Ali', hint: 'Tapez votre code PIN.', dots: 0, foot: forgot }) },
   { id: 'scan', g: 'Connexion', t: 'Code-barres scanné à la connexion',
-    cap: `Une rafale rapide de plus de 6 caractères terminée par Entrée est un code-barres : elle est ignorée, n'entre pas dans le code PIN et ne compte pas comme un essai. Un code PIN tapé vite (6 chiffres au plus) reste un code PIN. <em>Règle proposée (S11).</em>`,
+    cap: `Une rafale rapide de plus de 6 caractères terminée par Entrée est un code-barres : elle est ignorée, n'entre pas dans le code PIN et ne compte pas comme un essai. Un code PIN tapé vite (6 chiffres au plus) reste un code PIN. Limite : un code scanné de 6 caractères ou moins se lit comme des chiffres tapés et compte comme un essai. <em>Règle proposée (S11).</em>`,
     html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', dots: 2, info: 'Code-barres ignoré. Connectez-vous avant de scanner.', infoIcon: 'barcode', foot: forgot }) },
   { id: 'erreur', g: 'Connexion', t: 'Erreur : connexion non enregistrée',
-    cap: `Le code était bon, mais la connexion n'a pas pu être notée au journal : personne n'est connecté. Pas de bord rouge, le message seul. Si cela continue, on ferme et rouvre Millime (pas besoin de redémarrer l'ordinateur) : au démarrage, la caisse essaie d'écrire au journal et, si elle n'y arrive pas, ouvre l'écran « Problème au démarrage », qui propose la restauration. <em>Proposition (Q10).</em>`,
-    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', err: `Connexion impossible : le journal n'a pas pu être écrit. Réessayez, sinon fermez et rouvrez Millime.`, foot: forgot }) },
+    cap: `La caisse n'arrive plus à écrire (disque plein, par exemple) : personne n'est connecté. Le message est le même que le code soit bon ou faux, pour ne rien apprendre à quelqu'un qui devine. Pas de bord rouge. « Redémarrer Millime » relance l'application : au démarrage, la caisse vérifie qu'elle peut écrire ; sinon, l'écran « Problème au démarrage » en donne la cause (la restauration n'y est proposée que si la base est abîmée). <em>Proposition (Q10), selon la note de l'architecte sur l'ADR-009 §2.</em>`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', err: WRITE_FAILED, foot: restart }) },
+  { id: 'erreur-ticket', g: 'Connexion', t: 'Erreur au changement d\'utilisateur, ticket gardé',
+    cap: `La même erreur sur l'écran « Changer d'utilisateur » : la ligne du ticket dit qu'un redémarrage le perdra (le ticket en cours n'est qu'en mémoire). Il ne pourrait pas être encaissé de toute façon : encaisser écrit sur le même disque. <em>Texte nouveau, à valider.</em>`,
+    html: () => bar() + loginMain({ h: `Changer d'utilisateur`, sel: 'sami', kept: `<p class="kept">Ticket en cours : <b>7 lignes · ${n('17,927')}${NB}DT</b>. <b>Il sera perdu</b> si vous redémarrez Millime.</p>` })
+      + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', err: WRITE_FAILED, foot: restart }) },
   { id: 'changer', g: 'Connexion', t: `Changer d'utilisateur, ticket gardé`,
     cap: `Depuis la caisse, « Changer d'utilisateur » : le ticket est gardé ; ce n'est pas une déconnexion. Le journal note le changement quand le code de la personne suivante est accepté. Sami lui-même retape son code.`,
     html: () => bar() + loginMain({ h: `Changer d'utilisateur`, kept: `<p class="kept">Ticket en cours gardé : <b>7 lignes · ${n('17,927')}${NB}DT</b>. Il sera encaissé au nom de la personne connectée au moment du paiement.</p>` }) + idle('Touchez votre nom, puis tapez votre code PIN.') },
@@ -667,29 +680,31 @@ const S = [
     html: () => bar({ time: '10:47' }) + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1></div></div>
       <p class="prose">Vérifiez les lettres sur votre papier : le clavier ne contient ni 0 ni O, ni 1 ni I.</p></section>`
       + codeTask({ title: 'Code de secours', cancel: 'Retour', lock: lockNow('Code de secours refusé', '10:52') }) },
-  { id: 'secours-pin', g: 'Code de secours', t: 'Code accepté : nouveau code PIN',
-    cap: `Code de secours accepté : Mounir choisit un nouveau code PIN (deux fois). Son blocage éventuel prend fin (à écrire dans la spec, S1).`,
-    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1><p>Code accepté.</p></div></div>
-      <p class="prose">Choisissez un nouveau code PIN pour <b>Mounir</b>. Ensuite, la caisse vous donnera un nouveau code de secours.</p></section>`
-      + pinTask({ title: 'Nouveau code PIN', cancel: 'Annuler', hint: 'Choisissez votre nouveau code.', dots: 4, info: RULE }) },
-  { id: 'secours-nouveau', g: 'Code de secours', t: 'Nouveau code de secours (imprimé)',
-    cap: `L'ancien code ne marche plus ; le nouveau s'affiche une seule fois et part à l'imprimante (« envoyé », jamais « imprimé »). Le papier thermique s'efface : on le recopie aussi à la main, puis on le retape.`,
-    html: () => bar({ user: 'mounir' }) + newCodeMain(`L'ancien code ne marche plus.`)
-      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2></div>
+  /* recheck, S17's order: code accepted → new code shown → typed back → hash swapped in till.json → new PIN.
+     The old code stays valid until the type-back succeeds; nobody is logged in before the new PIN. */
+  { id: 'secours-nouveau', g: 'Code de secours', t: 'Code accepté : nouveau code de secours (imprimé)',
+    cap: `Code de secours accepté : la caisse en donne tout de suite un nouveau, affiché une seule fois et envoyé à l'imprimante (« envoyé », jamais « imprimé »). <b>L'ancien marche encore</b> : il ne sera remplacé qu'une fois le nouveau retapé. Une coupure de courant ou « Annuler » avant cela ne change rien, donc personne ne perd son accès. Personne n'est encore connecté. <em>Ordre proposé (S17).</em>`,
+    html: () => bar() + newCodeMain(`Code accepté. L'ancien code marche encore : celui-ci le remplacera quand vous l'aurez retapé.`)
+      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2><button class="btn">Annuler</button></div>
       <div class="state">${icon('printer')}<span>Code envoyé à l'imprimante.<br>Rien n'est sorti ? Réimprimez.</span><button class="btn">Réimprimer</button></div>
       <p class="say" style="margin-top:12px">${PAPER}</p>
       <div class="spacer"></div><button class="go">J'ai recopié le code</button></section>` },
   { id: 'secours-papier', g: 'Code de secours', t: 'Imprimante : plus de papier',
-    cap: `Plus de papier (seulement si l'imprimante sait le dire) : ambre dans la barre et dans la colonne. Le code reste affiché : on le recopie à la main.`,
-    html: () => bar({ user: 'mounir', paper: 1 }) + newCodeMain(`L'ancien code ne marche plus.`)
-      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2></div>
+    cap: `Plus de papier (seulement si l'imprimante sait le dire) : ambre dans la barre et dans la colonne. Le code reste affiché : on le recopie à la main. L'ancien code marche encore.`,
+    html: () => bar({ paper: 1 }) + newCodeMain(`Code accepté. L'ancien code marche encore : celui-ci le remplacera quand vous l'aurez retapé.`)
+      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2><button class="btn">Annuler</button></div>
       <div class="state warn" role="status">${icon('alert')}<span><b>Impression impossible : plus de papier</b><br>Changez le rouleau, puis réimprimez. Ou recopiez le code à la main.</span><button class="btn">Réimprimer</button></div>
       <div class="spacer"></div><button class="go">J'ai recopié le code</button></section>` },
   { id: 'secours-retaper', g: 'Code de secours', t: 'Retaper le nouveau code',
-    cap: `Comme à l'installation : le nouveau code n'est plus affiché, Mounir le retape depuis son papier.`,
-    html: () => bar({ user: 'mounir' }) + `<section class="main" aria-label="Vérification"><div class="m-head"><div><h1>Vérification</h1></div></div>
+    cap: `Comme à l'installation : le nouveau code n'est plus affiché, Mounir le retape depuis son papier. C'est seulement quand il est retapé juste que la caisse remplace l'ancien, d'un seul coup (fichier temporaire, puis renommé). <em>Ordre proposé (S17).</em>`,
+    html: () => bar() + `<section class="main" aria-label="Vérification"><div class="m-head"><div><h1>Vérification</h1></div></div>
       <p class="prose">Tapez le nouveau code de secours <b>depuis votre papier</b>. Ainsi, vous savez qu'il est bien recopié.</p></section>`
       + codeTask({ title: 'Code de secours', cancel: 'Revoir le code', typed: NEWCODE.slice(0, 5) }) },
+  { id: 'secours-pin', g: 'Code de secours', t: 'Nouveau code gardé : nouveau code PIN',
+    cap: `Le nouveau code de secours est gardé ; l'ancien ne marche plus. Mounir choisit son code PIN (deux fois), puis il est connecté. « Annuler » revient à la connexion sans rien perdre : le nouveau code de secours marche. Son blocage éventuel prend fin (à écrire dans la spec, S1).`,
+    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1><p>Nouveau code de secours enregistré : l'ancien ne marche plus.</p></div></div>
+      <p class="prose">Choisissez maintenant un nouveau code PIN pour <b>Mounir</b>.</p></section>`
+      + pinTask({ title: 'Nouveau code PIN', cancel: 'Annuler', hint: 'Choisissez votre nouveau code.', dots: 4, info: RULE }) },
 
   /* Installation */
   { id: 'install', g: 'Installation', t: 'Étape 1 : le premier responsable',
@@ -719,11 +734,11 @@ const S = [
       <p class="prose">Tapez le code de secours <b>depuis votre papier</b>. Ainsi, vous savez qu'il est bien recopié.</p></section>`
       + codeTask({ title: 'Code de secours', cancel: 'Revoir le code', typed: 'K7QM4TZ9H83W', bad: 1, err: 'Pas le même code. Vérifiez votre papier.' }) },
   { id: 'install-magasin', g: 'Installation', t: 'Étape 3 : le magasin et le régime de TVA',
-    cap: `Étape 3, faite par Mounir déjà connecté (la fiche du magasin garde qui l'a créée). Le régime de TVA n'a pas de choix par défaut : l'installation ne se termine pas sans lui. Le nom, l'adresse et le matricule bloquent l'ouverture d'une session de vente, pas la fin de l'installation (ADR-013 §2a). <em>Emplacement : les champs viennent de l'écran « Paramètres du magasin » (Sprint 3), pas encore dessiné.</em>`,
+    cap: `Étape 3, faite par Mounir déjà connecté (la fiche du magasin garde qui l'a créée). Le régime de TVA n'a pas de choix par défaut : l'installation ne se termine pas sans lui. Le nom, l'adresse et le matricule bloquent l'ouverture d'une session de vente, pas la fin de l'installation (ADR-013 §2a). Le champ « Registre de commerce » reste tel quel : RC ou RNE se décide le 08/12/2026, et la recommandation est de le retirer. <em>Emplacement : les champs viennent de l'écran « Paramètres du magasin » (Sprint 3), pas encore dessiné.</em>`,
     html: () => bar({ user: 'mounir' }) + `<section class="main" aria-label="Le magasin"><div class="m-head"><div><h1>Le magasin</h1><p>Étape 3 sur 3. Le nom, l'adresse et le matricule fiscal s'impriment en haut de chaque ticket. Sans eux, la caisse s'installe mais n'ouvre pas de session de vente.</p></div></div>
       <div class="form">
         <div class="f"><p class="g-l">Nom du magasin</p><div class="tfield s">Supérette El Amen</div></div>
-        <div class="f"><p class="g-l">Matricule fiscal</p><div class="tfield s on">${n('1234567/A/M/000')}<span class="caret"></span></div></div>
+        <div class="f"><p class="g-l">Matricule fiscal</p><div class="tfield s on">${n('1234567A/A/M/000')}<span class="caret"></span></div></div>
         <div class="f wide"><p class="g-l">Adresse</p><div class="tfield s">14, rue Ibn Khaldoun, 2036 Ariana</div></div>
         <div class="f"><p class="g-l">Registre de commerce <span class="opt">(facultatif)</span></p><div class="tfield s"><span class="ph">—</span></div></div>
         <div class="f"><p class="g-l">Téléphone <span class="opt">(facultatif)</span></p><div class="tfield s">${n('71 234 567')}</div></div>
@@ -743,7 +758,7 @@ const S = [
       <p class="prose">Les comptes et les codes sont protégés : votre code est demandé à chaque ouverture, même si vous êtes déjà connecté.</p></section>`
       + pinTask({ title: 'Code PIN de Mounir', cancel: 'Annuler', hint: 'Confirmez que c\'est bien vous.', dots: 0 }) },
   { id: 'reauth-bloque', g: 'Utilisateurs', t: 'Code redemandé : blocage',
-    cap: `5 codes faux en rouvrant « Utilisateurs » : la page reste fermée jusqu'à l'heure de fin, la vente continue. « Retour à la caisse » ramène au ticket. <em>Proposition (Q7) : 5 codes faux ici peuvent aussi vouloir dire que quelqu'un d'autre utilise la session du responsable.</em>`,
+    cap: `5 codes faux en rouvrant « Utilisateurs » : la page reste fermée jusqu'à l'heure de fin, la vente continue. « Retour à la caisse » ramène au ticket. <em>Proposition (Q7) : 5 codes faux ici peuvent aussi vouloir dire que quelqu'un d'autre utilise la session du responsable. Avec l'option (c), un responsable bloqué qui n'est pas seul à la caisse passerait à l'écran « Changer d'utilisateur », ticket gardé (non dessiné).</em>`,
     html: () => bar({ user: 'mounir', back: 1 }) + `<section class="main" aria-label="Utilisateurs"><div class="m-head"><div><h1>Utilisateurs</h1></div></div>
       <p class="prose">Les comptes et les codes sont protégés : votre code est demandé à chaque ouverture, même si vous êtes déjà connecté.</p></section>`
       + pinTask({ title: 'Code PIN de Mounir', hint: '',
@@ -812,11 +827,11 @@ const S = [
     cap: `5e code faux : les codes de Mounir sont refusés jusqu'à 10:47, ici et à la connexion. La remise n'est pas appliquée ; « Annuler » revient au ticket.`,
     html: () => coTall(approval({ tall: 1, lock: lockNow('Code de Mounir refusé', '10:47', `<p>La remise n'est pas appliquée. Touchez ${q('Annuler')} pour revenir au ticket.</p>`) })) },
   { id: 'auto-liste', g: 'Autorisation', t: 'Deux responsables : choisir',
-    cap: `Deux responsables : la liste apparaît, chacun tape son propre code. Les noms longs passent sur deux lignes. C'est ce cas qui demande la feuille haute à 1024.`,
+    cap: `Deux responsables : la liste apparaît, chacun tape son propre code. Les noms longs passent sur deux lignes. C'est ce cas qui demande la feuille haute à 1024. Un code-barres scanné pendant la saisie est ignoré ; l'avis va dans la place des messages du ticket, pas sous le champ.`,
     html: () => coTall(approval({ tall: 1, mgrs: ['mounir', 'abdel'], sel: 'abdel', dots: 4 })) },
   { id: 'auto-bloque', g: 'Autorisation', t: 'Deux responsables : l\'un bloqué',
-    cap: `5 codes faux pour Abdelkarim Ben Salah : sa touche montre l'heure de fin ; Mounir peut encore autoriser. Message rouge, sans bord rouge : le champ vide n'est pas en cause.`,
-    html: () => coTall(approval({ tall: 1, mgrs: ['mounir', 'abdel'], locked: 'abdel', err: `Trop d'essais pour Abdelkarim Ben Salah. Mounir peut autoriser.` })) }
+    cap: `5 codes faux pour Abdelkarim Ben Salah : sa touche montre l'heure de fin. Mounir, le seul qui peut encore autoriser, est choisi d'office : on sait à qui est le code tapé (comme à la connexion avec un seul utilisateur). Message rouge, sans bord rouge : le champ vide n'est pas en cause.`,
+    html: () => coTall(approval({ tall: 1, mgrs: ['mounir', 'abdel'], sel: 'mounir', locked: 'abdel', err:`Trop d'essais pour Abdelkarim Ben Salah. Mounir peut autoriser.` })) }
 ];
 const GROUPS = ['Connexion', 'Code PIN', 'Code de secours', 'Installation', 'Utilisateurs', 'Autorisation'];
 const CO = ['menu', 'auto-4', 'auto-4-court', 'auto-5', 'auto-liste', 'auto-bloque'];
@@ -892,7 +907,7 @@ function audit() {
   for (const w of ['1366', '1024']) for (const s of S) { till.dataset.w = w; render(s); rows.push({ id: s.id, w, ...check() }); }
   const get = (id, w) => rows.find(r => r.id === id && r.w === w);
   const same = (ids) => ['1366', '1024'].map(w => { const set = new Set(ids.map(i => get(i, w).pad)); return `${w} : ${set.size === 1 ? 'identique (' + [...set][0] + ')' : '<b class="bad">' + set.size + ' positions</b>'}`; }).join(' · ');
-  const PIN = ['pin', 'faux', 'faux4', 'seul', 'noms', 'scan', 'erreur', 'nouveau', 'simple', 'confirmer', 'different', 'mon-code', 'mon-code-2', 'secours-pin', 'install', 'reauth', 'ajout-pin'];
+  const PIN = ['pin', 'faux', 'faux4', 'seul', 'noms', 'scan', 'erreur', 'erreur-ticket', 'nouveau', 'simple', 'confirmer', 'different', 'mon-code', 'mon-code-2', 'secours-pin', 'install', 'reauth', 'ajout-pin'];
   const ALPHA = ['secours', 'secours-faux', 'secours-retaper', 'install-retaper', 'install-faux'];
   const AUTO = ['auto-4', 'auto-liste', 'auto-bloque'];
   const P2 = [['Encre / fond de touche', '#161E24', '#F5F7F8'], ['Secondaire / fond de touche', '#404D57', '#F5F7F8'], ['Secondaire / colonne (bas)', '#404D57', '#F7F9FA'],
@@ -903,7 +918,7 @@ function audit() {
     <p>Clavier PIN, ${PIN.length} états : ${same(PIN)}<br>Clavier du code de secours, ${ALPHA.length} états : ${same(ALPHA)}<br>
     Autorisation, feuille haute (touche · lignes du message) : ${AUTO.map(i => i + ' ' + get(i, '1366').key + ' / ' + get(i, '1024').key + ' · ' + (get(i, '1366').msgLines || 0) + ' / ' + (get(i, '1024').msgLines || 0) + ' l.').join(' · ')}<br>
     Autorisation, feuille de V2.3 (comparaison) : auto-4-court ${get('auto-4-court', '1366').key} / ${get('auto-4-court', '1024').key} · ${get('auto-4-court', '1366').msgLines} / ${get('auto-4-court', '1024').msgLines} l.<br>
-    Connexion non enregistrée : message ${get('erreur', '1366').msgLines} / ${get('erreur', '1024').msgLines} l.</p>
+    Connexion non enregistrée : message ${get('erreur', '1366').msgLines} / ${get('erreur', '1024').msgLines} l. · sur l'écran de changement : ${get('erreur-ticket', '1366').msgLines} / ${get('erreur-ticket', '1024').msgLines} l.</p>
     <h2>Noms larges sur une touche (S3)</h2><p>${wide}</p>
     <table><tr><th>État</th><th>Écran</th><th>Débord.</th><th>Hors cadre</th><th>Coupés</th><th>Cibles &lt; 48</th><th>Plus petit texte</th><th>Touche</th></tr>
     ${rows.map(r => `<tr><td>${r.id}</td><td class="n">${r.w}</td><td class="${r.over.length ? 'bad' : ''}">${r.over.length ? r.over.join(', ') : 0}</td><td class="${r.esc.length ? 'bad' : ''}">${r.esc.length ? [...new Set(r.esc)].join(', ') : 0}</td><td class="${r.cut.length ? 'bad' : ''}">${r.cut.join(' · ') || 0}</td><td class="${r.small.length ? 'bad' : ''}">${r.small.join(', ') || 0}</td><td class="n">${r.minF}</td><td class="n">${r.key}</td></tr>`).join('')}</table>

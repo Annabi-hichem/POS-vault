@@ -128,11 +128,21 @@ flowchart TB
 2. **Read `till.json`** from `%LocalAppData%\PosData\`. Missing → first-run setup (store, till codes, first manager). *(Bootstrap file proposed in Team review #8, Sprint 1 scope.)*
    - *Note 2026-12-07 (Sprint 1 gate 1, question 1):* `till.json` and logging moved to **Sprint 2**. Sprint 1 has no `Pos.Till` → `Pos.Data` reference (gate 2, check 5): the database runs only in tests. Sprint 1 feature folders: `Fiscal/`, `Sales/`, `Payments/`, `Register/`, `Shop/`, `Products/`, the same names in `Pos.Domain` and `Pos.Data` (gate 1, question 2; [[ADR-007 Solution structure]]).
    - **Open point, designed with restore in Sprint 8:** after a disk failure, a new PC has no `till.json`. First-run setup should also offer « Restaurer une sauvegarde », taking the TillId and the store and till codes from the backup ([[ADR-012 Users roles and permissions]] §8).
+   - *2026-12-07, proposed:* `till.json` present → not a first run; a database at the default path that has sold, with no `till.json`, is refused, never set up again ([[ADR-009 Local database and backup]] §1 note).
 3. **Data path guard:** refuse to start if the data path is inside the app folder (ADR-011 §5).
-4. **Open the database**, `PRAGMA quick_check`. Failure → no selling; offer a restore (ADR-009 §2). How the restore authenticates is an open question settled with the restore flow in Sprint 8 ([[ADR-012 Users roles and permissions]] §8).
-5. **Pending migrations:** backup first, then migrate; a failed migration restores the copy (ADR-009 §4).
-6. **Startup backup** if the last backup is older than 24 h, then copy it to the second location (ADR-011 §5).
-7. **Login** (user + PIN), then the checkout. Selling needs an open session for this till: a `SessionOpened` with no Z (ADR-011 §1). What to do with a session left open from a past business day is open, decided at Sprint 6.
+
+*Steps 4–12 follow [[ADR-009 Local database and backup]] §3 note, "Startup order" (2026-12-07, proposed). A refusal goes to the **Startup failure** screen (Team review #49) with one of two causes (ADR-009 §2 note): "can't write to the disk", with no restore offered, or a database fault, with the restore of USER-041. How that restore authenticates is settled with the restore flow in Sprint 8 ([[ADR-012 Users roles and permissions]] §8).*
+
+4. **Leftover temp files** (backup, marker, restore file, `pending-audit.json`) deleted.
+5. **Free-space check:** at least one database size plus a margin on the data drive, before any write of the start. Below → refuse, "can't write to the disk" (ADR-009 §2 note).
+6. **Migration marker** next to the configured database → restore the backup it names, even if `pos.db` is missing (an interrupted restore), and add a deferred `BackupRestored` entry. No marker and no `pos.db` → refuse, offer a restore; never create a fresh database (ADR-009 §1 note).
+7. **Open the database**, `PRAGMA quick_check`. Failure → refuse (database fault, ADR-009 §2).
+8. **TillId check:** refuse a database whose TillId differs from `till.json` ([[Data Model]], Till; not on a restore onto a new PC, [[ADR-012 Users roles and permissions]] §8).
+9. **Pending migrations:** pre-migration backup, marker, migrate, delete the marker. A migration that throws → restore the marker's backup and refuse (ADR-009 §3 note, §4).
+10. **Append-only trigger check** at every start: repair and audit (`AppendOnlyRepaired`, a Manager notice); still missing → refuse (ADR-009 §3 note).
+11. **Audit-write probe:** one `AuditLog` insert, rolled back. Failure → refuse, cause by error (ADR-009 §2 note). Then the **deferred audit entries** are written.
+12. **Startup backup** if the last backup is older than 24 h, then copy it to the second location (ADR-011 §5).
+13. **Login** (user + PIN), then the checkout. Selling needs an open session for this till: a `SessionOpened` with no Z (ADR-011 §1). What to do with a session left open from a past business day is open, decided at Sprint 6.
 
 ## Key quality attributes
 | Attribute | MVP target | How |
