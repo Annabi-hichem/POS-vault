@@ -9,16 +9,16 @@ updated: 2026-12-08
 ## Sprint 1 (2026-12-07 → 2026-12-20)
 Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in one transaction; 14 h; refund first in Sprint 2. Plan and tests by name: [[Sprint 1]].
 
-**Checkpoint 2026-12-07 (evening): tasks 2–5 done.**
-- Tasks 2–3, `feat/data-spike`: 3 commits (41f3f77, 8be6105, ce2e5ed). The append-only triggers now commit inside the rebuild's own transaction, also on indexed tables; the reviewer found the indexed case and a probe confirmed it. 328 tests green. **Merged 2026-12-08** as PR #10 (squash, main at c15ade1). Its squash title came out as "Feat/data spike (#10)", not a Conventional Commit, so release-please will skip it; the 3 sale PRs get a `feat: …` title before merging.
+**Checkpoint 2026-12-08: tasks 2–5 done and merged** (PRs #10–#13; `main` at 5081169, 557 tests green).
+- Tasks 2–3, `feat/data-spike`: 3 commits (41f3f77, 8be6105, ce2e5ed). The append-only triggers now commit inside the rebuild's own transaction, also on indexed tables; the reviewer found the indexed case and a probe confirmed it. 328 tests green. **Merged 2026-12-08** as PR #10 (squash, main at c15ade1). Its squash title came out as "Feat/data spike (#10)", not a Conventional Commit, so release-please will skip it. Lesson: set the PR title to a `feat: …` line before merging, since it becomes the squash commit message (done for #11–#13).
 - Task 4: 72 failing test methods (207 cases) written first.
-- Task 5: domain code, `/code-review high` (4 bugs fixed test-first), 541 tests green, split into 3 PRs pushed: `feat/sale-vat-rates`, `feat/cash-settlement`, then `feat/sale-cart` (contains the other two).
-- Next: task 6 (schema), after the 2026-12-08 decisions on RC/RNE and VAT-code storage, which must land before its first migration.
+- Task 5: domain code, `/code-review high` (4 bugs fixed test-first), 541 tests green, split into 3 PRs, all merged 2026-12-08: #11 VAT rates (9a06329), #12 cash settlement (c100ca9), #13 cart and finalisation (5081169, after main was merged into it: 8622dbe).
+- Next: task 6 (schema). Its two blocking decisions were taken 2026-12-08 (no register field; VAT codes stored as `STD`/`R13`/`R7`/`EXEMPT`); it starts once the architect has applied them to the Data Model.
 
 ## Waiting on the product owner
 Only you can do these. Oldest first.
-- [ ] **Merge the PRs (2026-12-07):** ~~`feat/data-spike`~~ merged 2026-12-08 (PR #10). Open the 3 sale PRs, each with a `feat: …` title (it becomes the squash commit message), and merge `feat/sale-vat-rates` and `feat/cash-settlement` first, then the lead merges main into `feat/sale-cart`.
-- [ ] **Decide on 2026-12-08** (fiscal items: overnight wait done; the reviewer's final recheck of the ADR notes and Login V1.2 first, paused tonight by the usage limit). In this order: (1) RC or RNE, recommendation (b) remove the field (law 2018-52; [[Legal & Fiscal Compliance]]); (2) VAT codes stored as `STD`/`R13`/`R7`/`EXEMPT`; (3) the ADR-009 notes (marker, restore with WAL files, startup probe with free-space check, append-only migration rules, pilot gate), ADR-012 §5/§6 (a right PIN also locks when the login can't be recorded; 100 MB margin), ADR-008 §4 scanner rule; (4) the ADR-013 §4 PROD-022 note and the Data Model v5 parts; (5) Login V1.2 Q1–Q10 ([[Login]]). Items 1–2 must land before Sprint 1 task 6's migration.
+- [x] ~~**Merge the PRs (2026-12-07)**~~ **done 2026-12-08:** #10 data spike, #11 VAT rates, #12 cash settlement, #13 cart and finalisation.
+- [ ] **Decide on 2026-12-08** (fiscal items: overnight wait done; the reviewer's final recheck of the ADR notes and Login V1.2 first, paused tonight by the usage limit). In this order: ~~(1) RC or RNE~~ **decided 2026-12-08: (b), no register field** anywhere (shop settings, setup step 3, receipt, `StoreFiscalProfile`); the shop is identified by its matricule fiscal; a release adds a nullable column back if the accountant's Q5d (i)/(ii) says a ticket needs it, so Q5d (i)–(ii) move to before the pilot ([[Legal & Fiscal Compliance]]); ~~(2) VAT code storage~~ **decided 2026-12-08: stored as `STD`/`R13`/`R7`/`EXEMPT`** through one value converter (Data Model, test `ADR013_VatCode_stored_as_documented_code`, task 6). Applying: architect and product analyst now; designer (Login step 3, Receipt) and compliance (accountant note) after the reviewer's recheck. Still open: (3) the ADR-009 notes (marker, restore with WAL files, startup probe with free-space check, append-only migration rules, pilot gate), ADR-012 §5/§6 (a right PIN also locks when the login can't be recorded; 100 MB margin), ADR-008 §4 scanner rule; (4) the ADR-013 §4 PROD-022 note and the Data Model v5 parts; (5) Login V1.2 Q1–Q10 ([[Login]]). Items 1–2 must land before Sprint 1 task 6's migration.
 - [x] ~~**Decide ADR-014 (cash rounding) and ADR-013**~~ **accepted 2026-12-07** ("yes to all" on the acceptance sheet, after the overnight wait and the reviewer's recheck). Sprint 1 is unblocked. Change lists applied 2026-12-07 (architect: BR-012/013/014, Data Model v4, flows, dated notes; product analyst: Receipts & Printing v0.6, PROD-001, Users & Roles v0.4, Payments, Feature Backlog C1–C5, Cash Register inputs for Sprint 6; designer: Receipt, Checkout, Directions notes); reviewer: ready for Sprint 1 planning; its fixes applied the same day. **Open:** the designer's edit adding the Shop settings and First-run setup screens (Sprint 3) to UI-UX Principles was refused by a permission check: you add the two rows, or allow a narrower edit. *ADR-011 accepted 2026-12-06 (BR-004, BR-010 rewritten, BR-011 added); ADR-012 accepted 2026-12-06.*
 - [x] ~~**GitHub settings (Sprint 0 task 8)**~~ done 2026-12-06: squash merging only, PR title + description as the default message, automatically delete head branches, Dependabot alerts and security updates on.
 - [x] ~~**Sprint 0 actual hours**~~ ≈ 15 h in total vs 14.25 estimated (+5 %), 2026-12-06. Sprint 1 keeps the 14 h planned per sprint.
@@ -42,7 +42,7 @@ Only you can do these. Oldest first.
 
 ## Teams (daily standup)
 *Checkpoint 2026-12-07 (evening). The table below is from 2026-12-05 except where noted.*
-- **Code:** `main` at c15ade1 (data spike merged 2026-12-08, PR #10); open on GitHub: `feat/sale-vat-rates`, `feat/cash-settlement`, `feat/sale-cart`; one worktree, `D:\Dev\POS` on `feat/sale-cart`, clean (`D:\Dev\POS.data-spike` and its branch removed 2026-12-08).
+- **Code:** `main` at 5081169 (PRs #10–#13 merged 2026-12-08); no open feature branch on GitHub; one worktree, `D:\Dev\POS` (local `feat/sale-cart` and `feat/sale-domain` to delete; switch to `main` first) (`D:\Dev\POS.data-spike` and its branch removed 2026-12-08).
 - **Today's agent rounds (all reported, reviewed):**
   - product analyst: the 11 Products & Inventory decisions recorded (spec, MVP Scope, Feature Backlog, RCPT-002);
   - architect: three rounds on the ADR-009 notes (marker, restore, startup probe, migration rules), Data Model v5–v6, Sale finalisation failure cases, ADR-013 §4, ADR-007, ADR-008 §4, ADR-012 §5/§6, Architecture Overview startup sequence;
@@ -90,7 +90,7 @@ gantt
 | 1 | Gate 1 | done 2026-12-07 |
 | 2–3 | EF Core packages; data spike | done; merged 2026-12-08 (PR #10, c15ade1) |
 | 4 | Failing tests, sale and payment | done |
-| 5 | Domain code | done; 3 PRs pushed |
+| 5 | Domain code | done; merged 2026-12-08 (PR #11–#13) |
 | 6 | Schema | to do, after the 2026-12-08 decisions |
 | 7 | Transactions | to do (cut line: moves to Sprint 2 if late) |
 | 8 | README fixes | to do |

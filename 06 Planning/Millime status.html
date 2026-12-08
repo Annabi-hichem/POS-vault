@@ -142,9 +142,9 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Sprint 1","item":"Data spike: triggers survive table rebuilds (task 3)","status":"done","owner":"Lead + test-engineer","note":"3 commits: 41f3f77 (mechanism), 8be6105 and ce2e5ed (the triggers now commit inside the rebuild's transaction, also on indexed tables: found by the reviewer, confirmed by a probe); runtime fault-injection test; 328 tests green"},
 {"area":"Sprint 1","item":"Merge the PR for feat/data-spike","status":"done","owner":"You","note":"PR #10 squash-merged 2026-12-08: main at c15ade1, content identical to ce2e5ed"},
 {"area":"Sprint 1","item":"Failing tests, sale and payment (task 4)","status":"done","owner":"Test-engineer","note":"72 test methods, 207 cases, written red first"},
-{"area":"Sprint 1","item":"Domain code: cart, VAT, discounts, cash settlement, finalisation (task 5)","status":"done","owner":"Lead","note":"/code-review high: 4 bugs fixed test-first (100 % discount stuck the cart; weighed line at 0; FiscalClock on Windows 1809; Exempt row above 0 %); 541 tests green; split into 3 branches, pushed"},
-{"area":"Sprint 1","item":"Open and merge the 3 sale PRs","status":"waiting on you","owner":"You","note":"feat/sale-vat-rates and feat/cash-settlement first, then feat/sale-cart (the lead merges main into it); descriptions ready in the scratchpad"},
-{"area":"Sprint 1","item":"Schema: tables, CHECKs, triggers, seed (task 6)","status":"to do","owner":"Lead + test-engineer","note":"needs the RC/RNE and VatCode-storage decisions first; adds the destructive-migration CI walk"},
+{"area":"Sprint 1","item":"Domain code: cart, VAT, discounts, cash settlement, finalisation (task 5)","status":"done","owner":"Lead","note":"/code-review high: 4 bugs fixed test-first (100 % discount stuck the cart; weighed line at 0; FiscalClock on Windows 1809; Exempt row above 0 %); 541 tests green; split into 3 PRs, merged 2026-12-08 (#11–#13)"},
+{"area":"Sprint 1","item":"Open and merge the 3 sale PRs","status":"done","owner":"You","note":"merged 2026-12-08: #11 VAT rates (9a06329), #12 cash settlement (c100ca9), #13 cart and finalisation (5081169, identical to the tested 8622dbe; 557 tests green)"},
+{"area":"Sprint 1","item":"Schema: tables, CHECKs, triggers, seed (task 6)","status":"to do","owner":"Lead + test-engineer","note":"both blocking decisions taken 2026-12-08; starts once the Data Model has them; adds the destructive-migration CI walk"},
 {"area":"Sprint 1","item":"Transactions: OpenSession and finalise (task 7)","status":"to do","owner":"Lead + test-engineer","note":"cut line: moves whole to Sprint 2 if late"},
 {"area":"Sprint 1","item":"Backlog: bind an Authorization to its cart","status":"to do","owner":"Lead","note":"review finding 2026-12-07; with PermissionService, Sprint 3"},
 {"area":"Decisions","item":"ADR-001 to ADR-010","status":"done","owner":"You","note":"accepted"},
@@ -160,8 +160,8 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Decisions","item":"Apply the ADR-013/014 change lists","status":"done","owner":"Architect + Product analyst + Designer","note":"2026-12-07: BR-012/013/014, Data Model v4, flows, spec v0.6, PROD-001, backlog C1–C5, Sprint 6 inputs; reviewed, fixes applied"},
 {"area":"Decisions","item":"Products & Inventory: 11 decisions","status":"done","owner":"You","note":"yes to all 2026-12-07; 4 (HT/TTC) and 6 (printer characters) after the shop 01 visit"},
 {"area":"Decisions","item":"Users/ folder in Pos.Domain","status":"done","owner":"You","note":"OK 2026-12-07; ADR-007 note"},
-{"area":"Decisions","item":"RC or RNE: remove the trade-register field","status":"waiting on you","owner":"You","note":"2026-12-08 (fiscal: overnight wait); law 2018-52 replaced the RC; recommendation (b) remove; before task 6's migration"},
-{"area":"Decisions","item":"Store VAT codes as STD/R13/R7/EXEMPT (value converter)","status":"waiting on you","owner":"You","note":"2026-12-08; recommended (a); before task 6's migration"},
+{"area":"Decisions","item":"RC or RNE: remove the trade-register field","status":"done","owner":"You","note":"decided 2026-12-08: (b), no register field; matricule fiscal only; Q5d (i)–(ii) move before the pilot; being applied across ADR-013, Data Model, Receipt spec, Login, accountant note"},
+{"area":"Decisions","item":"Store VAT codes as STD/R13/R7/EXEMPT (value converter)","status":"done","owner":"You","note":"decided 2026-12-08: one value converter; test ADR013_VatCode_stored_as_documented_code in task 6"},
 {"area":"Decisions","item":"Accept the ADR-009 notes (marker, restore, startup probe, append-only migrations)","status":"waiting on you","owner":"You","note":"three review rounds 2026-12-07; reviewer's final recheck to finish (paused by the usage limit); earliest 2026-12-08"},
 {"area":"Decisions","item":"Accept the ADR-012 §5/§6 notes and ADR-008 §4 scanner rule","status":"waiting on you","owner":"You","note":"2026-12-08; with them: a right PIN also locks when the login can't be recorded; 100 MB free-space margin"},
 {"area":"Decisions","item":"ADR-013 §4 PROD-022 note and Data Model v5 parts","status":"waiting on you","owner":"You","note":"2026-12-08; reviewer agrees; StockMovement 0 adjustment and Reason needed before task 6 merges"},
@@ -189,7 +189,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 {"area":"Outside","item":"Hardware purchase","status":"to do","owner":"You","note":"models chosen; by Sprint 2 kickoff"},
 {"area":"Outside","item":"Name checks for « Millime » (INNORPI, domains)","status":"to do","owner":"You","note":"before any public use"},
 {"area":"Outside","item":"Install Node.js","status":"to do","owner":"You","note":"Playwright, Sprint 2"},
-{"area":"Roadmap","item":"Sprint 1: sell a ticket, saved append-only","status":"in progress","owner":"Team","note":"2026-12-07 → 2026-12-20; tasks 2–5 done; next: task 6 (schema) after the 2026-12-08 decisions"},
+{"area":"Roadmap","item":"Sprint 1: sell a ticket, saved append-only","status":"in progress","owner":"Team","note":"2026-12-07 → 2026-12-20; tasks 2–5 done and merged (PRs #10–#13, 2026-12-08); next: task 6 (schema) after the 2026-12-08 decisions"},
 {"area":"Roadmap","item":"Sprint 2: refund first, then the receipt printer","status":"to do","owner":"Team","note":"also till.json, logging, ADR-009's startup sequence (marker, restore, probe, trigger repair), money formatter"},
 {"area":"Roadmap","item":"Pilot gate: 5 restore and migration tests","status":"to do","owner":"Team","note":"green before the first real sale (Sprint Plan, 2026-12-07)"},
 {"area":"Roadmap","item":"Sprint 3: scanner and products","status":"to do","owner":"Team","note":"also PermissionService, VAT rate entry, shop settings and first-run screens"},
@@ -202,7 +202,7 @@ footer { margin-top: 24px; color: var(--ink-2); font-size: 13px; }
 </script>
 <script>
 (() => {
-  const STAMP = "8 December 2026, 00:55";
+  const STAMP = "8 December 2026, 02:19";
   const rows = JSON.parse(document.getElementById('data').textContent);
   const KEY = { 'done': 'done', 'in progress': 'prog', 'waiting on you': 'wait', 'to do': 'todo' };
   const LABEL = { done: 'Done', prog: 'In progress', wait: 'Waiting on you', todo: 'To do' };
