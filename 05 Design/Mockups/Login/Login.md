@@ -1,13 +1,13 @@
 ---
 type: mockup
 screen: Login (PIN) and users
-version: V1.2
+version: V1.3
 status: draft
 validated: 
 ---
 # Mockup: Login (PIN) and users
 
-> Files next to this note: `Login V1.2.html` (**current**, 52 states), `Login V1.1.html` (kept, 50 states) and `Login V1.html` (kept, 36 states). PNGs in `png/`: `V1.2-<state>.png` and `V1.2-<state>-1024.png` for the 12 states V1.2 changed or added (`erreur`, `erreur-ticket`, `menu`, `secours-faux`, `secours-nouveau`, `secours-papier`, `secours-retaper`, `secours-pin`, `install-magasin`, `auto-4`, `auto-4-court`, `auto-bloque`); every other state is unchanged from `V1.1-<state>.png`. V1.2 was edited in place on 2026-12-07 after the reviewer's recheck (§ Changes in V1.2, recheck), since it wasn't validated. `V1-…` are V1's. **Never overwritten**: the next version is a new file.
+> Files next to this note: `Login V1.3.html` (**current**, 52 states, 2026-12-08), `Login V1.2.html` (kept, 52 states), `Login V1.1.html` (kept, 50 states) and `Login V1.html` (kept, 36 states). **V1.3** = V1.2 plus the product owner's decisions of 2026-12-08 and the reviewer's final recheck (§ Changes in V1.3); its PNGs are `V1.3-install-magasin` and `V1.3-reauth-bloque` (each with `-1024`), the only two states it redraws; every other V1.3 state is as in V1.2. PNGs of V1.2: `V1.2-<state>.png` and `V1.2-<state>-1024.png` for the 12 states V1.2 changed or added (`erreur`, `erreur-ticket`, `menu`, `secours-faux`, `secours-nouveau`, `secours-papier`, `secours-retaper`, `secours-pin`, `install-magasin`, `auto-4`, `auto-4-court`, `auto-bloque`); every other state is unchanged from `V1.1-<state>.png`. V1.2 was edited in place on 2026-12-07 after the reviewer's recheck (§ Changes in V1.2, recheck), since it wasn't validated. `V1-…` are V1's. **Never overwritten**: the next version is a new file.
 > Static HTML at the till size: designed for **1366×768 touch**, checked at **1024×768**. Built with the `impeccable` skill, direction **G3** (reference: `Mockups/Checkout/Checkout V2.3.html`, validated 2026-12-06).
 > **Open it:** the strip at the top (outside the till) picks the state, grouped Connexion / Code PIN / Code de secours / Installation / Utilisateurs / Autorisation, and the screen size, with a one-line French caption for the shop owner; arrow keys step through. `#state=pin&w=1024&clean` opens one state without the strip at its real pixel size. `#audit` opens a review-only page that renders every state at both sizes and measures them with Rubik loaded.
 > Source: [[Users & Roles]] **v0.4** (requirement IDs below), [[ADR-012 Users roles and permissions]] (accepted 2026-12-06; §8 recovery code still open until Sprint 8), [[ADR-013 Shop fiscal settings]] §2b and §5 (first run).
@@ -68,12 +68,13 @@ validated:
    - **The till can't write** (`erreur`, `erreur-ticket`; full disk, read-only folder): the login is refused and the message is **the same for a right and a wrong PIN**, « Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime. », with a **« Redémarrer Millime »** button in the foot (in place of « Code PIN oublié ? », which would fail the same way). The app restarts itself; at start the probe checks it can write, and if it can't, **Startup failure shows the cause** (Q10).
    - On the switch screen, the cart line says the kept ticket **will be lost** on restart: the open cart lives only in memory (ADR-011 l.24), and it couldn't be paid anyway, since paying writes to the same disk.
    - A later try by the same user before a restart shows the same sentence with the end time (`Login.AuditFailed.Until`, not drawn; Q10 says why the end time is there).
+   - **The same rule at all four PIN checks** (V1.3, reviewer finding 3; [[ADR-012 Users roles and permissions]] §6 note): login, the approval prompt, the « Utilisateurs » re-check and change-my-PIN. A PIN whose resulting write can't be stored ends **exactly like a wrong PIN whose count can't be stored**: the same text and the same in-memory lock. At login the text is `Login.AuditFailed`; in session (approval prompt, re-check, change-my-PIN) it is **one text, `Override.AuditFailed`**, in the PIN message slot. No new state: it takes the place of `Login.AuditFailed` in `erreur`'s pattern, without the restart button (in session a restart would drop the open cart; the sale's own write failure is Checkout's, [[Sale finalisation]] "Database write fails").
 2. **Wrong PIN:** the field clears, red edge, « Code PIN incorrect. » (USER-010).
    - At the **4th** wrong PIN in a row: « Code PIN incorrect. Il vous reste 1 essai avant un blocage de 5 minutes. » (Q1).
    - At the **5th**, the lockbox: « Trop d'essais. Réessayez dans 5 minutes. Connexion bloquée jusqu'à 10:47 ». The tile shows a lock and « jusqu'à 10:47 »; other users log in normally (USER-015). Tapping the locked user later shows the end time, without red.
    - **Only one active user** (`bloque-seul`): no line about "the others".
    - **No button lifts a lock** (Q3). A lock ends at its end time, or earlier in two cases:
-     - **the only Manager, with the recovery code** (« Code PIN oublié ? » stays visible during every login lock). This **is** a way around the lock, and it is acceptable **because** the code has about 60 bits, so its own 5-try limit (USER-046) leaves no chance of guessing it. That figure is ADR-012 §8's recommendation, and §8 stays open until Sprint 8 (Q3);
+     - **the only Manager, with the recovery code** (« Code PIN oublié ? » stays visible during every login lock), **once the new PIN is stored** (Flow 8, step 5; not when the code is accepted). This **is** a way around the lock, and it is acceptable **because** the code has about 60 bits, so its own 5-try limit (USER-046) leaves no chance of guessing it. That figure is ADR-012 §8's recommendation, and §8 stays open until Sprint 8 (Q3);
      - **a PIN reset by a Manager** (USER-017), proposed in Q3: the lock protects the old PIN, and the reset kills that PIN.
 3. **Scanner at login** (proposed rule, S11): a keyboard-wedge burst on a login, PIN or prompt screen is **ignored**:
    - a burst counts as a scan only if it is **longer than 6 characters** and ends with Enter. A PIN is 6 digits at most, and EAN-8 is the shortest common barcode, so a PIN typed fast on a numpad then Enter stays a PIN;
@@ -88,7 +89,9 @@ validated:
    - Two different codes send you back to the first step, with nothing saved.
    - **« Annuler »** goes back to the login screen, **not logged in**; the other tiles stay usable throughout.
 5. **Change my PIN (USER-014), any role:** Checkout « Menu » → « Mon compte » → « Changer mon code PIN » (or a Manager's own sheet in « Utilisateurs ») → current PIN (it counts toward the lockout) → « Choisissez votre nouveau code. » → same code again. The cart stays at the till.
-6. **Lock while logged in** (`bloque-connecte`, `reauth-bloque`): 5 wrong PINs while changing your own PIN or re-opening « Utilisateurs » → the lockbox says « Votre code est refusé jusqu'à 10:47 », then « La vente continue : seules les actions qui demandent votre code attendent. » and « Retour à la caisse ». **The user stays logged in for sales** (Q7, option (a) as drawn); actions that need their PIN wait until the end time. Recommended option (c): a locked Manager who isn't the only active user goes to the switch screen, ticket kept.
+6. **Lock while logged in** (`bloque-connecte`, `reauth-bloque`): 5 wrong PINs while changing your own PIN or re-opening « Utilisateurs » → the lockbox says « Votre code est refusé jusqu'à 10:47 », then « La vente continue : seules les actions qui demandent votre code attendent. » and « Retour à la caisse ». **Q7 decided 2026-12-08, option (c):**
+   - **a Cashier, or the only active user,** stays logged in for sales; actions that need their PIN wait until the end time (`bloque-connecte`, Sami);
+   - **a Manager while another active user exists** goes to the switch screen, ticket kept: « Code de Mounir refusé jusqu'à 10:47. Par sécurité, la caisse revient au changement d'utilisateur. » in red in the task column, Mounir's tile locked, the others free (`reauth-bloque`, redrawn in V1.3).
 7. **Switch user (USER-016):** from Checkout, « Changer d'utilisateur » (one tap) → this screen with the cart line « Ticket en cours gardé : 7 lignes · 17,927 DT. Il sera encaissé au nom de la personne connectée au moment du paiement. » → name → PIN.
    - **The user who switched must type their PIN too** (Q4).
    - This is **not a logout**: see § Audit entries.
@@ -96,22 +99,21 @@ validated:
    - A Cashier is told to ask a Manager, nothing else.
    - A Manager when another Manager is active: « Un autre responsable peut réinitialiser votre code » (not drawn).
    - The only active Manager uses the recovery code. **Order (S17, recheck):**
-     1. a wrong code **empties the field**, as a wrong PIN does; « Retour » empties it too (`secours-faux`). **Code accepted** (the login lock ends, spec gap S1);
+     1. a wrong code **empties the field**, as a wrong PIN does; « Retour » empties it too (`secours-faux`). **Code accepted.** A login lock does **not** end here (V1.3, reviewer finding 1);
      2. **a new recovery code shown once and sent to the printer** (USER-043, `secours-nouveau`, `secours-papier`), with « Code accepté. L'ancien code marche encore : celui-ci le remplacera quand vous l'aurez retapé. » and « Le papier de caisse s'efface avec le temps : recopiez le code à la main. »;
      3. « J'ai recopié le code » → **type it back from paper** (`secours-retaper`, as at first run, spec gap S4);
      4. only then the till **swaps the hash in `till.json` in one step** (temp file, then rename): the new code works, the old one is dead;
-     5. **new PIN twice** (`secours-pin`), then logged in.
-   - **The old code stays valid until step 4**, so a power cut or « Annuler » before it leaves the Manager with the code on their paper: nobody is locked out for good. « Annuler » at step 5 leaves the new code valid and the PIN unchanged. Nobody is logged in before step 5 (no user pill on steps 2–4).
+     5. **new PIN twice** (`secours-pin`), then logged in. **This is the "successful recovery":** the new PIN is stored, and **the lock ends in that same transaction** ([[ADR-012 Users roles and permissions]] §5 note, S1).
+   - **The old code stays valid until step 4**, so a power cut or « Annuler » before it leaves the Manager with the code on their paper: nobody is locked out for good. « Annuler » at step 5 leaves the new code valid, the PIN unchanged **and the lock in place** until its end time. Nobody is logged in before step 5 (no user pill on steps 2–4).
 9. **First run (USER-002, 040; ADR-012 §1, ADR-013 §2b, §5), three steps « sur 3 »:**
    1. **Premier responsable:** name and PIN (twice). « Restaurer une sauvegarde » sits beside it (ADR-012 §8).
-   2. **Code de secours:** shown once → « J'ai recopié le code » (no printer is set up yet at install, the usual case) → typed back from paper. A mismatch keeps setup open and offers « Revoir le code ». **Same rule as S17:** the code's hash is written to `till.json` (temp file, then rename) only once it is typed back; an interrupted step 2 stores nothing, and the next start shows a new code (S6).
+   2. **Code de secours:** shown once → « J'ai recopié le code » (no printer is set up yet at install, the usual case) → typed back from paper. A mismatch keeps setup open and offers « Revoir le code ». **The code's hash stays in memory until the end of setup:** `till.json` is written **once, last**, when step 3 ends (temp name, flush, rename; [[ADR-009 Local database and backup]] §1 note l.22). So a setup cut **anywhere before its end** (step 2 or step 3) leaves no `till.json` and **starts again from step 1, with a new code**; its partial database is set aside (same note). S6.
    3. **Le magasin:** done by the **just-created Manager, logged in** (the store profile's `CreatedById` is that Manager, ADR-013 §5).
-      - Fields: name, tax ID, address, trade register (optional), phone (optional), store code, till code.
+      - Fields (V1.3): name, address, tax ID, phone (optional), store code, till code, in the receipt header's order (name, address, « MF : … », « Tél. : … »). **No trade-register field** (product owner decision 2026-12-08, RC/RNE option (b); [[Receipts & Printing]] v0.7 RCPT-010): the matricule fiscal identifies the shop.
       - **The VAT regime has no default**: first run doesn't end without it (ADR-013 §2b).
       - **Name, address and matricule fiscal block the opening of a sales session, not the end of first run** (ADR-013 §2a l.63). The step says so in one line (`Setup.Shop.Required`).
       - The store and till codes print **inside the ticket number**, not in the header (`Setup.Shop.Codes`).
-      - The trade-register field uses the receipt's term (`Receipt.Header.TradeRegister`, « RC : {0} »). RC versus RNE is not a Login decision: the compliance-researcher is checking it, and any change goes across [[ADR-013 Shop fiscal settings]], the [[Data Model]], Receipt and Shop settings together.
-      - **The register field is left as drawn for now:** the product owner decides RC or RNE on 2026-12-08, and the recommendation is to **remove the field**. Step 3 follows that decision in the next version.
+      - **A cut during step 3** restarts setup from step 1 with a new recovery code (`till.json` is written only when step 3 ends; S6).
       - Example matricule fiscal: `1234567A/A/M/000`, 13 characters without the slashes: 7 digits, key, VAT code, category, 3-digit establishment ([[Legal & Fiscal Compliance]] l.151, structure 🟡; separators still ⚠️). V1.2 showed `1234567/A/M/000`, which has 12.
       - This step is a **placeholder**: its fields and checks belong to the **Shop settings** screen (Sprint 3), not drawn yet; step 3 will reuse that screen's form.
    - No sale before the end.
@@ -133,16 +135,17 @@ validated:
       - the prompt lists them as two choices;
       - a locked one shows the lock and its end time, with « Trop d'essais pour Abdelkarim Ben Salah. Mounir peut autoriser. » as a red message, **without a red edge** on the empty field (the field's content is not the cause);
       - **the only Manager who isn't locked is preselected** (`auto-bloque`, recheck), so it is clear whose PIN is typed. Same rule as one active user at login (decision 1, USER-003).
+    - **The till can't write** (V1.3): a right or a wrong Manager PIN ends the same way, `Override.AuditFailed` in the message slot, and that Manager is locked in memory (Flow 1, finding 3).
 
 ## States (each one shown in the mockup)
-**New** = new in V1.1. **V1.2** = changed or added in V1.2.
+**New** = new in V1.1. **V1.2** = changed or added in V1.2. **V1.3** = redrawn in V1.3.
 
 | Group | State in the page | Template state | IDs |
 |---|---|---|---|
 | Connexion | Choisir son nom | Empty (nobody chosen) | USER-010 |
 | | Code en cours (4 chiffres) | — | USER-010, 012 |
 | | Code PIN incorrect | Error (input) | USER-010 |
-| | 4e code faux : dernier essai | Warning (proposed, Q1) | USER-015 |
+| | 4e code faux : dernier essai | Warning (Q1, decided 2026-12-08) | USER-015 |
 | | Blocage : 5e code faux | No permission (locked) | USER-015 |
 | | Sami touché pendant le blocage | No permission (locked) | USER-015 |
 | | **New** Blocage : un seul utilisateur | No permission (locked) | USER-015, 003, 042 |
@@ -173,9 +176,9 @@ validated:
 | | Étape 2 : code de secours (pas d'imprimante) | Printer offline (none set up) | USER-040 |
 | | Étape 2 : retaper le code | — | USER-040 |
 | | Étape 2 : code retapé différent | Error (input) | USER-040 |
-| | **New** Étape 3 : le magasin et le régime de TVA (placeholder; **V1.2**: what blocks a session, where the codes print; **recheck**: matricule `1234567A/A/M/000`) | Empty (no choice) | ADR-013 §2a, §2b, §5; ADR-012 §1 |
+| | **New** Étape 3 : le magasin et le régime de TVA (placeholder; **V1.2**: what blocks a session, where the codes print; **recheck**: matricule `1234567A/A/M/000`; **V1.3**: no register field, fields in the receipt header's order) | Empty (no choice) | ADR-013 §2a, §2b, §5; ADR-012 §1 |
 | Utilisateurs | Ouvrir Utilisateurs : code redemandé | No permission (re-check) | USER-028 |
-| | **New** Code redemandé : blocage | No permission (locked, logged in) | USER-028, 015 (gap S2) |
+| | **V1.3** Code redemandé : blocage d'un responsable (now the switch screen, ticket kept: Q7 (c)) | No permission (locked, sent to switch) | USER-028, 015, 016 (gap S2) |
 | | Liste, Sami choisi | — | USER-004, 005 |
 | | Passer Sami responsable | — | USER-001 |
 | | **New** Passer Rania caissière (demotion) | — | USER-001, 006 |
@@ -187,7 +190,7 @@ validated:
 | | Désactiver Yassine : confirmation | — | USER-005 |
 | | Yassine désactivé | — | USER-005 |
 | Autorisation | **New** Un responsable : 4e code faux (tall sheet, Q8a option a) | Warning | USER-021, 024 |
-| | **V1.2** Comparaison : feuille de V2.3, texte court (check state, Q8a option b) | Warning | USER-021, 024 |
+| | **V1.2** Comparaison : feuille de V2.3, texte court (check state, Q8a option b, **not chosen** 2026-12-08; kept for comparison) | Warning | USER-021, 024 |
 | | **New** Un responsable : blocage | No permission (locked) | USER-024 |
 | | Deux responsables : choisir | — | USER-021 |
 | | Responsable bloqué dans la demande (**V1.2**: no red edge on the empty field; **recheck**: Mounir preselected) | No permission (locked) | USER-024, 003 |
@@ -207,14 +210,16 @@ validated:
   - a PIN reset of a locked user (same as `ajout-pin`; the lock ends, Q3);
   - **a lock after one try the till couldn't store** (ADR-012 §6 note l.162; recheck N4): the user tries again before a restart. Same place and button as `erreur`, message `Login.AuditFailed.Until` « La caisse n'arrive pas à enregistrer : connexion de Sami bloquée jusqu'à 10:47. Redémarrez Millime. ». It never says « Trop d'essais » after one try, and it doesn't use the lockbox, whose title is « Trop d'essais. »;
   - the scan notice on in-session screens, `Login.ScanIgnoredInSession` (Flow 3);
-  - Q7 option (c): a locked Manager sent to the switch screen, with `Session.Locked.Switch` (only if (c) is chosen).
+  - **`Override.AuditFailed`** (V1.3, finding 3): the approval prompt, the re-check and change-my-PIN when the till can't write; same place as `Login.AuditFailed` in `erreur`, in the PIN message slot, without the restart button;
+  - **`Setup.Code.Restarted`** (V1.3, proposed): step 2 after an interrupted setup, one line saying the new code replaces the one copied before (S6).
+  - *(V1.2 listed Q7 option (c) here; since its decision on 2026-12-08 it is drawn as `reauth-bloque`.)*
 - **`install-faux` keeps the mistyped code on screen**, unlike `secours-faux`: at first run the code was shown at step 2 and « Revoir le code » shows it again, so nothing is protected by emptying it, and the person needs to see which character differs.
 
 ## Audit entries (USER-056; no UI, written as captions)
 - **`Login`:** written when the PIN is accepted. If it can't be written, nobody is logged in (`erreur`, USER-052, ADR-012 §6 "no entry, no action"). The screen gives no verdict on the PIN (Q10).
 - **`LockedOut` at login:** **no actor** (nobody is logged in), the locked user as target.
-  - **Proposed (architect item, S10):** the `PinLockout` row and the `LockedOut` entry are written **in one transaction**. If that transaction fails, the lock still applies **in memory** until its end time (or until the app restarts). A failed write must never reopen PIN guessing.
-  - This is an exception to accepted ADR-012 §6 ("no entry, no action"), so it needs a **dated ADR-012 note by the architect**, not only a spec line.
+  - **[[ADR-012 Users roles and permissions]] §6 note of 2026-12-07 (proposed; S10):** the `PinLockout` row and the `LockedOut` entry are written **in one transaction**. If that transaction fails, the lock still applies **in memory** until its end time (or until the app restarts), and the entry is deferred. A failed write must never reopen PIN guessing. The same note covers an unstored wrong PIN and an unstored right one (Flow 1), with its compromise C6 (one guess per user per restart while the disk fills after startup).
+  - This is the one exception to accepted ADR-012 §6 ("no entry, no action"); the note waits for the overnight wait and the reviewer, as a business note.
 - **`UserSwitched`:** written when the **next user's PIN is accepted** on the switch screen, from the previous user to the new one.
   - The switch screen with an open cart is **not a `Logout`**: nothing is written when it opens, and the cart stays.
   - If nobody logs in, the previous user stays the one on record.
@@ -270,7 +275,20 @@ validated:
 | N7 | Q3 and Flow 2: "nothing to decide" rests on the ~60-bit code; ADR-012 §8 open until Sprint 8. S1 needs the ADR-012 §5 line. |
 | N9 | Example matricule `1234567A/A/M/000` (13 characters) in the note and `install-magasin`. |
 | Q7 | The reviewer's refinement added as option (c), and recommended. |
-| Step 3 | One line: the register field stays until the RC/RNE decision of 2026-12-08; the recommendation is to remove it. |
+| N8 (step 3) | One line: the register field stays until the RC/RNE decision of 2026-12-08; the recommendation is to remove it. *(Done in V1.3: field removed.)* |
+
+## Changes in V1.3 (product owner decisions and reviewer's final recheck, 2026-12-08)
+| Item | Change |
+|---|---|
+| RC/RNE (owner, decided 2026-12-08) | Option (b): **no register field anywhere**. Step 3 loses « Registre de commerce » and `Setup.Shop.TradeRegister`; its fields follow the receipt header's order (name, address, MF, phone). `install-magasin` redrawn. Receipt V1.4 drops the « RC : » row in step. |
+| Q1, Q2, Q4–Q9 (owner, decided 2026-12-08) | Decided as recommended; captions say « Décidé le 08/12/2026 ». Q10's direction decided. Q3 stays open (decision 2026-12-09 at the earliest). |
+| Q7 (c) | `reauth-bloque` redrawn: a locked Manager with another active user goes to the switch screen, ticket kept, with `Session.Locked.Switch`. `bloque-connecte` (a Cashier) unchanged. |
+| Finding 1 | The recovery code doesn't end a lock when accepted: the lock ends in the transaction that stores the new PIN (step 5); « Annuler » before that leaves it. Flow 2, Flow 8, S1, `secours-pin` caption. |
+| Finding 2 | `till.json` is written once, last, at the end of first-run setup (ADR-009 §1 note l.22); the recovery hash stays in memory until then. A cut during step 2 **or step 3** restarts setup from step 1 with a new code. Flow 9, S6, S17, captions of `install-code` and `install-magasin`. New proposed text `Setup.Code.Restarted`. |
+| Finding 3 | One rule at all four PIN checks: a PIN whose resulting write can't be stored ends like a wrong PIN whose count can't be stored (same text, same in-memory lock). New `Override.AuditFailed` for the approval prompt, the re-check and change-my-PIN; no new state. |
+| Finding 11 | Stale "waits for the architect" lines replaced by citations of the proposed notes: ADR-009 §1–§4 notes, ADR-012 §5 and §6 notes (§ Audit entries, S1, S10, S13, Costs and risks). |
+| N8 | The unnumbered "Step 3" row of the recheck table is labelled N8. |
+| Q8a | `auto-4-court` captioned "not chosen"; `Override.LastTry` dropped. |
 
 ## Changes in V1.2 (reviewer's findings on V1.1, 2026-12-07)
 | Item | Change |
@@ -336,30 +354,32 @@ validated:
    - **Named limit (S17):** the old code stays valid until that type-back, on purpose, so that a power cut or « Annuler » can't lock the only Manager out for good. So **a flow abandoned before the type-back leaves a code that may have been read and still works.** The Manager can close it by running the recovery again to the end. Accepted because the other order (replace at acceptance) trades a rare shoulder-read for a permanent lockout of the shop's only Manager.
 6. **Name clash checked after a pause or on blur; « Suivant » appears only when the name is free and a role is chosen.** The domain still refuses (USER-001, 004); the screen just never offers the refusal.
 7. **The last Manager's sheet doesn't offer** role change or deactivation, and says why. A button that only refuses teaches nothing.
-8. **Login and user changes are refused if their audit entry can't be written** (USER-052, ADR-012 §6). **A lockout is the exception: it applies even if its entry fails**, in memory as a fallback (S10; an ADR-012 note for the architect, since §6 is accepted).
+8. **Login and user changes are refused if their audit entry can't be written** (USER-052, ADR-012 §6). **A lockout is the exception: it applies even if its entry fails**, in memory as a fallback (S10; ADR-012 §6 note of 2026-12-07, proposed).
 9. **Gender-neutral French where it costs nothing:** « Il vous reste 1 essai… », « Connexion bloquée », « Trop d'essais pour Mounir », « Dernier compte responsable actif ». The role labels themselves are Q6.
 
 ## Decisions needed from the product owner (Q)
-1. **Q1. Warn at the 4th wrong PIN?** (« Code PIN incorrect. Il vous reste 1 essai avant un blocage de 5 minutes. ») Options: (a) warn; (b) spec as written, no warning.
+**Decided 2026-12-08 by the product owner** (relayed by the lead): **Q1, Q2, Q4, Q5, Q6, Q7, Q8a, Q8b and Q9 as recommended** (Q1 (a), Q2 yes, Q4 yes, Q5 (b), Q6 (a), Q7 (c), Q8a (a), Q8b (a), Q9 the Windows touch keyboard), and **the direction of Q10** (the restart button, one text for a right or a wrong PIN, the in-memory lock on any unrecorded try). **Still open:** Q3, and the S1, S17 and S6 parts revised in V1.3 (decision 2026-12-09 at the earliest). The reasoning below is kept as the record of why.
+
+1. **Q1. Warn at the 4th wrong PIN?** **Decided 2026-12-08: (a).** (« Code PIN incorrect. Il vous reste 1 essai avant un blocage de 5 minutes. ») Options: (a) warn; (b) spec as written, no warning.
    - **Recommendation: (a).** A cashier with a queue who hits a 5-minute lock by surprise blocks the till. The rule is no secret to an attacker, so the warning gives nothing away.
-2. **Q2. Lock wording:** keep the spec's « Trop d'essais. Réessayez dans 5 minutes. » and add « … jusqu'à 10:47 ».
+2. **Q2. Lock wording** (**decided 2026-12-08: yes**): keep the spec's « Trop d'essais. Réessayez dans 5 minutes. » and add « … jusqu'à 10:47 ».
    - **Recommendation: yes.** Two minutes later, "in 5 minutes" is false; the end time stays true. The analyst adds it to USER-015.
-3. **Q3. How does a lock end?** There is **no "lift" button** in this mockup. A lock ends at its end time, or earlier in two cases:
-   - **The only Manager, after a successful recovery code** (USER-042). This is a way around the lock, and it is acceptable **only because** the code has about 60 bits, so 5 tries (USER-046) give no real chance of guessing it. "Nothing to decide here" rests on that figure, which is ADR-012 §8's **recommendation**: §8 stays open until Sprint 8. If Sprint 8 picks a shorter code, this point comes back to the owner. The analyst writes it (S1), once the architect's ADR-012 §5 line exists.
+3. **Q3. How does a lock end?** **Still open** (2026-12-09 at the earliest). There is **no "lift" button** in this mockup. A lock ends at its end time, or earlier in two cases:
+   - **The only Manager, after a successful recovery** (USER-042), which means **the new PIN stored** at step 5, in the same transaction; accepting the code alone ends nothing (V1.3, finding 1). This is a way around the lock, and it is acceptable **only because** the code has about 60 bits, so 5 tries (USER-046) give no real chance of guessing it. "Nothing to decide here" rests on that figure, which is ADR-012 §8's **recommendation**: §8 stays open until Sprint 8. If Sprint 8 picks a shorter code, this point comes back to the owner. The analyst writes it (S1), once the architect's ADR-012 §5 line exists.
    - **A PIN reset by a Manager** (USER-017). To decide: (a) the reset clears the wrong-PIN count and the lock; (b) the lock stays until its end time, even with the new provisional PIN.
    - **Recommendation: (a).** The lock protects the old PIN against guessing; the reset kills that PIN, so there is nothing left to protect, and a Cashier who forgot their PIN gets back to the till at once. The reset is already audited and needs the Manager's PIN again (USER-028).
-4. **Q4. « Changer d'utilisateur » screen without a way back:** the user who switched types their PIN to come back.
+4. **Q4** (**decided 2026-12-08: yes**). **« Changer d'utilisateur » screen without a way back:** the user who switched types their PIN to come back.
    - **Recommendation: yes.** The screen is then safe to leave unattended; a mis-tap costs one PIN entry.
-5. **Q5. Reactivate a deactivated user?** Options: (a) « Réactiver », Manager only, audited, with a provisional PIN; (b) no: create a new account.
+5. **Q5** (**decided 2026-12-08: (b)**; the lead adds the backlog item). **Reactivate a deactivated user?** Options: (a) « Réactiver », Manager only, audited, with a provisional PIN; (b) no: create a new account.
    - **Recommendation: (b) for v1**, on cost. Why:
      - (b) needs nothing new;
      - (a) adds a requirement, a state and tests to a flow that already has many;
      - the cost of (b) is one person's history split across two accounts, which the audit log still links by date.
      - If (b) is chosen, the lead adds a Feature Backlog item "Reactivate a user" with the trigger "a pilot shop rehires staff" (not a spec gap).
    - If (a) is chosen: **reactivation is refused while the name is taken** by an active user (USER-004).
-6. **Q6. Role labels and gender.** Roles are **dropped from login tiles** (you log in by name). « Caissier » stays in the users list and the status pill for v1. **« Désactivé le … » has the same agreement problem.** Options: (a) keep the masculine forms for v1; (b) a per-user form (« Caissier / Caissière », « Désactivé / Désactivée »), which needs one more choice at creation.
+6. **Q6** (**decided 2026-12-08: (a)**, ask shop 01 at interview 02). **Role labels and gender.** Roles are **dropped from login tiles** (you log in by name). « Caissier » stays in the users list and the status pill for v1. **« Désactivé le … » has the same agreement problem.** Options: (a) keep the masculine forms for v1; (b) a per-user form (« Caissier / Caissière », « Désactivé / Désactivée »), which needs one more choice at creation.
    - **Recommendation: (a) for v1, and ask shop 01** at interview 02 how staff are addressed. If women staff find it wrong, (b) is one field and a resource pair.
-7. **Q7. Lock while logged in:** after 5 wrong PINs on change-my-PIN or the users re-check (USER-028), does the user stay logged in for sales?
+7. **Q7** (**decided 2026-12-08: (c)**; drawn in V1.3 as `reauth-bloque`). **Lock while logged in:** after 5 wrong PINs on change-my-PIN or the users re-check (USER-028), does the user stay logged in for sales?
    - Logging out would **not** stop the till or hand the session to the next person: the switch screen keeps the cart (Flow 7, USER-016), so that is not the reason.
    - **For staying logged in:** the lone owner (one active user). Logged out and locked, nobody can sell for 5 minutes.
    - **Against:** 5 wrong PINs on a **Manager's** re-check is exactly the sign that someone else is using an unattended Manager session (spec open question 4). Staying logged in leaves that person with Manager rights at the till; only `UserManagement` and `BackupRestore` stay closed.
@@ -371,9 +391,9 @@ validated:
      - it keeps both reasons above: the lone owner keeps selling, and a Manager session that someone else is misusing closes;
      - it closes the session only where it costs least: another account exists, and the switch screen keeps the cart;
      - **its cost:** "another active user exists" doesn't mean that person is in the shop. An owner alone on a Sunday, with a Cashier account for the week, who mistypes 5 times, can't sell for 5 minutes. That cost is bounded (5 minutes, one rare event); the risk (a) leaves open is Manager rights for whoever is at the till until the Manager comes back, which is not bounded.
-     - With (c), `reauth-bloque` becomes the switch screen with `Session.Locked.Switch` (not drawn); `bloque-connecte` (Sami, a Cashier) stays as drawn.
+     - With (c), `reauth-bloque` becomes the switch screen with `Session.Locked.Switch` (drawn in V1.3); `bloque-connecte` (Sami, a Cashier) stays as drawn.
    - Either way, add this case to the backlog trigger of open question 4 (auto-lock after idle time). The lock is audited (`LockedOut` with the Manager as both actor and target), so the pilot can count it.
-8. **Q8a. The approval prompt covers the pay slot** (`.side.tall`). This bends validated Checkout V2.3, where the sheet stops above the pay slot. Decided in the next Checkout version, since V2.3 is validated. Options:
+8. **Q8a and Q8b** (**both decided 2026-12-08: (a)**; applied in the next Checkout version). **Q8a. The approval prompt covers the pay slot** (`.side.tall`). This bends validated Checkout V2.3, where the sheet stops above the pay slot. Decided in the next Checkout version, since V2.3 is validated. Options:
    - (a) the tall sheet (`auto-4`, `auto-5`, `auto-liste`, `auto-bloque`): the full warning, as at login; keys ≥ 61 px at 1024 in every case;
    - (b) V2.3's size with a fixed 2-line slot and a short warning, « Code incorrect : encore 1 essai avant 5 min de blocage. » (`auto-4-court`).
    - The reviewer's premise was that the tall sheet exists only for Q1's warning. **Measured, it doesn't:** with two Managers at 1024, V2.3's size leaves the keypad 177–195 px for the 216 px it needs (§ Measured), whatever the warning. (b) works only for one Manager, or after Checkout also shortens the effect lines to 2 at 1024.
@@ -381,15 +401,15 @@ validated:
    - If (b) is chosen, Q1's short text needs the owner's OK (`Override.LastTry`), and the two-Manager layout needs a fix in the same Checkout version.
    - **Q8b. The Checkout menu covers the pay slot**, over a cart with items: **« Encaisser » is hidden while the menu is open** (`menu`). V2.3 drew no menu. Options: (a) cover the pay slot; (b) stop above it, « Encaisser » stays visible.
    - **Recommendation: (a).** An open menu is a choice to make or close: with « Encaisser » visible, one tap could start a payment with the menu still open, two tasks at once. « Fermer » brings it back in one tap. The Cashier's 4 entries would fit either way (the last ends 404 px down a 676 px sheet; V2.3's size is 560 px); the Manager's longer menu is designed with the menu mockup. Decided in the next Checkout version.
-9. **Q9. Name entry on a till without a keyboard:** the Windows touch keyboard covers the lower half of the screen (role choices, « Suivant »). Same question as Checkout's search.
+9. **Q9** (**decided 2026-12-08: the Windows touch keyboard for v1**, tested in Sprint 5). **Name entry on a till without a keyboard:** the Windows touch keyboard covers the lower half of the screen (role choices, « Suivant »). Same question as Checkout's search.
    - **Recommendation:** the Windows touch keyboard for v1 (names are typed rarely). It is tested in the **Sprint 5 checkout-search work**, on the target screen. Whether it pops up on its own when a field gets focus depends on Windows settings (tablet mode, "show the touch keyboard when no keyboard is attached"): **unverified**. Our own keyboard only if the test shows it hides « Suivant » or doesn't appear.
-10. **Q10. A login refused because the till can't write.** **Depends on the architect's ADR-009 §2 note** (the audit-write probe, now with a free-space check and a Startup failure cause "can't write to the disk"); the text below follows it and changes with it.
+10. **Q10. A login refused because the till can't write.** **Direction decided 2026-12-08.** Rests on the proposed notes [[ADR-009 Local database and backup]] §2 (startup probe: free space, then the audit insert; Startup failure with two causes, "can't write to the disk" without a restore and "database fault" with it) and [[ADR-012 Users roles and permissions]] §6 (an unstored right or wrong PIN locks in memory; compromise C6). V1.3 extends the rule to all four PIN checks (`Override.AuditFailed`, Flow 1).
     - **Why a restart, and why it isn't a loop:** in V1.1, « redémarrez la caisse » led back to the same error, because the startup check didn't write. With the probe and the free-space check, a till that still can't write after a restart **stops at Startup failure**, before any login screen.
     - **What Startup failure offers depends on the cause, so Login promises none:** a database that fails its checks gets USER-041's restore; a disk the till can't write to (full disk, read-only folder) gets **no restore**, since a restore doesn't free space or fix a folder's rights; it says what is wrong. Login only says « Redémarrez Millime ».
     - **The button:** « Redémarrer Millime » (`Common.RestartApp`) in the PIN component's foot. The app restarts itself, so the text no longer depends on whether the till's window can be closed (V1.2's risk is gone). With a kept ticket, the cart line says it will be lost (`Switch.CartLost`); it couldn't be paid anyway.
     - **The message gives no verdict on the PIN** (architecture review N2). Before, a right PIN got « le journal n'a pas pu être écrit » and a wrong one « Code PIN incorrect » (or, by the ADR-012 §6 note, a lock): a guesser on a full disk learned which PIN was right. Now **both get** « Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime. » (`Login.AuditFailed`).
-    - **What keeps it true on a second try** (architect item, an ADR-012 §6 note): the §6 note locks a user **in memory** after a wrong PIN whose count can't be stored. If a right PIN weren't locked too, a second try would show the end time for one and not the other, and the difference would come back. So: **any login try the till can't record locks that user in memory until the end time, right PIN or wrong**; a later try shows `Login.AuditFailed.Until` without checking the PIN. The right user loses nothing: they couldn't log in without a write anyway, and a restart clears the memory lock.
-    - **Recommendation:** accept the three together: the button, the one text, and the in-memory lock on any unrecorded try. Spec gap S13 and the analyst's line wait for the architect's two notes (ADR-009 §2, ADR-012 §6).
+    - **What keeps it true on a second try** (ADR-012 §6 note, "And for a right PIN whose `Login` entry can't be written"): the §6 note locks a user **in memory** after a wrong PIN whose count can't be stored. If a right PIN weren't locked too, a second try would show the end time for one and not the other, and the difference would come back. So: **any login try the till can't record locks that user in memory until the end time, right PIN or wrong**; a later try shows `Login.AuditFailed.Until` without checking the PIN. The right user loses nothing: they couldn't log in without a write anyway, and a restart clears the memory lock.
+    - **Decided (direction):** the three together: the button, the one text, and the in-memory lock on any unrecorded try. S13 is ready for the analyst; the two ADR notes it cites are proposed, accepted with their ADRs.
 
 ## Texts decisions (T)
 1. **T1. Role keys:** one shared pair, `Role.Cashier` « Caissier » / `Role.Manager` « Responsable », used by Login, Users and Checkout. Checkout's `Checkout.Bar.RoleCashier` (Checkout.md texts table) becomes `Role.Cashier` in the next Checkout version: **Checkout follow-up**.
@@ -421,7 +441,7 @@ validated:
 | Login.Tile.LockedUntil | jusqu'à {0} | until {0} | yes (tile, with a lock icon; accessible name « {0}, connexion bloquée jusqu'à {1} ») |
 | Login.ScanIgnored | Code-barres ignoré. Connectez-vous avant de scanner. | Barcode ignored. Log in before scanning. | **yes, V1.1** (M4; login screens only) |
 | Login.ScanIgnoredInSession | Code-barres ignoré pendant la saisie du code. | Barcode ignored while a PIN is being typed. | **yes, V1.2 recheck** (N3; approval prompt, change-my-PIN, re-check; not drawn) |
-| Login.AuditFailed | Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime. | Can't log in: the till can't save. Restart Millime. | **yes, V1.2 recheck** (Q10, N2: the same for a right or a wrong PIN) |
+| Login.AuditFailed | Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime. | Can't log in: the till can't save. Restart Millime. | **yes, V1.2 recheck** (Q10, N2: the same for a right or a wrong PIN; direction decided 2026-12-08, wording still needs the OK) |
 | Login.AuditFailed.Until | La caisse n'arrive pas à enregistrer : connexion de {0} bloquée jusqu'à {1}. Redémarrez Millime. | The till can't save: {0}'s login locked until {1}. Restart Millime. | **yes, V1.2 recheck** (N4; a later try before a restart; not drawn) |
 | Common.RestartApp | Redémarrer Millime | Restart Millime | **yes, V1.2 recheck** (Q10; replaces « fermez et rouvrez Millime ») |
 | Switch.CartLost | Ticket en cours : {0} lignes · {1} DT. Il sera perdu si vous redémarrez Millime. | Current ticket: {0} lines · {1} DT. It will be lost if you restart Millime. | **yes, V1.2 recheck** (Q10; replaces `Switch.CartKept` while `erreur` shows) |
@@ -451,8 +471,8 @@ validated:
 | Pin.Change.Title | Changer mon code PIN | Change my PIN | yes |
 | Pin.Change.Hint | D'abord votre code actuel. | First, your current PIN. | yes |
 | Session.Locked | Votre code est refusé jusqu'à {0} | Your PIN is refused until {0} | **yes, V1.1** (Q7) |
-| Session.Locked.Body | La vente continue : seules les actions qui demandent votre code attendent. | Selling goes on: only the actions that need your PIN wait. | **yes, V1.1** (Q7; with (c), Cashiers only) |
-| Session.Locked.Switch | Code de {0} refusé jusqu'à {1}. Par sécurité, la caisse revient au changement d'utilisateur ; le ticket en cours est gardé. | {0}'s PIN refused until {1}. For safety, the till goes back to switching user; the current ticket is kept. | **yes, V1.2 recheck**, only if Q7 goes (c); not drawn |
+| Session.Locked.Body | La vente continue : seules les actions qui demandent votre code attendent. | Selling goes on: only the actions that need your PIN wait. | **yes, V1.1** (Q7 (c): a Cashier, or the only active user) |
+| Session.Locked.Switch | Code de {0} refusé jusqu'à {1}. Par sécurité, la caisse revient au changement d'utilisateur. | {0}'s PIN refused until {1}. For safety, the till goes back to switching user. | **yes, V1.3** (Q7 (c), drawn in `reauth-bloque`; « le ticket en cours est gardé » dropped: `Switch.CartKept` already says it, and there may be no ticket) |
 | Users.BackToTill | Retour à la caisse | Back to the till | yes |
 | Common.Cancel | Annuler | Cancel | no (Checkout) |
 | Common.Back | Retour | Back | no (Checkout V2.3, « Autre montant ») |
@@ -502,7 +522,9 @@ validated:
 | Setup.Shop.Step | Étape 3 sur 3. Le nom, l'adresse et le matricule fiscal s'impriment en haut de chaque ticket. | Step 3 of 3. The name, address and tax ID are printed at the top of every receipt. | **yes, V1.2** (m4: the codes are not in the header) |
 | Setup.Shop.Required | Sans eux, la caisse s'installe mais n'ouvre pas de session de vente. | Without them, the till installs but won't open a sales session. | **yes, V1.2** (ADR-013 §2a l.63) |
 | Setup.Shop.Codes | Ces deux codes font partie du numéro de chaque ticket. | These two codes are part of every ticket number. | **yes, V1.2** (m4) |
-| Setup.Shop.Name / TaxId / Address / TradeRegister / Phone / StoreCode / TillCode | Nom du magasin / Matricule fiscal / Adresse / Registre de commerce / Téléphone / Code du magasin / Code de la caisse | Shop name / Tax ID / Address / Trade register / Phone / Store code / Till code | **yes, V1.1** (owned by Shop settings; the trade register prints with `Receipt.Header.TradeRegister` « RC : {0} »; RC vs RNE is with the compliance-researcher, M6) |
+| Setup.Shop.Name / TaxId / Address / Phone / StoreCode / TillCode | Nom du magasin / Matricule fiscal / Adresse / Téléphone / Code du magasin / Code de la caisse | Shop name / Tax ID / Address / Phone / Store code / Till code | **yes, V1.1** (owned by Shop settings) |
+| ~~Setup.Shop.TradeRegister~~ | ~~Registre de commerce~~ | ~~Trade register~~ | **removed in V1.3** (product owner 2026-12-08, RC/RNE option (b): no register field anywhere) |
+| Setup.Code.Restarted | L'installation précédente n'est pas allée au bout : ce code remplace celui que vous aviez recopié. | The previous setup didn't finish: this code replaces the one you copied. | **yes, V1.3** (S6; step 2 after an interrupted setup; not drawn) |
 | Common.Optional | (facultatif) | (optional) | **yes, V1.1** |
 | Setup.Vat.Title | Régime de TVA | VAT regime | **yes, V1.1** (ADR-013 §2b) |
 | Setup.Vat.Subject | Assujetti à la TVA | VAT-registered | **yes, V1.1** |
@@ -547,7 +569,8 @@ validated:
 | Users.ProvisionalPin.Hint | {0} le remplacera par le sien à sa première connexion. | {0} will replace it with their own at first login. | yes |
 | Override.Title | Autorisation du responsable | Manager approval | no (spec USER-021) |
 | Override.Manager | Responsable : {0} | Manager: {0} | no (Checkout) |
-| Override.LastTry | Code incorrect : encore 1 essai avant {0} min de blocage. | Wrong PIN: 1 more try before a {0}-min lock. | **yes, V1.2**, only if Q8a goes (b); with (a) the prompt uses `Login.LastTry` |
+| ~~Override.LastTry~~ | ~~Code incorrect : encore 1 essai avant {0} min de blocage.~~ | ~~Wrong PIN: 1 more try before a {0}-min lock.~~ | **dropped in V1.3** (Q8a decided (a): the prompt uses `Login.LastTry`) |
+| Override.AuditFailed | La caisse n'arrive pas à enregistrer : code de {0} refusé jusqu'à {1}. | The till can't save: {0}'s PIN refused until {1}. | **yes, V1.3** (finding 3; approval prompt, re-check, change-my-PIN; the same for a right or a wrong PIN; not drawn) |
 | Override.Locked | Code de {0} refusé jusqu'à {1} | {0}'s PIN refused until {1} | **yes, V1.1** (title and retry reuse `Login.Locked`, `Login.Locked.Retry`) |
 | Override.Locked.Body | La remise n'est pas appliquée. Touchez « Annuler » pour revenir au ticket. | The discount isn't applied. Tap "Cancel" to go back to the ticket. | **yes, V1.1** ({action} varies: remise, remboursement…) |
 | Override.TooMany | Trop d'essais pour {0}. {1} peut autoriser. | Too many tries for {0}. {1} can approve. | **yes, V1.1** |
@@ -555,41 +578,43 @@ validated:
 ## Spec gaps for the product-analyst (S)
 Numbers stay stable across versions; dropped or moved items keep their number.
 1. **S1. How a lock ends early** (Q3). Not written in USER-015, USER-017 or USER-042:
-   - a successful recovery code ends the login lock of that Manager (a way around the lock, accepted because the code can't be guessed: about 60 bits, ADR-012 §8's recommendation, open until Sprint 8);
-   - proposed (Q3): a Manager's PIN reset (USER-017) clears the user's wrong-PIN count and lock.
-   - **Waits for the architect's ADR-012 §5 line** (how `PinLockout` is cleared on these two paths); the analyst writes S1 after it.
-2. **S2. A lock while logged in** (change-my-PIN, the USER-028 re-check): the user stays logged in for sales, and PIN-gated actions wait until the end time (Q7). Not covered by USER-015.
+   - **a successful recovery** ends the login lock of that Manager. "Successful" = **the new PIN stored at step 5** (S17); the lock ends **in that transaction**. Accepting the code ends nothing, and « Annuler » before step 5 leaves the lock until its end time (V1.3, finding 1). A way around the lock, accepted because the code can't be guessed: about 60 bits, ADR-012 §8's recommendation, open until Sprint 8;
+   - proposed (Q3, open): a Manager's PIN reset (USER-017) clears the user's wrong-PIN count and lock.
+   - Source: [[ADR-012 Users roles and permissions]] §5 note of 2026-12-07 (proposed): both events write `FailedCount` = 0 and clear `LockedUntilUtc` in the transaction that stores the new PIN, and clear any in-memory lock. **The analyst writes S1 once Q3 is decided** (2026-12-09 at the earliest).
+2. **S2. A lock while logged in** (change-my-PIN, the USER-028 re-check), **Q7 decided (c) on 2026-12-08:** a Cashier, or the only active user, stays logged in for sales and PIN-gated actions wait until the end time; a Manager while another active user exists goes to the switch screen, cart kept (USER-016), with `Session.Locked.Switch`. Not covered by USER-015.
 3. **S3. Maximum name length** (USER-004). A character count doesn't bound width: measured, a login tile holds **14 wide letters (« M », « W ») per two lines at 1366** (3 columns) and 20 at 1024 (2 columns); « Mahmoud Ben Mabrouka » (20 characters) needs 3 lines at 1366.
    - **What a hidden 3rd line does:** the tile clamps it, so two names that differ only after the second line look the same. Someone taps the wrong tile, types their own PIN, and each « Code PIN incorrect » counts toward **the other person's** lockout.
    - **Proposal:** a domain maximum of **20 characters** (simple to test), and the design guarantees 20 wide letters on two lines at both sizes: **2 columns at 1366 as at 1024** (tiles about 380 px wide instead of 270; 8 tiles before scrolling, enough for 2–6 users). The design change is drawn in the next Login version if the owner agrees; re-measured in Sprint 8 with the real font.
 4. **S4. Type-back after a reissued recovery code** (USER-043), as at first run (USER-040).
 5. **S5. How names compare** for the clash check (USER-004): case, accents, inner and outer spaces. Proposal: trim, collapse inner spaces, compare case- and accent-insensitive (« sami » = « Sami »; « Hédi » = « Hedi »).
-6. **S6. First run interrupted:**
-   - **after the recovery code was shown, before the type-back** (power cut): **S17's rule applies** (recheck): the code's hash is written to `till.json` (temp file, then rename) only once the code is typed back, so nothing was stored, and the next start resumes at step 2 with a **new** code. A code that was shown but never typed back never becomes valid.
-   - **after step 2 is done:** the Manager and the recovery code exist, so the next start shows **login**, and after login the till resumes at **step 3** (no sale before the VAT regime is chosen).
+6. **S6. First run interrupted** (V1.3, finding 2; [[ADR-009 Local database and backup]] §1 note l.22): first-run setup writes `till.json` **once, last**, when step 3 ends (temp name, flush, rename). The recovery code's hash **stays in memory** until then.
+   - **A cut anywhere before the end** (step 1, 2 or 3) leaves no `till.json`, so the next start is a first run again: **setup starts from step 1, with a new recovery code**. The partial database (no `SessionOpened` row) is set aside, never deleted (same note).
+   - A code that was shown but setup never finished never becomes valid; the paper copy is dead. Step 2 then says so (`Setup.Code.Restarted`, proposed, not drawn), so the Manager doesn't keep the old paper.
+   - *(V1.2 said "resumes at step 3 after login" for a cut after step 2: withdrawn; nothing is stored before the end.)*
 7. **S7. A non-last Manager deactivating or demoting themselves:**
    - Deactivating yourself: proposal: allowed. You leave through **the switch screen with the cart kept** (USER-016, ADR-012 §4), not a logout, since a logout is refused with an open cart. The confirmation says so.
    - Demoting yourself to Cashier: proposal: allowed; you stay logged in as a Cashier, and « Utilisateurs » closes since a Cashier can't see it. Both need the spec's word.
 8. ~~S8~~ **Dropped**: USER-052 already covers a failed user change.
 9. **S9. Covered**: ADR-013 §2a l.63 says the mandatory receipt fields block the opening of a sales session, not first run; the Shop sign-up checklist covers them. Step 3 now says it (`Setup.Shop.Required`).
-10. **S10. Moved to the architect** (dated ADR-012 note, since §6 is accepted): `PinLockout` and the `LockedOut` entry written in one transaction, with an in-memory lock as fallback. The analyst adds the spec line once the note exists.
+10. **S10. Lockout write:** `PinLockout` and the `LockedOut` entry written in one transaction, with an in-memory lock as fallback. Source: [[ADR-012 Users roles and permissions]] §6 note of 2026-12-07 (proposed; a business note, accepted after the overnight wait and the reviewer). Ready for the analyst, citing that note.
 11. **S11. Scanner bursts on login, PIN and prompt screens** are ignored and never count as an attempt. A burst counts as a scan only if it is **longer than 6 characters** and ends with Enter (a PIN is 6 digits at most; EAN-8 is the shortest common barcode). Source: ADR-008 §4 note of 2026-12-07 (proposed).
     - **Limit:** a scanned code of 6 characters or fewer reads as typed digits and **does count as a PIN attempt** (ADR-008 §4 note l.46).
     - Two notices: `Login.ScanIgnored` on login screens, `Login.ScanIgnoredInSession` on in-session screens (Flow 3).
 12. ~~S12~~ **Moved to the lead**: "Reactivate a user" is a Feature Backlog item, only if Q5 goes (b).
-13. **S13. Can't write, at login and at startup** (Q10): the startup probe (audit write, free space) sends a till that can't write to Startup failure, which shows the cause and offers a restore (USER-041) only for a failed database; at login, one text for a right or a wrong PIN, « Redémarrer Millime », and any unrecorded try locks that user in memory. **Waits for the architect's ADR-009 §2 and ADR-012 §6 notes.**
+13. **S13. Can't write, at login and at startup** (Q10): the startup probe (audit write, free space) sends a till that can't write to Startup failure, which shows the cause and offers a restore (USER-041) only for a failed database; at login, one text for a right or a wrong PIN, « Redémarrer Millime », and any unrecorded try locks that user in memory; **the same rule at the approval prompt, the re-check and change-my-PIN**, with `Override.AuditFailed` (V1.3, finding 3). Direction decided 2026-12-08 (Q10). Sources: [[ADR-009 Local database and backup]] §2 note (probe: free space, then the audit insert; two Startup failure causes) and [[ADR-012 Users roles and permissions]] §6 note (unstored right or wrong PIN; compromise C6), both proposed. Ready for the analyst.
 14. **S14. The switch screen and the log:** which entry is written when the **same** user comes back through the switch screen (`UserSwitched` from Sami to Sami, `Login`, or nothing), and whether `Login` is written on a switch at all (USER-056 lists login, logout and switch as separate events).
 15. **S15. The provisional-PIN flow and the log:** when `Login` is written (when the provisional PIN is accepted, or once the new PIN is set), and what « Annuler » leaves (a `Login` with no `Logout`, or nothing).
 16. **S16. A new PIN equal to the current one:** allowed? For change-my-PIN (USER-014) and after a reset (USER-013, where the provisional PIN must be replaced). Proposal: refused in both, with « Choisissez un code différent de l'actuel. » (new text, not drawn).
 17. **S17. When the recovery code is replaced** (USER-043, USER-042). V1.2's proposal ("at acceptance") could lock the only Manager out for good: a power cut or « Annuler » after the old code died and before the new one was kept left no working code. **New order (drawn, recheck):**
-    1. code accepted;
+    1. code accepted (a login lock does **not** end here);
     2. new code shown (and sent to the printer);
     3. new code typed back from paper;
     4. the hash swapped **in one step** in `till.json` (temp file, then rename);
-    5. new PIN (twice), then logged in.
-    - **The old code stays valid until step 4.** « Annuler » or a power cut before it changes nothing; « Annuler » at step 5 leaves the new code valid and the PIN unchanged.
+    5. new PIN (twice), then logged in. **The new PIN stored is the "successful recovery"; the lock ends in that transaction** (S1, ADR-012 §5 note).
+    - **The old code stays valid until step 4.** « Annuler » or a power cut before it changes nothing; « Annuler » at step 5 leaves the new code valid, the PIN unchanged and any lock in place.
     - **Named limit:** the shoulder-reading risk remains for a flow abandoned before the type-back (decision 5).
-    - **Same rule at first run** (USER-040, S6): the hash is stored only after the type-back.
+    - **First run is different** (V1.3, finding 2): there `till.json` doesn't exist yet and is written once, at the end of setup; the code's hash waits in memory until then (S6).
+    - **Still open** with Q3: decision 2026-12-09 at the earliest.
 
 ## Assumptions
 - **Synthetic people:**
@@ -607,13 +632,14 @@ Numbers stay stable across versions; dropped or moved items keep their number.
 ## Costs and risks
 - **The approval and menu sheets cover the pay slot (Q8a, Q8b).** This bends validated Checkout V2.3. If Q8a is refused, the short warning fits the one-Manager prompt, but the two-Manager prompt at 1024 needs another fix in the same Checkout version (effect on 2 lines, or the lock time on the name's line).
 - **« Redémarrer Millime » needs the till host to restart itself** (start a new process, then exit). Small, but it is host work to plan with the WPF host; until then the button has nothing behind it.
-- **Q10 rests on two proposed architect notes** (ADR-009 §2: probe and free-space check; ADR-012 §6: unrecorded try locks in memory). Until both exist, `erreur` can loop back to itself after a restart, and a second try could still tell a right PIN from a wrong one.
+- **Q10 rests on two proposed notes** ([[ADR-009 Local database and backup]] §2: probe and free-space check; [[ADR-012 Users roles and permissions]] §6: an unrecorded right or wrong try locks in memory). Both exist; until they are accepted the rule isn't binding. Their named compromise (C6): a disk that fills after startup gives one guess per user per restart.
+- **A setup restarted after a cut** (S6) leaves a dead recovery code on the Manager's paper. `Setup.Code.Restarted` (proposed) is the answer; without it the Manager may keep the wrong paper.
 - **The in-memory lock on any unrecorded try** locks the right user too, for 5 minutes or until a restart. Accepted: they can't log in without a write anyway, and the restart is the action the screen asks for.
 - **The recovery-code order (S17)** leaves a read code valid when the flow is abandoned before the type-back (decision 5). Chosen over a permanent lockout of the only Manager.
 - **A big empty left panel at login** with 2–4 users (most shops). It reads as calm in the renders, but it is unused space; test on the real screen. More users scroll inside the panel.
 - **Role descriptions repeat the permission matrix in words** (`Users.Role.Cashier.Desc`, `Users.Role.ToCashier`). If a matrix cell changes (open questions 2, 6, 10 of the spec: manual weight, `CashInOut`, `XReport`), the text must change in the same PR. Recommendation for Sprint 8: a test that fails when the matrix changes without the text (cheap, the matrix is one static table).
 - **The lockout covers the override prompt** (USER-024): a cashier who mistypes the Manager's PIN 5 times locks the Manager out of login too, during the shift. That is the spec's intent (no guessing through the prompt), but it will surprise the owner once; the captions say it.
-- **Step 3 is a placeholder.** If Shop settings (Sprint 3) changes the fields, step 3 follows it; the VAT regime text needs the compliance-researcher's check. The trade-register term follows the receipt (M6).
+- **Step 3 is a placeholder.** If Shop settings (Sprint 3) changes the fields, step 3 follows it; the VAT regime text needs the compliance-researcher's check. No register field since V1.3 (decided 2026-12-08); if accountant Q5d says a ticket needs one, Shop settings and step 3 gain it back together with the receipt.
 - **The switch screen without a way back** (Q4) costs a PIN entry after every mis-tap on « Changer d'utilisateur ».
 - **Name entry needs a keyboard** (Q9).
 
@@ -624,3 +650,4 @@ Numbers stay stable across versions; dropped or moved items keep their number.
 | V1.1 | 2026-12-07 | Reviewer's "fix first" pass, items C1, C2, M1–M9 and Minor 1–14 (§ Changes in V1.1). Highlights: <br>• change-my-PIN in the Checkout menu for every role; <br>• first run in 3 steps, with the store and the forced VAT regime done by the logged-in Manager; <br>• locks with one user and while logged in; <br>• scanner ignored at login; <br>• long names on 2 lines; <br>• type-back after a reissued code; <br>• one-Manager approval at the 4th and 5th wrong PIN; <br>• roles off the login tiles; <br>• the French fixes. <br>50 states; impeccable detector run and triaged; in-page audit clean at both sizes. | Reviewer via the lead, 2026-12-07 |
 | V1.2 | 2026-12-07 | Correction pass on the reviewer's findings on V1.1 (§ Changes in V1.2): Q10 rebuilt on an audit-write probe at startup; Q3 restated (no lift button, reset clears the lock); Q8 split, with the measured finding that two Managers at 1024 need the tall sheet; menu over a cart with items, « Encaisser » hidden, two undecided entries removed; recovery field emptied on a wrong code; scanner rule > 6 characters; Q7 reasoning rewritten; S10, S11, S13 marked for the architect; RC vs RNE handed back; step 3 says what blocks a session; S-list renumbered stable (S3 measured, S13–S17 added). 51 states (`auto-4-court` added); in-page audit clean at both sizes. | Reviewer via the lead, 2026-12-07 |
 | V1.2, 2026-12-07 recheck | 2026-12-07 | Edited in place after the reviewer's recheck (§ Changes in V1.2, recheck): `erreur` with « Redémarrer Millime » and one text for a right or a wrong PIN; new `erreur-ticket` (the kept ticket will be lost); recovery sequence redrawn in S17's order (old code valid until the type-back); `auto-bloque` preselects the Manager who can approve; matricule `1234567A/A/M/000`; Q3, Q7 (option (c), recommended), Q10 rewritten; S1, S6, S11, S13, S17 updated; three new texts not drawn (`Login.AuditFailed.Until`, `Login.ScanIgnoredInSession`, `Session.Locked.Switch`). 52 states; audit and detector clean. | Reviewer's recheck via the lead, 2026-12-07 |
+| V1.3 | 2026-12-08 | New file (§ Changes in V1.3). Product owner decisions of 2026-12-08 recorded: **Q1, Q2, Q4–Q9 decided as recommended, Q10's direction decided**; RC/RNE option (b), so step 3 has **no register field** (`Setup.Shop.TradeRegister` removed; `install-magasin` redrawn). Q7 (c) drawn: `reauth-bloque` is the switch screen. Reviewer's final recheck: the recovery code ends a lock only when the new PIN is stored (finding 1); `till.json` written once at the end of first run, a cut restarts setup with a new code (finding 2); one write-failure rule at all four PIN checks, `Override.AuditFailed` (finding 3); stale "waits for the architect" lines now cite the proposed ADR-009 and ADR-012 notes (finding 11); N8 labelled. **Still open:** Q3 and the S1, S6, S17 parts (2026-12-09 at the earliest). 52 states; in-page audit 104 rows clean; detector `[]`. | Product owner decisions and reviewer's final recheck via the lead, 2026-12-08 |

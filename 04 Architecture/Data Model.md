@@ -1,7 +1,7 @@
 ---
 status: draft
-version: 6
-updated: 2026-12-07
+version: 7
+updated: 2026-12-08
 ---
 # Data Model (second draft, MVP)
 
@@ -24,6 +24,9 @@ updated: 2026-12-07
 > - **Conventions:** the migrations row gains the destructive-operation rule (ADR-009 §3 note, M3); the enums row gains the `VatCode` storage proposal (m9, **to settle before [[Sprint 1]] task 6's first migration**) and the rename rule.
 > - **`AuditLog`:** `BackupRestored` after an automatic restore is a deferred entry, written once the database is migrated; new system event `IntegrityNoticeAcknowledged` (the Manager notice after a trigger repair).
 > - **`till.json`:** written last by first-run setup; with `till.json` present and no database, the till refuses to sell (ADR-009 §1 note, M5).
+> *Change 2026-12-08 (v7), two product-owner decisions (after the overnight wait and the reviewer's second opinion), both before [[Sprint 1]] task 6's first migration:*
+> - **`StoreFiscalProfile`:** `TradeRegister` removed; no register field (RC/RNE option (b), [[ADR-013 Shop fiscal settings]] §2a note 2026-12-08). Four receipt fields remain.
+> - **`VatCode` storage decided:** one value converter stores `STD`, `R13`, `R7`, `EXEMPT` (Conventions, enums row; `VatRate` note); test `ADR013_VatCode_stored_as_documented_code` with task 6.
 
 ## Conventions
 | Topic | Rule | Why |
@@ -34,10 +37,10 @@ updated: 2026-12-07
 | Quantities | `long`: units for unit items, **grams** for weighed items | BR-006 |
 | VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…): exempt is its own legal category, and two codes can share a rate after a dated change (change line above) | ADR-010 §1; product owner, 2026-12-06 |
 | Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly` | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
-| Enums | Stored as text (`Sale`, `Refund`, `Cash`…): the member name. *2026-12-07, proposed:* **renaming a member of an enum stored in an append-only table is a schema change**, refused in review: old rows keep the old text and would no longer read. **Exception proposed (m9): `VatCode`** is stored as its documented code (`STD`, `R13`, `R7`, `EXEMPT`) by one value converter, not as its member name (`Std`…); see `VatRate` | Readable in a DB viewer; reordering an enum can't silently change history |
+| Enums | Stored as text (`Sale`, `Refund`, `Cash`…): the member name. *2026-12-07, proposed:* **renaming a member of an enum stored in an append-only table is a schema change**, refused in review: old rows keep the old text and would no longer read. **Exception (m9; ~~proposed~~ decided 2026-12-08, product owner): `VatCode`** is stored as its documented code (`STD`, `R13`, `R7`, `EXEMPT`) by one value converter, not as its member name (`Std`…); see `VatRate` | Readable in a DB viewer; reordering an enum can't silently change history |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`; **a `CashRounding` payment row takes either sign, on a sale or a refund** (added 2026-12-07, ADR-014 §7). **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
-| Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers. *2026-12-07, proposed (product owner to accept):* the triggers are recreated by **every** migration, not only the table's first ([[ADR-009 Local database and backup]] §3, note 2026-12-07) | D1 review m8; a bug can't store a refund with a positive total |
-| Migrations on append-only tables | *2026-12-07, proposed:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row. **No `DropTable`, no `DropColumn`, no `AlterColumn` that changes a type or makes a column NOT NULL** on an append-only table; CI test `ADR009_No_destructive_operation_on_append_only_tables` (Sprint 1 task 6) | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one. A table rebuild copies rows with `INSERT … SELECT`, which no trigger sees: a NOT NULL change copies them through `IFNULL` (rewriting past rows), a type change converts them |
+| Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers. *2026-12-07, ~~proposed (product owner to accept)~~ accepted 2026-12-08 with the ADR-009 §3 note:* the triggers are recreated by **every** migration, not only the table's first ([[ADR-009 Local database and backup]] §3, note 2026-12-07) | D1 review m8; a bug can't store a refund with a positive total |
+| Migrations on append-only tables | *2026-12-07, ~~proposed~~ accepted 2026-12-08 with the ADR-009 §3 note:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row. **No `DropTable`, no `DropColumn`, no `AlterColumn` that changes a type or makes a column NOT NULL** on an append-only table; CI test `ADR009_No_destructive_operation_on_append_only_tables` (Sprint 1 task 6) | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one. A table rebuild copies rows with `INSERT … SELECT`, which no trigger sees: a NOT NULL change copies them through `IFNULL` (rewriting past rows), a type change converts them |
 | Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002, Consequences ("Every record … carries its store/till") |
 | Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
@@ -134,13 +137,13 @@ erDiagram
 | Version | long | gap-free per store, assigned in the insert transaction (`MAX + 1`); unique `(StoreId, Version)` |
 | Name, Address | text? | receipt header; mandatory under 🅰️ A8, enforced only when a session opens (BR-012) |
 | TaxId | text? | *matricule fiscal*; mandatory under A8, enforced only when a session opens (BR-012) |
-| TradeRegister | text? | *RC* (registre de commerce); optional under A8 |
 | Phone | text? | optional under A8 |
 | TaxRegime | text | `VatRegistered` or `NotVatRegistered`; no default, first-run setup forces the choice (ADR-013 §2b). Changes only what the receipt and the Z show; VAT lines are stored either way |
 | CreatedAtUtc | datetime | |
 | CreatedById | guid | the Manager (`Settings` action); at first run, the first Manager |
 
-- **Which fields are mandatory is code (A8), not a column constraint**, so all five receipt fields are nullable. BR-012's check when a session opens is the only enforcement; inserting a profile row doesn't check them. Why: the table is append-only and trigger-protected, and changing a NOT NULL in SQLite means rebuilding the table, which is a fiscal table, if Q5 changes the list. *(2026-12-07, after the review: Name, Address and TaxId were `text`.)*
+- **Which fields are mandatory is code (A8), not a column constraint**, so all ~~five~~ four receipt fields are nullable. BR-012's check when a session opens is the only enforcement; inserting a profile row doesn't check them. Why: the table is append-only and trigger-protected, and changing a NOT NULL in SQLite means rebuilding the table, which is a fiscal table, if Q5 changes the list. *(2026-12-07, after the review: Name, Address and TaxId were `text`.)*
+- *Decided 2026-12-08 (product owner): no register field (RC/RNE option (b)).* The row `TradeRegister | text? | *RC* (registre de commerce); optional under A8` is removed; the receipt identifies the shop by `TaxId` (matricule fiscal) only. Why: nothing backed the field, and law 2018-52 replaced the « registre de commerce » with the RNE ([[ADR-013 Shop fiscal settings]] §2a note). **Add-back path:** if the accountant's Q5d (i) or (ii) asks for a separate register line on a ticket, a release adds a nullable column here (Conventions, "Migrations on append-only tables") and the shop enters it in a new profile version (ADR-013 C6).
 - A change of details or regime = a new version + its `Settings` audit entry (old and new values) in one transaction. It applies from the next session (BR-013).
 - The receipt language stays in `StoreSettings` (ADR-013 compromise C3).
 
@@ -157,7 +160,7 @@ erDiagram
 **TillSettings** (one row per till, mutable, audited): printer profile (its field list is [[Receipts & Printing]] RCPT-080, not repeated here; ADR-013 §2c), scanner mode, checkout scale (port, protocol), second backup location. *(2026-12-07: "paper width" replaced by the printer profile, ADR-013 follow-up 5. Not fiscal: no versioning; a reprint uses it for layout only.)*
 
 *Not in the database:* `till.json` in `%LocalAppData%\PosData\` holds what's needed before the DB opens: TillId, store and till codes, data path ([[Architecture Overview]]; Team review #8). If the recovery-code recommendation in ADR-012 §8 is adopted, its hash lives there too.
-*2026-12-07, proposed ([[ADR-009 Local database and backup]] §1 note, reviewer M5):* first-run setup writes `till.json` **last**, so "no `till.json`" is the only first run. With `till.json` present and no database at its data path, the till refuses to sell and offers a restore; it never creates a fresh database there, whose `Seq` would start again at 1 (BR-004). The marker `migration-in-progress.json` and the deferred entries `pending-audit.json` sit next to the database file (ADR-009 §3 note).
+*2026-12-07, ~~proposed~~ accepted 2026-12-08 with the source note ([[ADR-009 Local database and backup]] §1 note, reviewer M5):* first-run setup writes `till.json` **last**, so "no `till.json`" is the only first run. With `till.json` present and no database at its data path, the till refuses to sell and offers a restore; it never creates a fresh database there, whose `Seq` would start again at 1 (BR-004). The marker `migration-in-progress.json` and the deferred entries `pending-audit.json` sit next to the database file (ADR-009 §3 note).
 
 ### Users
 **User** (mutable; never deleted, only deactivated, USER-005)
@@ -332,12 +335,12 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 
 *2026-12-07 (ADR-013 follow-up 3):* `Seq`, `LawReference`, `CreatedAtUtc` and `CreatedById` added; the table moved from "insert-only by convention" to the trigger-protected list. The seed runs at startup after the migrations and inserts a code's first row only if that code has no row yet. **Seed rows have no audit entry** (no user, no `Settings` action). So `ADR013_VatRate_insert_audited` covers Manager entries only; the seed is tested by `ADR013_VatRate_seed_is_only_guardrail_exception`.
 *Note 2026-12-07 (Sprint 1 gate 1, question 2):* the domain class for this table is **`DatedVatRate`**; the table name stays `VatRate`. Reason: `Pos.Domain/Fiscal/VatRate` is already the basis-point value type, and renaming it would touch 300+ tests.
-*Note 2026-12-07, v6 (reviewer m9; proposed, product owner to decide **before [[Sprint 1]] task 6's first migration**):* **how `VatCode` is stored.**
+*Note 2026-12-07, v6 (reviewer m9; ~~proposed, product owner to decide **before [[Sprint 1]] task 6's first migration**~~ **decided 2026-12-08 by the product owner: the recommendation below**, after the overnight wait and the reviewer's second opinion; v7):* **how `VatCode` is stored.**
 - **The gap:** the code's enum is `Std`, `R13`, `R7`, `Exempt` (`src/Pos.Domain/Fiscal/VatCode.cs`); this note, [[ADR-013 Shop fiscal settings]] §4 (accepted, l.91) and [[ADR-010 Money VAT rounding and Z report]] say `STD`, `R13`, `R7`, `EXEMPT`; the enums convention stores the member name. Left as is, the database would hold `Std` and `Exempt`, which no document names.
-- **Recommendation: one value converter** stores each member as its documented code (`Std` ↔ `STD`, `R13` ↔ `R13`, `R7` ↔ `R7`, `Exempt` ↔ `EXEMPT`), registered once for every `VatCode` property (`ConfigureConventions`); an unknown stored code fails to read. Why:
+- **Decided (was the recommendation): one value converter** stores each member as its documented code (`Std` ↔ `STD`, `R13` ↔ `R13`, `R7` ↔ `R7`, `Exempt` ↔ `EXEMPT`), registered once for every `VatCode` property (`ConfigureConventions`); an unknown stored code fails to read. Why:
   1. the code is a fiscal identifier kept in append-only rows (`TicketLine`, `TicketVatLine`, `ZReportVatLine`, `VatRate`) that can never be rewritten (ADR-009 §3 note, M3). Pinning it to the documented code makes it independent of a C# name that a refactor can change;
   2. no accepted fiscal text changes: ADR-013 §4 keeps its codes, and the rules that cite `EXEMPT` (ADR-013 §4, ADR-010, the Z's exempt row here) stay literally true.
-- **Alternative: the documents follow the code** (store `Std`, `Exempt`; no converter, the convention applies unchanged). Simpler by one small class, but it needs dated notes on accepted ADR-013 §4 (a fiscal ADR, so an overnight wait), and leaves the stored code tied to the member name.
+- **Alternative, not chosen (2026-12-08): the documents follow the code** (store `Std`, `Exempt`; no converter, the convention applies unchanged). Simpler by one small class, but it needs dated notes on accepted ADR-013 §4 (a fiscal ADR, so an overnight wait), and leaves the stored code tied to the member name.
 - Test, on a real SQLite file, with task 6: `ADR013_VatCode_stored_as_documented_code` (every member round-trips and is stored as `STD`, `R13`, `R7` or `EXEMPT`).
 
 A rate change = a new row with a new `ValidFrom`; products don't change. Tickets keep their snapshot code and bp. Exempt is its own code (`EXEMPT`, 0 bp), and its own Z line (Team review #28) comes from `VatCode`: lines, ticket VAT lines and Z VAT lines are grouped by code, never by rate alone. So two codes that reach the same bp after a dated change (e.g. `R13` raised to 1900 next to `STD` 1900) stay separate rows. There is no 0 % rate in the VAT Code (art. 7, [[Legal & Fiscal Compliance]] R3), so `EXEMPT` is the only 0 bp code. *(Reworded twice on 2026-12-06: before v3, nothing stored the code; the first v3 text gave a true 0 % as the reason, which the research round ruled out.)*
@@ -351,6 +354,7 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 | Two rates for one code on a ticket are refused | `BR007_Two_rates_for_one_vat_code_on_a_ticket_refused` |
 | A refund line copies code and rate from its original | `BR011_Refund_line_copies_vat_code_and_rate` |
 | DB rejects a second VAT line for the same ticket and code | `BR007_TicketVatLine_unique_per_ticket_and_vat_code` |
+| Every `VatCode` member round-trips and is stored as `STD`, `R13`, `R7` or `EXEMPT`; an unknown stored code fails to read *(real SQLite file, task 6; added 2026-12-08, storage decided)* | `ADR013_VatCode_stored_as_documented_code` |
 | Z: two codes at the same bp after a dated change (`STD` 1900 and `R13` 1900) stay separate lines *(when the Z is built)* | `ADR010_Z_two_codes_at_same_rate_stay_separate_lines` |
 | Z: a refund of a pre-change ticket gives a second line for the same code at the old rate *(when the Z is built)* | `ADR010_Z_vat_line_per_code_and_rate_after_rate_change` |
 | DB rejects a second Z VAT line for the same Z, code and rate *(when the Z is built)* | `ADR010_ZReportVatLine_unique_per_z_code_and_rate` |

@@ -38,7 +38,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 
 ### How a ticket keeps the receipt details and regime it was issued under
 1. **Mutable `StoreSettings`, no history.** Rejected: a reprint after a change shows the new details, which makes the change retroactive.
-2. **A copy of the fields on each ticket** (name, address, matricule fiscal, RC, phone, regime: about 150–250 bytes).
+2. **A copy of the fields on each ticket** (name, address, matricule fiscal, ~~RC,~~ phone, regime: about 150–250 bytes). *(RC struck 2026-12-08: no register field, §2a note.)*
    - Self-contained: a reprint needs no join, and a synced ticket carries everything.
    - Storage is not the issue: at 50 tickets a day it is about 4 MB a year.
    - But the copy must also go on the `ZReport`, which is printed with the same header and also depends on the regime.
@@ -57,11 +57,14 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 - Where the law is still unknown, the code holds a named assumption (🅰️), and its test names it.
 
 ### 2. Three settings
-**a. Receipt details** (shop name, address, matricule fiscal, RC, phone).
+**a. Receipt details** (shop name, address, matricule fiscal, ~~RC,~~ phone).
 - The values are a Manager setting.
-- **The list of mandatory fields is code.** 🅰️ **A8:** name, address and matricule fiscal are mandatory; RC and phone are optional. This holds until the accountant answers Q5, and Q1 if retail falls under NACEF.
+- **The list of mandatory fields is code.** 🅰️ **A8:** name, address and matricule fiscal are mandatory; ~~RC and phone are optional~~ phone is optional *(amended 2026-12-08, note below)*. This holds until the accountant answers Q5, and Q1 if retail falls under NACEF.
 - **The till refuses to open a session, and so any sale, until the mandatory fields are filled.** There is no sale without an open session (Team review #56).
 - A release that adds a mandatory field makes the next session open ask for it.
+- *Decided 2026-12-08 (product owner): no register field (RC/RNE option (b)).* There is no « registre de commerce » or RNE field in the shop settings, first-run setup step 3, the receipt or `StoreFiscalProfile`; the receipt identifies the shop by its matricule fiscal only. Passed the overnight wait and the reviewer's second opinion.
+  - **Why:** nothing ever backed the field (no mention list read for a ticket or an invoice names a register number), and law 2018-52 replaced the « registre de commerce » with the RNE, so an « RC » field invites an obsolete number. Under §1 a setting earns its place only when a rule asks for it on our documents ([[Legal & Fiscal Compliance]], "Trade register: RC or RNE (added 2026-12-07)", options and reasons).
+  - **Add-back path:** if the accountant's answer to Q5d (i) or (ii) says a ticket needs a separate register line, a release adds a **nullable** column to `StoreFiscalProfile` (allowed on an append-only table: [[ADR-009 Local database and backup]] §3 note 2026-12-07; [[Data Model]], Conventions, "Migrations on append-only tables"), its FR + EN labels, and the receipt line. The shop enters the number in a new profile version, which applies from the next session (§5). Compromise C6.
 
 **b. Tax regime: VAT-registered or not** (Q19).
 - **The VAT engine always computes** (decision 13): `TicketVatLine` and `ZReportVatLine` are written for every ticket and Z.
@@ -239,6 +242,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 13. **Product editing** (product-analyst, ux-designer; added 2026-12-06): the VAT code is a required field with no pre-filled value, offering only the shipped codes that are neither hidden by the release nor without a rate in force (§4, "Rules of the set" and "No default code"); each code shows its FR + EN label with today's rate. A product whose code is hidden keeps it until a user picks another; the hidden code is never offered again (product owner, 2026-12-06; `PROD001_Hidden_vat_code_kept_but_not_offered`).
 14. **Installer and update ADR** (architect, before the first install on another PC; added 2026-12-06): refuse a rollback to a release whose VAT code set lacks a code present in the `VatRate` table (§4, "Rules of the set"). It states the cost: once a release that adds a code has run on a till, a faulty release there is fixed only by a newer release.
 15. **Pilot gate** (lead: [[Roadmap]] or the pilot checklist; compliance-researcher: [[Questions for the accountant]] priorities): Q11 answered before the first real sale, next to Q16 (§4, seed). **Every till used before the gate starts the pilot from an empty database**, so test tickets, Z numbers and perpetual totals don't carry into the pilot.
+16. **No register field** (added 2026-12-08, §2a note; lead routes): remove the register field and the « RC : {0} » line from [[Receipts & Printing]] (RCPT-010 and the mentions table), [[Shop sign-up checklist]] row 6 and [[Cash Register & Shifts]] (product-analyst); `Receipt.Header.TradeRegister` and the « RC » line from [[Receipt]], the register field and `Setup.Shop.TradeRegister` from [[Login]] step 3 (ux-designer); « RC and phone are optional » in [[Business Rules]] BR-012 (lead or compliance-researcher). Keep Q5d (i) and (ii) before the pilot ([[Questions for the accountant]], already so for option (b)).
 
 ## Compromises (each with its real fix)
 | # | Compromise | Why accepted now | Real fix → Feature Backlog (lead to add) | Trigger |
@@ -248,6 +252,7 @@ The product owner chose this direction (relayed by the lead, 2026-12-05; confirm
 | C3 | **The receipt language stays a mutable setting.** A reprint after a language change has the same figures, in the other language. | Language is not a fiscal fact; versioning it adds rows for nothing | Move the language into the profile | The accountant or a shop says a reprint must match the language |
 | C4 | **No back-dated or same-day rates.** A Finance Law published after its effective date (e.g. after 1 January) leaves the tickets of the gap at the old rate, and they can't be changed (append-only). A law learned **on** its effective day, or a wrong row found on that day, can't take effect or be fixed until the next day. | Rewriting or re-reporting past tickets is an accounting decision we can't make alone. A same-day row would claim a rate for tickets already sold that day at the old rate. | **"Back-dated VAT rate report":** the Manager enters the law's real date; a report lists, for the gap, the VAT difference per rate for the accountant, without touching any ticket | A Finance Law changes a rate after its effective date, or the accountant asks how to handle it |
 | C5 | **The ticket stamp amount stays a free value in `StoreSettings`** (off by default) until Q6 is answered. This goes against §1, which makes legal amounts dated data. | Its amount, scope and printing are unknown (Q6); designing a dated table for an unknown rule would guess its shape | **"Ticket stamp as dated data":** an on/off opt-in per shop, with the amount in dated rows (`ValidFrom`, `LawReference`) and the same guardrails as `VatRate` | Q6 is answered |
+| C6 | **No register line on the receipt** (added 2026-12-08, §2a note). If the accountant says a ticket needs one, every ticket printed before the release that adds it lacks the line and can't be corrected (append-only). | Nothing we read asks for it on a ticket, and an « RC » field invited an obsolete number; Q5d (i) and (ii) are asked before the pilot, so no real ticket should exist when the answer arrives | **"Register number on the receipt":** a nullable `StoreFiscalProfile` column, the setting and setup field, the receipt line and its FR + EN labels, with the label and format the accountant gives | The accountant answers Q5d (i) or (ii) that a ticket needs a separate register line |
 
 ## Conflicts and notes on other notes
 - **[[ADR-010 Money VAT rounding and Z report]] §8 (accepted):** "a configurable fixed amount per ticket" for the stamp. Under §1 the amount is dated data, not a free setting. Narrow dated note: follow-up 7.
@@ -291,4 +296,5 @@ These changes restart nothing beyond the §4 overnight wait above (earliest acce
   - Label: where it shows (product picker with today's rate, PROD-001; receipt and Z rows per RCPT-040); the tag rule covers one ticket or one Z.
   - Rollback rule: its cost is named (a faulty release after one that added a code is fixed only by a newer release); follow-up 14 states it too.
 *Revised 2026-12-06 (architect):* §4 "Rules of the set": only taxed codes have a short tag ("each code has a label and a short tag" → each code has a label, each taxed code also a short tag). `EXEMPT` keeps its label; its tag could never print, since it is the only 0 bp code and the tag prints only when two rows share a bp. The second-review line above keeps its original wording as history.
+*Revised 2026-12-08 (architect), recording a product-owner decision taken after the overnight wait and the reviewer's second opinion:* no register field (RC/RNE option (b)). §2a and A8 amended by strikes and a dated note; option 2's field list struck; compromise C6 and follow-up 16 added. Status unchanged (accepted).
 **Depends on ADR-011 (session model) and ADR-012 (`Settings` action), both accepted 2026-12-06. Revisit if the ADR-011 session model changes.**

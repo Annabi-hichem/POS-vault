@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Legal & Fiscal Compliance
 
@@ -42,6 +42,7 @@ Items 2 and 3 above are now backed by official texts. Details and quotes: [[#Res
 
 ### Summary update 2026-12-07 (trade register)
 - **« Registre de commerce » is outdated.** Law 2018-52 (JORT n° 89, 06/11/2018) repealed law 95-44 on the registre du commerce (art. 64, ✅) and replaced the old registration numbers (art. 62, ✅). Art. 14 makes the **tax identifier the enterprise's single identifier** (✅ (copy)). The commercial register lives on as a sub-register of the RNE (art. 8, ✅ (AR, tool)). Art. 50 lists « factures » among the documents that show the registration number (✅ (copy); fine 250–10 000 DT, art. 58); what that means for a shop's invoices and whether a till ticket is covered are for a person to read on the Arabic (Q5d). Not a no-go. Recommendation: remove the register field, option (b). Details: [[#Trade register: RC or RNE (added 2026-12-07)]].
+- *Decided 2026-12-08 (product owner): option (b), no register field.* See the dated note in that section.
 
 ## Research round 2026-12-06 (three AI reports, verified)
 > **Inputs:** three AI research reports (ChatGPT, Gemini, Claude), kept unchanged as unverified input in `03 Domain/Research inputs/` ([[2026-12-06 ChatGPT]], [[2026-12-06 Gemini]], [[2026-12-06 Claude]]). The reports are **not sources**. Every row below was re-read in the source named, on 2026-12-06, and quoted in the original language. A row that could not be opened stays ⚠️, whatever the reports said.
@@ -323,6 +324,7 @@ Notes:
 > **Why:** ADR-013 §2a (A8), Receipt V1.3 (« RC : {0} », `Receipt.Header.TradeRegister`), the Login setup step (« Registre de commerce (facultatif) ») and the Data Model field `TradeRegister` all assume a « registre de commerce » number. Nothing in this note backed it.
 > **Reading limits:** law 2018-52 was read on jort.tn, whose page for this law shows the **Arabic text only** (header: « traduction française (pour information, seul le texte arabe fait foi) »; no French translation of the articles on the page). The Arabic was read **through a fetch tool, not by a person**, in short quoted pieces (the page has some OCR noise): grade ✅ (AR, tool). French words given next to the Arabic below are **our reading**, not a translation from an official text.
 > *Added 2026-12-07 (review fix):* **a French copy was found and read** for art. 2, 14, 50, 58, 62 and 64: DCAF's legal database legislation-securite.tn, which cites « JORT N° 89, 6 novembre 2018, p. 4644 ». It is a non-official translation, with no date of its own; its metadata gives « Date du texte 2018-10-23 », which does not match the law's date (29/10/2018), so the page is not proofread to official standards. It agrees with the tool-read Arabic on every article compared. The ICNL .docx copy still could not be extracted. The French copy fixes **what the articles say** at ✅ (copy); a conclusion that turns on a word (art. 14, art. 50) still needs a person on the Arabic (Q5d).
+> **Decided 2026-12-08 (product owner, after the overnight wait and the reviewer's second opinion): option (b).** No register field anywhere: shop settings, setup step 3, receipt, `StoreFiscalProfile`. The receipt identifies the shop by its matricule fiscal only. Applied in [[ADR-013 Shop fiscal settings]] §2a note (A8 amended) and ADR-013 compromise C6 (add-back path), and in [[Receipts & Printing]] v0.7 (RCPT-010). So the "Why" note above now describes the design as it stood on 2026-12-07. Q5d (i) and (ii) go to the accountant **before the pilot**; if the answer is that a ticket needs a register line, a later release adds a nullable column back. The analysis below is the 2026-12-07 record, unchanged; source grades unchanged.
 
 ### Law 2018-52 (Registre national des entreprises)
 | Finding | Source (date) | Status |
@@ -366,6 +368,8 @@ Notes:
 - **(a) Relabel and keep.** Keep the optional field, rename it « RNE » (or « Identifiant unique »), print « RNE : {0} » when filled.
 - **(b) Remove.** No register field in the shop settings, the setup step, the receipt or `StoreFiscalProfile`. The receipt identifies the shop by its matricule fiscal only. If the accountant answers that a ticket needs a separate register line (Q5d (i), (ii)), a release adds it back.
 - **(c) Keep as designed.** Keep the field and its « RC » / « Registre de commerce » label until the accountant answers Q5d.
+
+*Decided 2026-12-08 (product owner): option (b).* Recorded in [[ADR-013 Shop fiscal settings]] §2a note and ADR-013 compromise C6. Q5d (i) and (ii) are now asked before the pilot: the condition "if (b) is chosen" in reason 3 below is met.
 
 **Recommendation: (b).** The reasons, in order of weight:
 1. **Nothing ever backed the field** (see the "Why" note at the top of this section). It entered as part of assumption A8, not from a text. No mention list we read for a ticket or an invoice (VAT Code art. 18 II, law 2015-36 art. 33, decree 2019-1126 art. 7) names a register number.

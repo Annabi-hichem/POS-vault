@@ -321,7 +321,7 @@ The real fix, if the pilot shows it hurts, is open point 6; the card-only fallba
 - **Second `Pay` for the same cart:** the stored ticket comes back as `AlreadyFinalised`; nothing written, no original printed (design points).
 - **Mis-tap on a one-tap tender:** the sale is committed. Wrong banknote: records right, change wrong (shop or customer loses money if paid as shown). Wrong method or declined card: refund and sell again while the customer is there ("One-tap tenders and mis-taps", open points 6 and 7).
 - **No open session at payment:** shouldn't happen, because Z close is refused while a cart is open; the check inside the transaction is the guard if a bug lets it through. Rollback, message, cart kept; the cashier opens a session and pays again.
-- **Database write fails** (disk full, I/O error): rollback, error shown, cart kept; the till stays usable for a retry. Repeated failures point to the startup check and a restore.
+- **Database write fails** (disk full, I/O error): rollback, error shown, cart kept; the till stays usable for a retry. ~~Repeated failures point to the startup check and a restore.~~ Repeated failures point to a restart; at start, the probe sends a till that can't write to Startup failure (no restore), and a database fault to the restore. The cart is lost on restart. *(2026-12-08, reviewer's final recheck finding 5; [[ADR-009 Local database and backup]] §2 note, proposed.)*
 - **Printer fails after commit:** sale stays recorded; reprint offered (above). Never a rollback.
 - **Reprint audit entry can't be written:** nothing printed, error shown (USER-052).
 - **Two app instances:** prevented at startup (single-instance guard); the unique `(TillId, Seq)` index would reject a duplicate number anyway.

@@ -1,13 +1,14 @@
 ---
 status: draft
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Shop sign-up checklist
 
 > **What it is:** the questions to settle **before a shop gets the till** (the pilot, then every customer), and what each answer means for us. It is not an interview: interviews ([[Interview guide]]) collect evidence; this list decides whether a shop is in scope and gathers what first-run setup needs.
 > **Why now:** the product owner's decisions of 2026-12-06 on on-site consumption and on the ticket duty, which no other note asked a shop ([[Legal & Fiscal Compliance]], "Product owner decisions 2026-12-06", item 7).
 > **Changed 2026-12-06 (second pass):** row 2 is now a **product owner decision**, no longer a compliance recommendation; the company phase of the NACEF arrêté is stated as already in force; new row 4 (DGE, DME, franchise; ticket duty). Rows 4–7 became 5–8.
+> **Changed 2026-12-08:** row 6 no longer asks for an RC number (product owner decision: register field removed, option (b)).
 > Questions to the shop are in French; record the answers word for word in the shop's note in `08 Meetings/`, with the date and who answered.
 
 ## 1. In scope or not (any "out" stops the sign-up)
@@ -22,7 +23,7 @@ updated: 2026-12-07
 | # | Question to the shop | What we do with the answer | Why (evidence) |
 |---|---|---|---|
 | 5 | « Êtes-vous assujetti à la TVA ? Qui est votre comptable ? » and « Vendez-vous de la bière ou d'autres boissons alcoolisées ? » | First-run setup forces the regime choice; we don't guess it. Confirm with the shop's accountant, not from our own reading | No default regime ([[ADR-013 Shop fiscal settings]] §2b, accepted 2026-12-07). Shop 01's « n'utilise pas la TVA » has an unclear meaning (n = 1). A retailer selling alcohol is VAT-liable whatever its turnover (VAT Code art. 2 III, ✅ DGELF, R3; Q25) |
-| 6 | Shop name, address, matricule fiscal (and RC, phone if any) | Entered at first-run setup; no session opens without the mandatory ones | Assumption A8 (ADR-013 §2a, accepted 2026-12-07; A8 stays an assumption until Q5 and Q29a); printed on every receipt (RCPT-010) |
+| 6 | Shop name, address, matricule fiscal (and phone if any). *2026-12-08: « RC » removed from this row; no register number is collected (product owner decision, register field option (b)).* | Entered at first-run setup; no session opens without the mandatory ones | Assumption A8 (ADR-013 §2a, accepted 2026-12-07; A8 stays an assumption until Q5 and Q29a); printed on every receipt (RCPT-010). The receipt identifies the shop by its matricule fiscal only; a register line comes back in a later release only if accountant Q5d (i), (ii) asks for it ([[Legal & Fiscal Compliance]], "Trade register: RC or RNE (added 2026-12-07)") |
 | 7 | « Avez-vous un carnet de factures numéroté ? » | **No → the shop gets one before the first sale.** Explain: each invoice cites the ticket number | Invoice on request is mandatory for any customer (law 2015-36 art. 29, ✅). The pilot answers it with a paper book (named compromise, decided 2026-12-06, confirmed 2026-12-07 after the overnight wait: [[MVP Scope]], "Invoice on request (2026-12-06)") |
 | 8 | Hardware: receipt printer (a **receipt** printer, not a label printer), paper width, scale, scanner, drawer | Printer profile and columns at setup (no default width, RCPT-081); the scale and scanner set-up | [[Interview guide]], « Vérifications sur place »; [[Receipts & Printing]], Risks |
 

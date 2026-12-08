@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login V1.3 · Connexion (code PIN) et utilisateurs, direction G3 · Millime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Login V1.3 (2026-12-08), from V1.2 (kept): no trade-register field on step 3 (product owner, 2026-12-08, RC/RNE
+   option (b)); Q7 decided (c), so `reauth-bloque` is now the switch screen; the recovery code ends a lock only when
+   the new PIN is stored (step 5); a first run cut anywhere before its end starts again with a new code (till.json is
+   written once, last). Everything else is V1.2's.
+   Login V1.2: the reviewer's correction pass on V1.1 (V1 and V1.1 kept as delivered).
+   Direction G3 as in Checkout V2.3 (validated): sky ground (chroma <= 0.035), blue logo tile, blue avatar of the logged-in
+   user only, the blue total card only in the checkout states. Nothing else blue; never on a control.
+   Layout = the checkout's: context on the left panel, the task in the right column (500 / 380 px).
+   One PIN component everywhere: fixed title row, fixed hint slot, field, fixed message slot, keypad, fixed foot. The keypad
+   keeps one rectangle in every PIN state (audit). Selected = 2 px ink edge + check, never colour.
+   V1.2: the approval prompt keeps V1.1's tall sheet (Q8a, option a): two Managers at 1024 don't fit V2.3's sheet size
+   whatever the warning (audit). Option (b), V2.3's size with a fixed 2-line slot and the short warning, is one comparison
+   state (auto-4-court). The menu covers the pay slot over a cart with items: « Encaisser » is hidden while it is open
+   (Q8b). The recovery code field empties after a wrong code.
+   V1.2, 2026-12-07 recheck: `erreur` offers « Redémarrer Millime » and reads the same for a right or a wrong PIN; new
+   `erreur-ticket` (the error on the switch screen: the kept ticket will be lost); the recovery sequence follows S17's
+   order (new code shown and typed back before the new PIN, the old code valid until then); `auto-bloque` preselects the
+   Manager who can still approve; step 3's example matricule has the right structure.
+   No motion on these screens except the sheets' rise, copied from Checkout V2.3; none with reduced motion. */
+:root {
+  --font: "Rubik", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ground-1: #DDEBF2; --ground-2: #E8F0F3; --ground-3: #F1F5F6; --sky: rgb(150 200 222 / .4);
+  --sheet: rgb(255 255 255 / .8);
+  --tile-1: #FFFFFF; --tile-2: #F5F7F8; --press: #E4EBEF;
+  --edge: #5F6B75; --hair: rgb(22 30 36 / .12); --hair-2: rgb(22 30 36 / .2);
+  --ink: #161E24; --ink-2: #404D57; --ink-3: #8A949B;
+  --sea-1: #0D3757; --sea-2: #124B70; --sea-3: #175A84; --on-sea: #FFFFFF; --on-sea-2: #DCE8F1;
+  --go-1: #128357; --go-2: #0D6E4C; --go-ink: #FFFFFF;
+  --err: #B42318; --warn: #8A5800;
+  --hs: 48px;    /* hint slot of a task column: 2 lines at 18 px; 3 lines at 1024 */
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #CDD2D4; color: var(--ink); font: 18px/1.35 var(--font); -webkit-font-smoothing: antialiased; }
+/* tabular figures on figures only (G3 rule): amounts, times, dates, codes. Never on names. */
+.num, .clock, .l-amt, .l-detail, .balance strong, .pad .d, .code .c { font-variant-numeric: tabular-nums; }
+::selection { background: #D5DADD; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic-s { width: 20px; height: 20px; }
+.ic-m { width: 28px; height: 28px; }
+.ic-xl { width: 48px; height: 48px; stroke-width: 1.4; }
+
+/* review strip: outside the till, for the product owner */
+.review { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 6px 16px; padding: 8px 16px; background: #FAFAF8; color: #1C1F24; border-bottom: 1px solid #CFCBC4; font: 15px/1.35 "Segoe UI", system-ui, sans-serif; }
+.review b { font-weight: 600; } .review .meta { color: #565B63; }
+.review .nav { display: flex; align-items: center; gap: 6px; }
+.review select { font: inherit; padding: 6px 8px; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; min-width: 360px; }
+.review .step { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #B8B2A7; border-radius: 6px; background: #fff; }
+.review .seg { display: flex; gap: 4px; align-items: center; color: #565B63; }
+.review .seg button { padding: 5px 10px; border: 1px solid transparent; border-radius: 6px; background: none; color: #1C1F24; }
+.review .seg button[aria-pressed="true"] { border-color: #1C1F24; }
+.review .caption { grid-column: 1 / -1; color: #3E434A; margin: 0; }
+.review .caption em { font-style: normal; color: #7A4A00; font-weight: 600; }
+.stage { padding: 12px; display: flex; justify-content: center; }
+.scaler { transform-origin: 0 0; }
+body.clean .review { display: none; }
+body.clean .stage { padding: 0; justify-content: flex-start; }
+body.clean * { animation: none !important; }
+
+.till {
+  width: var(--w); height: 768px; overflow: hidden; position: relative; isolation: isolate;
+  container-type: inline-size; container-name: till;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: 60px minmax(0, 1fr);
+  grid-template-areas: "bar bar" "main side"; gap: 16px; padding: 0 16px 16px;
+  background:
+    radial-gradient(640px 420px at 8% -4%, var(--sky), transparent 70%),
+    radial-gradient(760px 480px at 82% -12%, rgb(255 255 255 / .45), transparent 70%),
+    linear-gradient(160deg, var(--ground-1) 0%, var(--ground-2) 55%, var(--ground-3) 100%);
+}
+.till[data-w="1366"] { --w: 1366px; --side: 500px; }
+.till[data-w="1024"] { --w: 1024px; --side: 380px; --hs: 72px; }
+/* checkout states (menu, approval): Checkout V2.3's grid */
+.till.co { grid-template-rows: 60px minmax(0, 1fr) 100px; grid-template-areas: "bar bar" "ticket side" "ticket pay"; }
+
+/* status bar */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 16px; padding-top: 4px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; }
+.brand svg { width: 32px; height: 32px; color: var(--sea-1); }
+.brand .wm { font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+.who { height: 44px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 0 16px 0 4px; border-radius: 22px;
+  background: rgb(255 255 255 / .8); border: 1px solid var(--hair); }
+.who .av { width: 36px; height: 36px; border-radius: 50%; background: var(--sea-2); color: var(--on-sea); display: grid; place-items: center; font-weight: 600; font-size: 16px; }
+.who .role { color: var(--ink-2); }
+.bar-btn { height: 48px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; background: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bar-btn:active, .bar-btn[aria-expanded="true"] { background: var(--press); }
+.devices { flex: 1; display: flex; justify-content: flex-end; gap: 8px; min-width: 0; }
+.dev { height: 40px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border-radius: 12px; background: var(--tile-1); font-weight: 500; }
+.dev.warn { color: var(--warn); border: 2px solid var(--warn); }
+.clock { color: var(--ink-2); white-space: nowrap; }
+
+/* left panel: who, what, why */
+.main { grid-area: main; display: flex; flex-direction: column; gap: 16px; min-height: 0; border-radius: 16px; padding: 24px; background: var(--sheet); border: 1px solid var(--edge); }
+.m-head { flex: none; display: flex; align-items: flex-start; gap: 16px; }
+.m-head > div { flex: 1; min-width: 0; }
+.m-head h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.m-head p { margin: 6px 0 0; font-size: 18px; color: var(--ink-2); }
+.prose { margin: 0; font-size: 20px; line-height: 1.4; color: var(--ink-2); max-width: 36em; }
+.prose b { color: var(--ink); font-weight: 600; }
+.m-foot { margin-top: auto; flex: none; display: flex; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid var(--hair-2); }
+.m-foot p { margin: 0; flex: 1; min-width: 0; font-size: 18px; color: var(--ink-2); }
+/* the cart kept during a user switch: a line between two hairlines, no tinted box */
+.kept { flex: none; margin: 0; padding: 12px 4px; border-top: 1px solid var(--hair-2); border-bottom: 1px solid var(--hair-2); font-size: 18px; color: var(--ink-2); }
+.kept b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+/* people: one tile per active user, the name only (up to 2 lines). Neutral initials: blue is only the logged-in user's avatar. */
+.people { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 112px; gap: 12px; align-content: start; }
+.person { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 16px; text-align: left;
+  border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); }
+.person:active { background: var(--press); }
+.ini { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--hair-2); background: var(--tile-1); color: var(--ink-2); display: grid; place-items: center; font-size: 22px; font-weight: 600; }
+.person .txt { min-width: 0; }
+/* selected: the initial becomes an ink disc with a check (no colour); the tile's corner stays free for long names */
+.person[aria-pressed="true"] .ini { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+.person[aria-pressed="true"] .ini .ic { width: 28px; height: 28px; stroke-width: 2.2; }
+.person .pn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 24px; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.person .pr { margin-top: 2px; font-size: 18px; line-height: 1.25; color: var(--ink-2); white-space: nowrap; }
+.person .pr .ic { vertical-align: -3px; margin-right: 6px; }
+.person[aria-pressed="true"] { border: 2px solid var(--ink); padding: 15px; background: var(--tile-1); }
+
+/* task column: the right column, same width as the checkout's */
+.task { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; border-radius: 16px; padding: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FA 100%); border: 1px solid var(--edge); }
+.p-head { display: flex; align-items: center; gap: 12px; min-height: 48px; flex: none; padding-left: 4px; }
+.p-head h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; flex: 1; min-width: 0; text-wrap: balance; }
+.p-head.long h2 { font-size: 24px; }
+/* in a task column the title row has a fixed height (two lines fit), so a long name never moves the keypad */
+.task .p-head { height: 64px; }
+.task .p-head h2 { line-height: 1.1; }
+.hs { flex: none; height: var(--hs); margin: 0 4px; font-size: 18px; line-height: 1.3; color: var(--ink-2); }
+.btn { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2));
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; font-size: 17px; font-weight: 500; flex: none; }
+.btn:active { background: var(--press); }
+.btn.quiet { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--edge); font-size: 18px; }
+.idle { justify-content: center; align-items: center; text-align: center; color: var(--ink-2); }
+.idle p { margin: 12px 0 0; font-size: 22px; line-height: 1.35; max-width: 15em; color: var(--ink-2); }
+.idle .ic-xl { color: var(--ink-3); }
+.idle .info-line, .idle .err-line { margin-top: 24px; max-width: 18em; justify-content: center; text-align: left; font-size: 18px; line-height: 1.3; }
+.idle .err-line { color: var(--err); }   /* beats `.idle p`: the moment of a lockout is red (colour rule) */
+
+/* PIN and code fields */
+.field { flex: none; height: 64px; border: 2px solid var(--ink); border-radius: 12px; background: var(--tile-1); display: flex; align-items: center; gap: 14px; padding: 0 20px; font-size: 40px; font-weight: 600; }
+.field.bad { border-color: var(--err); }
+.field .ph { font-size: 18px; font-weight: 400; color: var(--ink-2); }
+.dot { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); flex: none; }
+.caret { width: 2px; height: 34px; background: var(--ink); flex: none; }
+.tfield { flex: none; height: 64px; border: 2px solid var(--ink); border-radius: 12px; background: var(--tile-1); display: flex; align-items: center; padding: 0 16px; font-size: 26px; font-weight: 500; min-width: 0; }
+.tfield.bad { border-color: var(--err); }
+.tfield .caret { height: 30px; margin-left: 2px; }
+.tfield.s { height: 56px; font-size: 20px; border-width: 1px; border-color: var(--edge); padding: 0 14px; }
+.tfield.s.on { border: 2px solid var(--ink); padding: 0 13px; }
+.tfield .ph { font-size: 18px; font-weight: 400; color: var(--ink-3); }
+/* the message slot under a field: fixed height (3 lines at 18 px), so the keypad never moves when a message shows */
+.eff { flex: none; height: 72px; display: flex; flex-direction: column; justify-content: flex-start; }
+.eff.s { height: 48px; }
+/* V1.2: the approval prompt in Checkout V2.3's sheet size: a fixed 2-line slot (18 px, line-height 1.3) */
+.eff.s2 { height: 48px; }
+.err-line, .info-line { flex: none; margin: 0 4px; display: flex; align-items: flex-start; gap: 8px; font-size: 18px; line-height: 1.3; }
+.err-line { color: var(--err); font-weight: 500; }
+.info-line { color: var(--ink-2); }
+.err-line .ic, .info-line .ic { margin-top: 1px; }
+.pad { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(48px, 1fr); gap: 8px; }
+.pad button { border-radius: 12px; border: 1px solid var(--edge); background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); font-size: 26px; font-weight: 500; display: grid; place-items: center; }
+.pad button:active { background: var(--press); }
+.pad .ok { border: 0; font-size: 22px; font-weight: 600; color: var(--go-ink); background: linear-gradient(180deg, var(--go-1), var(--go-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.pad .ok:disabled { background: transparent; color: var(--ink-3); border: 1px solid var(--hair-2); box-shadow: none; cursor: default; }
+.foot { flex: none; height: 56px; display: flex; align-items: center; justify-content: center; }
+/* recovery code: only the 32 symbols that exist (2–9, A–Z without I and O), 8 columns; 6 at 1024 */
+.pad.alpha { grid-template-columns: repeat(8, 1fr); }
+.pad.alpha button { font-size: 22px; }
+.pad.alpha .del { grid-column: span 3; }
+.pad.alpha .ok { grid-column: span 5; }
+.code { flex: none; height: 72px; border: 2px solid var(--ink); border-radius: 12px; background: var(--tile-1); display: flex; align-items: center; justify-content: center; gap: 20px; }
+.code.bad { border-color: var(--err); }
+.code .g { display: flex; gap: 4px; }
+.code .c { width: 28px; height: 44px; display: grid; place-items: end center; font-size: 32px; font-weight: 600; line-height: 44px; }
+.code .c.e::after, .code .c.cur::after { content: ""; width: 18px; height: 2px; margin-bottom: 6px; background: var(--ink-3); }
+.code .c.cur::after { height: 3px; background: var(--ink); }
+/* the code shown once, in the left panel: read and copied, so large and spaced */
+.code.show { height: 112px; border: 1px solid var(--edge); padding: 0 28px; gap: 32px; }
+.code.show .g { gap: 6px; }
+.code.show .c { width: 46px; height: 64px; font-size: 50px; line-height: 64px; place-items: center; }
+
+/* the right column for something that isn't typed (keeping the code) */
+.say { margin: 0 4px; font-size: 18px; line-height: 1.35; color: var(--ink-2); }
+.say b { color: var(--ink); font-weight: 600; }
+.state { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 12px; align-items: start; margin: 8px 4px 0; font-size: 18px; line-height: 1.3; color: var(--ink-2); }
+.state b { color: var(--ink); font-weight: 600; }
+.state.warn > .ic, .state.warn b { color: var(--warn); }
+.state .btn { grid-column: 2; justify-self: start; }
+.spacer { flex: 1; }
+.go { flex: none; height: 64px; border: 0; border-radius: 12px; color: var(--go-ink); font-size: 24px; font-weight: 600;
+  background: linear-gradient(180deg, var(--go-1), var(--go-2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .25); }
+.go:active { background: var(--go-2); }
+.slot { flex: none; height: 64px; display: flex; align-items: center; justify-content: center; margin: 0 4px; font-size: 18px; color: var(--ink-2); text-align: center; }
+
+/* lockout: replaces the field and keypad, at their place */
+.lockbox { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 8px; }
+.lockbox .t { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.lockbox .t.bad { color: var(--err); }
+.lockbox p { margin: 0; font-size: 18px; line-height: 1.35; color: var(--ink-2); }
+.lockbox p.until { color: var(--ink); font-size: 44px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; }
+.lockbox .btn { align-self: flex-start; margin-top: 8px; }
+
+/* users (Manager) */
+.ulist { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.ulist li { position: relative; }
+.ulist li + li::before { content: ""; position: absolute; left: 80px; right: 16px; top: 0; border-top: 1px solid var(--hair); }
+.urow { width: 100%; min-height: 76px; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 8px 16px 8px 12px;
+  border: 1px solid transparent; border-radius: 12px; background: none; text-align: left; }
+.urow:active { background: var(--press); }
+.urow[aria-current="true"] { border: 2px solid var(--ink); background: var(--tile-1); padding: 7px 15px 7px 11px; }
+.ulist li:has(.urow[aria-current="true"])::before, .ulist li:has(.urow[aria-current="true"]) + li::before,
+.ulist li.sec::before, .ulist li.sec + li::before { display: none; }
+.un { font-size: 22px; font-weight: 500; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ur { font-size: 16px; color: var(--ink-2); }
+.uf { font-size: 16px; color: var(--ink-2); text-align: right; white-space: nowrap; }
+.urow.off .un { color: var(--ink-2); }
+.urow.off .ini { background: none; border-style: dashed; }
+.sec-l { margin: 16px 4px 4px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.g-l { margin: 0 4px; font-size: 18px; font-weight: 500; color: var(--ink-2); flex: none; }
+.g-l .opt { font-weight: 400; }
+.grp { flex: none; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hair-2); }
+.grp.first { border-top: 0; padding-top: 0; }
+.sub { margin: 0 4px; font-size: 18px; line-height: 1.3; color: var(--ink-2); }
+.sub b { color: var(--ink); font-weight: 600; }
+.choices { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choices.col { grid-template-columns: 1fr; }
+.choice { position: relative; min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--edge);
+  background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); font-size: 20px; font-weight: 500; text-align: left; }
+.choice:active { background: var(--press); }
+.choice[aria-pressed="true"] { border: 2px solid var(--ink); padding: 0 15px; background: var(--tile-1); }
+.choice > .ic { margin-left: auto; }
+.choice .two { display: flex; flex-direction: column; min-width: 0; padding: 6px 0; line-height: 1.2; }
+.choice .two .st { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.act { flex: none; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--edge);
+  background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); font-size: 20px; font-weight: 500; text-align: left; }
+.act:active { background: var(--press); }
+.confirm { gap: 12px; }
+.confirm .q { margin: 0 4px; font-size: 22px; font-weight: 600; }
+.confirm .row { display: flex; gap: 8px; }
+.confirm .row .btn { flex: 1; min-height: 56px; font-size: 18px; }
+.fixed-role { margin: 0 4px; font-size: 22px; font-weight: 500; }
+/* the user sheet's notice slot: fixed, above the green, so a failed save never moves anything */
+.uslot { flex: none; height: 72px; display: flex; flex-direction: column; justify-content: flex-end; }
+.uslot:empty { height: 0; margin-top: -8px; }   /* below the spacer: a notice takes spare space, nothing above moves */
+/* the shop form (first run step 3, placeholder of Shop settings) */
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; align-content: start; }
+.form .f { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-width: 0; }   /* a wrapped label never pushes its field out of line with its neighbour */
+.form .wide { grid-column: 1 / -1; }
+.form .sub.wide { margin-top: -6px; }
+
+/* menu (Checkout) */
+.menu-l { flex: none; margin: 8px 4px 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.menu-l:first-of-type { margin-top: 0; }
+
+/* ---- checkout pieces (Checkout V2.3, unchanged) ---- */
+.ticket { grid-area: ticket; display: flex; flex-direction: column; min-height: 0; border-radius: 16px; overflow: hidden; padding: 8px; background: var(--sheet); border: 1px solid var(--edge); }
+.balance { flex: none; border-radius: 12px; padding: 16px 24px; color: var(--on-sea); background: linear-gradient(135deg, var(--sea-1) 0%, var(--sea-2) 55%, var(--sea-3) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
+.balance .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; gap: 16px; }
+.balance .top b { font-weight: 600; }
+.balance .top > span { color: var(--on-sea-2); font-size: 16px; }
+.balance .amt { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 4px; min-height: 68px; }
+.balance .amt > span { font-size: 20px; color: var(--on-sea-2); }
+.balance strong { font-size: 64px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.balance strong small { font-size: max(.42em, 14px); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+.balance .sub2 { font-size: 16px; color: var(--on-sea-2); margin-top: 4px; }
+.actions { flex: none; height: 76px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 4px; }
+.btn:disabled { color: var(--ink-3); border-color: var(--hair-2); background: transparent; cursor: default; }
+.list { list-style: none; margin: 0; padding: 0 0 4px; overflow: auto; flex: 1; min-height: 0; }
+.line { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 60px; padding: 4px 16px 4px 12px; border-radius: 12px; border: 1px solid transparent; }
+.line + .line::before { content: ""; position: absolute; left: 68px; right: 16px; top: -1px; border-top: 1px solid var(--hair); }
+.src { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--hair-2); background: var(--tile-1); color: var(--ink-2); }
+.src .ic { width: 22px; height: 22px; }
+.l-name { font-size: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-detail { font-size: 16px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.l-amt { font-size: 24px; font-weight: 600; text-align: right; }
+.empty { margin: auto; text-align: center; padding: 24px; }
+.empty b { display: block; font-size: 26px; font-weight: 500; }
+.empty span { font-size: 18px; color: var(--ink-2); }
+.pay { grid-area: pay; display: flex; }
+.side { grid-area: side; position: relative; display: flex; flex-direction: column; min-height: 0; }
+/* V1.2: the menu (Q8b) and the approval prompt (Q8a, option a) cover the pay slot; auto-4-court shows V2.3's size. */
+.side.tall { grid-area: 2 / 2 / 4 / 3; }
+.sheet { position: absolute; inset: 0; z-index: 2; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FA 100%); border: 1px solid var(--edge);
+  box-shadow: 0 2px 4px rgb(22 30 36 / .08), 0 16px 28px -8px rgb(22 30 36 / .28); animation: rise .24s cubic-bezier(.2, .8, .2, 1); }
+@keyframes rise { from { transform: translateY(24px); opacity: .6; } }
+.lines2 { flex: none; margin: 0 4px; font-size: 18px; color: var(--ink-2); }
+.lines2 b { color: var(--ink); font-weight: 600; }
+.sheet .choices.mgr .choice { min-height: 56px; font-size: 18px; }
+.sheet .field { height: 56px; }
+
+/* review-only audit page */
+.audit { padding: 16px 24px 32px; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #161E24; background: #fff; }
+.audit h1 { font-size: 20px; margin: 0 0 8px; }
+.audit h2 { font-size: 16px; margin: 20px 0 6px; }
+.audit table { border-collapse: collapse; width: 100%; }
+.audit th, .audit td { border-bottom: 1px solid #DDD; padding: 3px 8px 3px 0; text-align: left; vertical-align: top; }
+.audit td.bad, .audit b.bad { color: #B42318; font-weight: 600; }
+.audit .n { font-variant-numeric: tabular-nums; }
+
+@container till (max-width: 1100px) {
+  .bar { gap: 8px; }
+  .who .role, .clock .date, .brand .wm { display: none; }
+  .who { padding-right: 12px; }
+  .main { padding: 20px; }
+  .m-head h1 { font-size: 28px; }
+  .prose { font-size: 18px; }
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 100px; }
+  .person { padding: 12px; column-gap: 12px; grid-template-columns: 48px minmax(0, 1fr); }
+  .person[aria-pressed="true"] { padding: 11px; }
+  .ini { width: 48px; height: 48px; font-size: 20px; }
+  .person .pn { font-size: 22px; }
+  .p-head h2 { font-size: 24px; }
+  .btn { padding: 0 16px; font-size: 16px; }
+  .btn.quiet { font-size: 18px; }
+  .idle p { font-size: 20px; }
+  .field { font-size: 34px; }
+  .pad.alpha { grid-template-columns: repeat(6, 1fr); }
+  .pad.alpha .del, .pad.alpha .ok { grid-column: span 2; }
+  .code { gap: 14px; }
+  .code .g { gap: 2px; }
+  .code .c { width: 22px; font-size: 26px; }
+  .code.show { height: 96px; padding: 0 16px; gap: 16px; }
+  .code.show .g { gap: 4px; }
+  .code.show .c { width: 36px; height: 56px; font-size: 38px; line-height: 56px; }
+  .un { font-size: 20px; }
+  .choice { font-size: 18px; padding: 0 12px; }
+  .choice[aria-pressed="true"] { padding: 0 11px; }
+  .act { font-size: 18px; padding: 0 16px; }
+  .form { gap: 10px 12px; }
+  .l-name { font-size: 18px; }
+  .l-amt { font-size: 22px; }
+  .line { column-gap: 12px; }
+  .balance { padding: 16px 20px; }
+  .balance .amt { min-height: 56px; }
+  .balance strong { font-size: 52px; }
+  .lockbox p.until { font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 26 26"><rect width="26" height="26" rx="8" fill="currentColor"/><path d="M7 18.5v-8.2M7 12.2a3 3 0 0 1 6 0v6.3M13 12.2a3 3 0 0 1 6 0v6.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></symbol>
+  <symbol id="i-refund" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6"/><path d="M12 16.5h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3"/><path d="m16.5 6.5 2.5 2.5"/><path d="m14 9 2 2"/></symbol>
+  <symbol id="i-useroff" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7"/><path d="m16 15 5 5M21 15l-5 5"/></symbol>
+  <symbol id="i-keypad" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/><path d="M8.7 6v12M18.2 6v12" stroke-width="0.9"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20l1.6-7h10.8L19 20"/><path d="M12 13V8"/><path d="M7 8h10"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.6"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/><path d="M12 8v4.5l3 2"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-receipt"viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></symbol>
+</svg>
+
+<header class="review" id="review">
+  <span><b>Login V1.3 · Connexion et utilisateurs, direction G3</b> <span class="meta">pas validé · spec Users &amp; Roles v0.4 · décisions du 08/12/2026 et dernière relecture · 08/12/2026</span></span>
+  <span class="nav">
+    <button class="step" id="prev" aria-label="État précédent"><svg class="ic ic-s"><use href="#i-left"/></svg></button>
+    <select id="pick" aria-label="État affiché"></select>
+    <button class="step" id="next" aria-label="État suivant"><svg class="ic ic-s"><use href="#i-right"/></svg></button>
+  </span>
+  <span></span>
+  <span class="seg" role="group" aria-label="Taille d'écran">Écran
+    <button data-w="1366" aria-pressed="true">1366 × 768</button>
+    <button data-w="1024" aria-pressed="false">1024 × 768</button>
+  </span>
+  <p class="caption" id="caption"></p>
+</header>
+<div class="stage" id="stage"><div class="scaler" id="scaler"><div class="till" id="till" data-w="1366"></div></div></div>
+
+<script>
+const NB = ' ';
+const q = t => `«${NB}${t}${NB}»`;
+const icon = (id, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const n = t => `<span class="num">${t}</span>`;
+
+/* ---------- people (synthetic) ---------- */
+const U = {
+  mounir:  { n: 'Mounir',  r: 'Responsable' },
+  sami:    { n: 'Sami',    r: 'Caissier' },
+  yassine: { n: 'Yassine', r: 'Caissier' },
+  rania:   { n: 'Rania',   r: 'Responsable' },
+  amine:   { n: 'Mohamed Amine', r: 'Caissier' },
+  ali:     { n: 'Mohamed Ali', r: 'Caissier' },
+  abdel:   { n: 'Abdelkarim Ben Salah', r: 'Responsable' }
+};
+const STAFF = ['mounir', 'sami', 'yassine'];
+
+/* ---------- bar ---------- */
+const bar = (o = {}) => `<header class="bar">
+    <span class="brand"><svg aria-hidden="true"><use href="#mark"/></svg><span class="wm">Millime</span></span>
+    ${o.user ? `<span class="who"><span class="av" aria-hidden="true">${U[o.user].n[0]}</span><b>${U[o.user].n}</b><span class="role">${U[o.user].r}</span></span>` : ''}
+    ${o.checkout ? `<button class="bar-btn">${icon('swap', 'ic-s')}Changer d'utilisateur</button>` : ''}
+    <span class="devices">${o.paper ? `<span class="dev warn" role="status">${icon('printer', 'ic-s')}Imprimante : plus de papier</span>` : ''}</span>
+    <span class="clock"><span class="date">lun. 7 déc. · </span>${o.time || '10:42'}</span>
+    ${o.checkout ? `<button class="bar-btn"${o.menuOpen ? ' aria-expanded="true"' : ''}>${icon('menu')}Menu</button>` : o.back ? `<button class="bar-btn">${icon('left')}Retour à la caisse</button>` : ''}
+  </header>`;
+
+/* ---------- login: the left panel. Tiles show the name only. ---------- */
+const people = (ids, sel, lock, until = '10:47') => `<div class="people" role="group" aria-label="Utilisateurs actifs">${ids.map(id => {
+    const u = U[id], s = id === sel, l = id === lock;
+    return `<button class="person" aria-pressed="${s}"${l ? ` aria-label="${u.n}, connexion bloquée jusqu'à ${until}"` : ''}><span class="ini" aria-hidden="true">${s ? `<svg class="ic" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 8"/></svg>` : u.n[0]}</span>
+      <span class="txt"><span class="pn">${u.n}</span>${l ? `<span class="pr" style="display:block">${icon('lock', 'ic-s')}jusqu'à ${n(until)}</span>` : ''}</span></button>`; }).join('')}</div>`;
+const loginMain = (o = {}) => `<section class="main" aria-label="Connexion">
+    <div class="m-head"><div><h1>${o.h || 'Qui est à la caisse ?'}</h1>${o.sub ? `<p>${o.sub}</p>` : ''}</div></div>
+    ${o.kept || ''}
+    ${people(o.ids || STAFF, o.sel, o.lock, o.until)}</section>`;
+
+/* ---------- the PIN task: one component for login, change, re-check, provisional PIN ---------- */
+const pad = last => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="d">${d}</button>`).join('')}${last}</div>`;
+const pinField = (dots, bad) => `<div class="field${bad ? ' bad' : ''}" role="textbox" aria-label="Code PIN, ${dots} chiffres tapés"${bad ? ' aria-invalid="true"' : ''}>${dots
+    ? Array(dots).fill('<span class="dot" aria-hidden="true"></span>').join('') : `<span class="ph">Code PIN (4 à 6 chiffres)</span>`}</div>`;
+const msg = o => o.err ? `<p class="err-line" role="alert">${icon('stop', 'ic-s')}<span>${o.err}</span></p>`
+  : o.info ? `<p class="info-line"${o.infoIcon ? ' role="status"' : ''}>${o.infoIcon ? icon(o.infoIcon, 'ic-s') : ''}<span>${o.info}</span></p>` : '';
+const pinPad = dots => pad(`<button aria-label="Effacer">${icon('del')}</button><button class="d">0</button><button class="ok"${dots >= 4 ? '' : ' disabled'}>Valider</button>`);
+function pinTask(o) {
+  const dots = o.dots || 0;
+  const body = o.lock ? `<div class="lockbox" role="status">${o.lock}</div>`
+    : `${pinField(dots, o.bad)}<div class="eff">${msg(o)}</div>${pinPad(dots)}`;
+  return `<section class="task" aria-label="${o.title}">
+    <div class="p-head"><h2>${o.title}</h2>${o.cancel ? `<button class="btn">${o.cancel}</button>` : ''}</div>
+    <p class="hs">${o.hint || ''}</p>
+    ${body}
+    <div class="foot">${o.foot || ''}</div></section>`;
+}
+const idle = (t, line = '') => `<section class="task idle" aria-label="Code PIN">${icon('keypad', 'ic-xl')}<p>${t}</p>${line}</section>`;
+const forgot = `<button class="btn quiet">Code PIN oublié ?</button>`;
+/* recheck: the till restarts itself, so the text never depends on how the window can be closed */
+const restart = `<button class="btn">${icon('restart', 'ic-s')}Redémarrer Millime</button>`;
+/* one text for a right or a wrong PIN when the till can't write: it gives no verdict on the PIN (Q10) */
+const WRITE_FAILED = `Connexion impossible : la caisse n'arrive pas à enregistrer. Redémarrez Millime.`;
+const RULE = `4 à 6 chiffres. Évitez un même chiffre répété (${n('0000')}) ou une suite (${n('1234')}).`;
+/* the lock, at the moment and later: same box, end time always shown as « jusqu'à » + time */
+const lockNow = (what, until, extra = '') => `<p class="t bad">${icon('stop', 'ic-m')}Trop d'essais.</p><p>Réessayez dans ${n('5')} minutes.</p><p>${what} jusqu'à</p><p class="until">${n(until)}</p>${extra}`;
+
+/* ---------- recovery code: 12 symbols from 2–9 and A–Z without I and O (ADR-012 §8, open) ---------- */
+const SYM = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'.split('');
+const cells = (typed, show) => { let h = '';
+  for (let g = 0; g < 3; g++) { h += '<span class="g">';
+    for (let i = 0; i < 4; i++) { const k = g * 4 + i, c = typed[k];
+      h += c ? `<span class="c">${c}</span>` : `<span class="c ${!show && k === typed.length ? 'cur' : 'e'}"></span>`; }
+    h += '</span>'; }
+  return h; };
+const groups = t => t.match(/.{1,4}/g).join(' ');
+function codeTask(o) {
+  const t = o.typed || '';
+  const body = o.lock ? `<div class="lockbox" role="status">${o.lock}</div>`
+    : `<div class="code${o.bad ? ' bad' : ''}" role="textbox" aria-label="Code de secours, ${t.length} caractères sur 12 tapés"${o.bad ? ' aria-invalid="true"' : ''}>${cells(t)}</div>
+       <div class="eff s">${msg(o)}</div>
+       <div class="pad alpha">${SYM.map(s => `<button class="d">${s}</button>`).join('')}<button class="del" aria-label="Effacer">${icon('del')}</button><button class="ok"${t.length === 12 ? '' : ' disabled'}>Valider</button></div>`;
+  return `<section class="task" aria-label="${o.title}">
+    <div class="p-head"><h2>${o.title}</h2>${o.cancel ? `<button class="btn">${o.cancel}</button>` : ''}</div>
+    ${body}</section>`;
+}
+const NEWCODE = 'K7QM4TZ9HB3W';
+const OLDCODE = 'P8XR2DNA6FJC';
+const KEEP = `Ce code ne s'affichera plus. Gardez-le sur papier, <b>rangé ailleurs qu'à la caisse</b> : il permet de choisir un nouveau code PIN de responsable et de restaurer une sauvegarde.`;
+const PAPER = `Le papier de caisse s'efface avec le temps : <b>recopiez le code à la main</b>.`;
+const newCodeMain = sub => `<section class="main" aria-label="Nouveau code de secours"><div class="m-head"><div><h1>Nouveau code de secours</h1><p>${sub}</p></div></div>
+      <div class="code show" aria-label="Code de secours ${groups(NEWCODE)}">${cells(NEWCODE, 1)}</div>
+      <p class="prose">${KEEP}</p></section>`;
+
+/* ---------- users (Manager) ---------- */
+function usersMain(o = {}) {
+  const act = o.act || [['mounir', 'Vous'], ['sami', ''], ['yassine', 'Code provisoire']];
+  const off = o.off || [['Karim', 'Caissier', `Désactivé le ${n('02/12/2026')}`]];
+  const mgrs = act.filter(([id]) => U[id] && U[id].r === 'Responsable').length;
+  const row = (name, role, flag, cur, isOff) => `<li><button class="urow${isOff ? ' off' : ''}"${cur ? ' aria-current="true"' : ''}>
+      <span class="ini" aria-hidden="true">${name[0]}</span><span style="min-width:0"><span class="un" style="display:block">${name}</span><span class="ur">${role}</span></span><span class="uf">${flag}</span></button></li>`;
+  return `<section class="main" aria-label="Utilisateurs">
+    <div class="m-head"><div><h1>Utilisateurs</h1><p>${act.length} actifs · ${mgrs} responsable${mgrs > 1 ? 's' : ''}</p></div><button class="btn">${icon('plus', 'ic-s')}Nouvel utilisateur</button></div>
+    <ul class="ulist">${act.map(([id, f]) => row(U[id].n, U[id].r, f, id === o.sel, false)).join('')}
+      ${off.length ? `<li class="sec"><p class="sec-l">Désactivés</p></li>${off.map(([nm, r, f]) => row(nm, r, f, nm === o.sel, true)).join('')}` : ''}</ul></section>`;
+}
+const ROLE_TXT = {
+  Caissier: `Vend et encaisse. Remise, remboursement, entrée ou sortie d'espèces, poids à la main : avec le code d'un responsable.`,
+  Responsable: `Tous les droits : articles, stock, utilisateurs, sauvegardes, réglages. Jamais d'autorisation demandée à la caisse.`
+};
+const CHANGE_TXT = {
+  Responsable: nm => `<b>${nm} aura tous les droits</b> : articles, stock, utilisateurs, sauvegardes, réglages.`,
+  Caissier: nm => `<b>${nm} n'aura plus accès</b> aux articles, au stock, aux utilisateurs, aux sauvegardes ni aux réglages. Remise et remboursement : avec l'autorisation d'un responsable.`
+};
+const roleChoices = sel => `<div class="choices" role="group" aria-label="Rôle">${['Caissier', 'Responsable'].map(r =>
+  `<button class="choice" aria-pressed="${r === sel}">${r}${r === sel ? icon('check') : ''}</button>`).join('')}</div>`;
+function userTask(o) {
+  const u = U[o.id], role = o.role || u.r, changed = role !== u.r;
+  const roleGrp = `<div class="grp first"><p class="g-l">Rôle</p>${roleChoices(role)}
+      <p class="sub">${changed ? CHANGE_TXT[role](u.n) : ROLE_TXT[role]}</p></div>`;
+  const pinGrp = `<div class="grp"><p class="g-l">Code PIN</p><button class="act">${icon('key')}Réinitialiser le code PIN</button>
+      <p class="sub">Vous tapez un code provisoire ; ${u.n} choisit le sien à sa prochaine connexion.</p></div>`;
+  const offGrp = o.confirmOff
+    ? `<div class="grp confirm" role="group" aria-label="Confirmer"><p class="q">Désactiver ${u.n} ?</p>
+        <p class="sub">${u.n} ne pourra plus se connecter. Ses tickets et le journal gardent son nom.</p>
+        <div class="row"><button class="btn">Désactiver</button><button class="btn">Annuler</button></div></div>`
+    : `<div class="grp"><button class="act">${icon('useroff')}Désactiver ${u.n}</button>
+        <p class="sub">${u.n} n'apparaît plus à la connexion. Ses tickets gardent son nom.</p></div>`;
+  return `<section class="task" aria-label="${u.n}">
+    <div class="p-head"><h2>${u.n}</h2>${changed ? `<button class="btn">Annuler</button>` : ''}</div>
+    ${roleGrp}${changed ? '' : pinGrp + offGrp}
+    <div class="spacer"></div>
+    <div class="uslot">${msg(o)}</div>
+    ${changed ? `<button class="go">Enregistrer</button>` : ''}</section>`;
+}
+
+/* ---------- checkout pieces (copied from Checkout V2.3) ---------- */
+const rnd = (x, d) => Math.floor((2 * x + d) / (2 * d));
+const fmt = m => String(Math.floor(m / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ',' + String(m % 1000).padStart(3, '0');
+const P = {
+  lait: { name: 'Lait Délice demi-écrémé 1 L', qty: 2, unit: 1350 }, spag: { name: 'Spaghetti Randa 500 g', qty: 1, unit: 980 },
+  bag: { name: 'Baguette', qty: 2, unit: 190 }, eau: { name: 'Eau minérale Safia 1,5 L', qty: 6, unit: 750 },
+  pois: { name: 'Pois chiches (vrac)', grams: 785, perKg: 4900 }, har: { name: 'Harissa Sicam 135 g', qty: 1, unit: 1200 },
+  oli: { name: 'Olives noires', label: true, amount: 4320 }
+};
+const amt = l => l.label ? l.amount : l.grams ? rnd(l.perKg * l.grams, 1000) : l.qty * l.unit;
+const detail = l => l.label ? 'Étiquette balance' : l.grams ? `${fmt(l.grams)}${NB}kg × ${fmt(l.perKg)}${NB}DT/kg` : `${l.qty} × ${fmt(l.unit)}${NB}DT`;
+const how = l => l.label ? 'tag' : l.grams ? 'scale' : 'barcode';
+const FULL = Object.keys(P);
+const SUB = FULL.reduce((s, k) => s + amt(P[k]), 0);   /* 17,927 */
+const ticket = () => `<section class="ticket" aria-label="Ticket">
+    <div class="balance" aria-live="polite"><div class="top"><b>Ticket en cours</b><span>${FULL.length} lignes</span></div>
+      <div class="amt"><span>Total</span><strong>${n(fmt(SUB))}<small>DT</small></strong></div><div class="sub2">Sous-total ${n(fmt(SUB))}${NB}DT</div></div>
+    <div class="actions"><button class="btn" disabled>Remise sur le ticket</button><button class="btn" disabled>Annuler le ticket</button></div>
+    <ul class="list">${FULL.map(k => { const l = P[k];
+      return `<li class="line"><span class="src" aria-hidden="true">${icon(how(l))}</span><div style="min-width:0"><div class="l-name">${l.name}</div><div class="l-detail">${detail(l)}</div></div><div class="l-amt">${fmt(amt(l))}</div></li>`; }).join('')}</ul></section>`;
+/* approval. o: { tall (V1.1's sheet, option a), mgrs: [ids] (none = one Manager, no list), sel, locked, dots, err, bad, lock (lockbox html) } */
+const approval = o => {
+  const list = o.mgrs ? `<div class="choices mgr" role="group" aria-label="Responsable">${o.mgrs.map(id => { const s = id === o.sel, l = id === o.locked;
+      return `<button class="choice" aria-pressed="${s}"${l ? ` aria-label="${U[id].n}, codes refusés jusqu'à 10:47"` : ''}><span class="two"><span>${U[id].n}</span>${l ? `<span class="st">${icon('lock', 'ic-s')}jusqu'à ${n('10:47')}</span>` : ''}</span>${s ? icon('check') : ''}</button>`; }).join('')}</div>`
+    : `<p class="lines2">Responsable : <b>Mounir</b></p>`;
+  const body = o.lock ? `<div class="lockbox" role="status">${o.lock}</div>`
+    : `${pinField(o.dots || 0, o.bad)}<div class="eff${o.tall ? '' : ' s2'}">${msg(o)}</div>${pinPad(o.dots || 0)}`;
+  return `<section class="sheet" aria-label="Autorisation du responsable">
+    <div class="p-head long"><h2>Autorisation du responsable</h2><button class="btn">Annuler</button></div>
+    <p class="lines2"><b>Remise de ${n('0,500')}${NB}DT sur le ticket</b><br>Total ${n(fmt(SUB))}${NB}DT → ${n(fmt(SUB - 500))}${NB}DT · demandée par Sami</p>
+    ${list}${body}</section>`; };
+/* option (b), comparison: V2.3's sheet over the side column only; the pay slot stays empty during the task (V2.3 rule) */
+const coSide = inner => bar({ user: 'sami', checkout: 1 }) + ticket() + `<aside class="side">${inner}</aside><div class="pay" aria-hidden="true"></div>`;
+const coTall = inner => bar({ user: 'sami', checkout: 1 }) + ticket() + `<aside class="side tall">${inner}</aside>`;
+const LAST_SHORT = `Code incorrect : encore 1 essai avant ${n('5')} min de blocage.`;
+/* Checkout menu, Cashier (USER-026: Manager-only entries are not offered). Only the « Mon compte » part belongs to this mockup.
+   « Clôturer la caisse » and « Entrée ou sortie d'espèces » are left out: their Cashier rule is undecided (spec open questions 10 and 6). */
+const menu = () => `<section class="sheet" aria-label="Menu">
+    <div class="p-head"><h2>Menu</h2><button class="btn">Fermer</button></div>
+    <p class="menu-l">Caisse</p>
+    <button class="act">${icon('receipt')}Réimprimer un ticket</button>
+    <button class="act">${icon('refund')}Rembourser</button>
+    <p class="menu-l">Mon compte</p>
+    <button class="act">${icon('key')}Changer mon code PIN</button>
+    <button class="act">${icon('logout')}Se déconnecter</button></section>`;
+const myPinMain = nm => `<section class="main" aria-label="Mon code PIN"><div class="m-head"><div><h1>Mon code PIN</h1></div></div>
+      <p class="prose">${nm}, vous changez votre propre code : d'abord le code actuel, puis le nouveau deux fois.</p>
+      <p class="prose">Le ticket en cours reste à la caisse.</p></section>`;
+const recoveryIntro = `<p class="prose">Tapez les <b>12 caractères</b> du code imprimé ou recopié à l'installation de la caisse, groupés par 4.</p>`;
+
+/* ---------- states ---------- */
+const S = [
+  /* Connexion */
+  { id: 'choix', g: 'Connexion', t: 'Choisir son nom',
+    cap: `Écran de connexion : chaque utilisateur actif a sa touche, avec son nom seul (on se connecte par son nom ; le rôle n'est pas affiché). On touche son nom, puis on tape son code.`,
+    html: () => bar() + loginMain() + idle('Touchez votre nom, puis tapez votre code PIN.') },
+  { id: 'pin', g: 'Connexion', t: 'Code en cours (4 chiffres)',
+    cap: `Sami a touché son nom et tapé 4 chiffres, masqués. « Valider » (vert) devient actif à partir de 4 chiffres. Au clavier : chiffres puis Entrée.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', dots: 4, foot: forgot }) },
+  { id: 'faux', g: 'Connexion', t: 'Code PIN incorrect',
+    cap: `Code faux : le champ se vide, bord rouge, « Code PIN incorrect. ». Le clavier ne bouge pas.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', bad: 1, err: 'Code PIN incorrect.', foot: forgot }) },
+  { id: 'faux4', g: 'Connexion', t: '4e code faux : dernier essai',
+    cap: `Au 4e code faux, la caisse prévient qu'il reste un essai. <em>Décidé le 08/12/2026 (Q1).</em>`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', bad: 1, err: `Code PIN incorrect. Il vous reste 1 essai avant un blocage de ${n('5')} minutes.`, foot: forgot }) },
+  { id: 'bloque', g: 'Connexion', t: 'Blocage : 5e code faux',
+    cap: `5 codes faux de suite : Sami est bloqué 5 minutes, même avec le bon code. Sa touche montre l'heure de fin ; les autres se connectent normalement. Pas de bouton pour lever le blocage. « Code PIN oublié ? » reste là : si un responsable réinitialise le code de Sami, le blocage tombe avec l'ancien code. <em>Proposition (Q3).</em>`,
+    html: () => bar() + loginMain({ sel: 'sami', lock: 'sami' }) + pinTask({ title: 'Sami', hint: '', foot: forgot,
+      lock: lockNow('Connexion bloquée', '10:47', `<p>Les autres utilisateurs peuvent se connecter : touchez votre nom.</p>`) }) },
+  { id: 'bloque-tard', g: 'Connexion', t: 'Sami touché pendant le blocage',
+    cap: `Deux minutes plus tard, quelqu'un touche Sami : l'heure de fin, sans rouge (rien n'a été tenté).`,
+    html: () => bar({ time: '10:44' }) + loginMain({ sel: 'sami', lock: 'sami' }) + pinTask({ title: 'Sami', hint: '', foot: forgot,
+      lock: `<p class="t">${icon('lock', 'ic-m')}Connexion de Sami bloquée jusqu'à</p><p class="until">${n('10:47')}</p><p>Après 5 codes faux de suite, la connexion est bloquée 5 minutes. Les autres utilisateurs peuvent se connecter.</p>` }) },
+  { id: 'bloque-seul', g: 'Connexion', t: 'Blocage : un seul utilisateur',
+    cap: `Un seul compte actif : pas de phrase sur « les autres ». « Code PIN oublié ? » reste visible : avec le bon code de secours, Mounir choisit un nouveau code et le blocage prend fin. C'est un contournement voulu : un code de 12 caractères ne se devine pas en 5 essais.`,
+    html: () => bar() + loginMain({ ids: ['mounir'], sel: 'mounir', lock: 'mounir' }) + pinTask({ title: 'Mounir', hint: '', foot: forgot,
+      lock: lockNow('Connexion bloquée', '10:47') }) },
+  { id: 'seul', g: 'Connexion', t: 'Un seul utilisateur (le patron seul)',
+    cap: `Le patron seul à la caisse : son nom est déjà choisi, il tape juste son code.`,
+    html: () => bar() + loginMain({ ids: ['mounir'], sel: 'mounir' }) + pinTask({ title: 'Mounir', hint: 'Tapez votre code PIN.', dots: 0, foot: forgot }) },
+  { id: 'noms', g: 'Connexion', t: 'Contrôle : noms longs', check: 1,
+    cap: `Contrôle : des noms longs ou proches (« Mohamed Amine », « Mohamed Ali », « Abdelkarim Ben Salah ») passent sur deux lignes, jamais coupés par « … ». La longueur maximale d'un nom est une question pour la spec (S3).`,
+    html: () => bar() + loginMain({ ids: ['mounir', 'amine', 'ali', 'abdel', 'sami', 'yassine'], sel: 'ali' }) + pinTask({ title: 'Mohamed Ali', hint: 'Tapez votre code PIN.', dots: 0, foot: forgot }) },
+  { id: 'scan', g: 'Connexion', t: 'Code-barres scanné à la connexion',
+    cap: `Une rafale rapide de plus de 6 caractères terminée par Entrée est un code-barres : elle est ignorée, n'entre pas dans le code PIN et ne compte pas comme un essai. Un code PIN tapé vite (6 chiffres au plus) reste un code PIN. Limite : un code scanné de 6 caractères ou moins se lit comme des chiffres tapés et compte comme un essai. <em>Règle proposée (S11).</em>`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', dots: 2, info: 'Code-barres ignoré. Connectez-vous avant de scanner.', infoIcon: 'barcode', foot: forgot }) },
+  { id: 'erreur', g: 'Connexion', t: 'Erreur : connexion non enregistrée',
+    cap: `La caisse n'arrive plus à écrire (disque plein, par exemple) : personne n'est connecté. Le message est le même que le code soit bon ou faux, pour ne rien apprendre à quelqu'un qui devine. Pas de bord rouge. « Redémarrer Millime » relance l'application : au démarrage, la caisse vérifie qu'elle peut écrire ; sinon, l'écran « Problème au démarrage » en donne la cause (la restauration n'y est proposée que si la base est abîmée). <em>Direction décidée le 08/12/2026 (Q10) ; détail selon les notes de l'architecte (ADR-009 §2, ADR-012 §6, proposées).</em>`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', err: WRITE_FAILED, foot: restart }) },
+  { id: 'erreur-ticket', g: 'Connexion', t: 'Erreur au changement d\'utilisateur, ticket gardé',
+    cap: `La même erreur sur l'écran « Changer d'utilisateur » : la ligne du ticket dit qu'un redémarrage le perdra (le ticket en cours n'est qu'en mémoire). Il ne pourrait pas être encaissé de toute façon : encaisser écrit sur le même disque. <em>Texte nouveau, à valider.</em>`,
+    html: () => bar() + loginMain({ h: `Changer d'utilisateur`, sel: 'sami', kept: `<p class="kept">Ticket en cours : <b>7 lignes · ${n('17,927')}${NB}DT</b>. <b>Il sera perdu</b> si vous redémarrez Millime.</p>` })
+      + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', err: WRITE_FAILED, foot: restart }) },
+  { id: 'changer', g: 'Connexion', t: `Changer d'utilisateur, ticket gardé`,
+    cap: `Depuis la caisse, « Changer d'utilisateur » : le ticket est gardé ; ce n'est pas une déconnexion. Le journal note le changement quand le code de la personne suivante est accepté. Sami lui-même retape son code.`,
+    html: () => bar() + loginMain({ h: `Changer d'utilisateur`, kept: `<p class="kept">Ticket en cours gardé : <b>7 lignes · ${n('17,927')}${NB}DT</b>. Il sera encaissé au nom de la personne connectée au moment du paiement.</p>` }) + idle('Touchez votre nom, puis tapez votre code PIN.') },
+
+  /* Code PIN */
+  { id: 'nouveau', g: 'Code PIN', t: 'Code provisoire : choisir le sien',
+    cap: `Première connexion avec un code provisoire : Sami choisit son code avant tout autre écran. « Annuler » revient à l'écran de connexion, sans connexion ; les autres touches restent utilisables.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Votre code PIN', cancel: 'Annuler', hint: 'Le responsable vous a donné un code provisoire : choisissez le vôtre.', dots: 4, info: RULE }) },
+  { id: 'simple', g: 'Code PIN', t: 'Code trop simple (1234)',
+    cap: `« 1234 » est refusé : un même chiffre répété ou une suite (montante ou descendante) ne sont pas acceptés.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Votre code PIN', cancel: 'Annuler', hint: 'Le responsable vous a donné un code provisoire : choisissez le vôtre.', bad: 1, err: `Code trop simple : évitez un même chiffre répété (${n('0000')}) ou une suite (${n('1234')}).` }) },
+  { id: 'confirmer', g: 'Code PIN', t: 'Confirmer le nouveau code',
+    cap: `Le même code une deuxième fois. Même clavier, même place.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Confirmez votre code', cancel: 'Annuler', hint: 'Tapez le même code une deuxième fois.', dots: 3 }) },
+  { id: 'different', g: 'Code PIN', t: 'Les deux codes diffèrent',
+    cap: `Codes différents : retour au premier, rien n'est enregistré. Le code provisoire marche encore.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Votre code PIN', cancel: 'Annuler', hint: 'Le responsable vous a donné un code provisoire : choisissez le vôtre.', bad: 1, err: 'Les deux codes sont différents. Choisissez votre code à nouveau.' }) },
+  { id: 'oublie-c', g: 'Code PIN', t: 'Code oublié : caissier',
+    cap: `Un caissier qui a oublié son code : un responsable le réinitialise. Aucun autre chemin.`,
+    html: () => bar() + loginMain({ sel: 'sami' }) + `<section class="task" aria-label="Code PIN oublié">
+      <div class="p-head"><h2>Code PIN oublié</h2><button class="btn">Retour</button></div>
+      <p class="say">Demandez à un responsable de réinitialiser votre code dans ${q('Utilisateurs')}. Vous choisirez ensuite un nouveau code à la connexion.</p></section>` },
+  { id: 'oublie-r', g: 'Code PIN', t: 'Code oublié : seul responsable',
+    cap: `Le seul responsable actif a oublié son code : le code de secours lui permet d'en choisir un nouveau.`,
+    html: () => bar() + loginMain({ sel: 'mounir' }) + `<section class="task" aria-label="Code PIN oublié">
+      <div class="p-head"><h2>Code PIN oublié</h2><button class="btn">Retour</button></div>
+      <p class="say">Aucun autre responsable n'est actif. Le <b>code de secours</b>, imprimé ou recopié à l'installation, vous permet de choisir un nouveau code PIN.</p>
+      <div class="spacer"></div>
+      <button class="act">${icon('key')}Saisir le code de secours</button></section>` },
+  { id: 'menu', g: 'Code PIN', t: 'Menu de la caisse (caissier), ticket en cours',
+    cap: `Le menu s'ouvre sur un ticket en cours, par-dessus la colonne et la place d'« Encaisser » : <b>« Encaisser » est caché tant que le menu est ouvert</b> ; « Fermer » le ramène. « Changer mon code PIN » est là pour tous les rôles ; un caissier ne voit pas les entrées du responsable. « Clôturer la caisse » et « Entrée ou sortie d'espèces » ne sont pas montrés : leur règle pour un caissier n'est pas décidée. <em>Décidé le 08/12/2026 (Q8b), à reporter dans la prochaine version de la caisse.</em>`,
+    html: () => bar({ user: 'sami', checkout: 1, menuOpen: 1 }) + ticket() + `<aside class="side tall">${menu()}</aside>` },
+  { id: 'mon-code', g: 'Code PIN', t: 'Changer mon code : code actuel',
+    cap: `Depuis le menu : d'abord le code actuel. Un code faux compte pour le blocage.`,
+    html: () => bar({ user: 'sami', back: 1 }) + myPinMain('Sami') + pinTask({ title: 'Changer mon code PIN', cancel: 'Annuler', hint: `D'abord votre code actuel.`, dots: 2 }) },
+  { id: 'mon-code-2', g: 'Code PIN', t: 'Changer mon code : le nouveau',
+    cap: `Code actuel accepté : le nouveau, puis encore une fois.`,
+    html: () => bar({ user: 'sami', back: 1 }) + myPinMain('Sami') + pinTask({ title: 'Nouveau code PIN', cancel: 'Annuler', hint: 'Choisissez votre nouveau code.', dots: 4, info: RULE }) },
+  { id: 'bloque-connecte', g: 'Code PIN', t: 'Blocage pendant la session',
+    cap: `5 codes faux en changeant son code (ou en rouvrant « Utilisateurs ») : Sami reste connecté pour vendre ; seules les actions qui demandent son code attendent l'heure de fin. <em>Décidé le 08/12/2026 (Q7, option c) : un caissier bloqué reste connecté ; un responsable qui n'est pas seul revient au changement d'utilisateur (voir « Code redemandé : blocage d'un responsable »).</em>`,
+    html: () => bar({ user: 'sami', back: 1 }) + myPinMain('Sami') + pinTask({ title: 'Changer mon code PIN', hint: '',
+      lock: lockNow('Votre code est refusé', '10:47', `<p>La vente continue : seules les actions qui demandent votre code attendent.</p><button class="btn">${icon('left', 'ic-s')}Retour à la caisse</button>`) }) },
+
+  /* Code de secours */
+  { id: 'secours', g: 'Code de secours', t: 'Saisie du code de secours',
+    cap: `Le clavier ne propose que les 32 caractères possibles (ni 0 ni O, ni 1 ni I). Le code s'affiche en clair pendant la saisie, pour le comparer au papier. Un code faux ou « Retour » vide le champ.`,
+    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1></div></div>
+      ${recoveryIntro}
+      <p class="prose">Ce code sert à choisir un nouveau code PIN de responsable. Il ne remplace pas un code PIN à la connexion.</p>
+      <p class="prose">Après usage, la caisse en donne un nouveau, et celui-ci ne marche plus.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Retour', typed: OLDCODE.slice(0, 6) }) },
+  { id: 'secours-faux', g: 'Code de secours', t: 'Code de secours incorrect',
+    cap: `Code faux : le champ se vide, comme pour le code PIN, pour que rien d'un code presque juste ne reste à l'écran. Bord rouge et message. Chaque essai, bon ou faux, est noté.`,
+    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1></div></div>
+      ${recoveryIntro}
+      <p class="prose">Vérifiez les lettres sur votre papier : le clavier ne contient ni 0 ni O, ni 1 ni I.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Retour', typed: '', bad: 1, err: 'Code de secours incorrect.' }) },
+  { id: 'secours-bloque', g: 'Code de secours', t: 'Code de secours : 5 essais faux',
+    cap: `Après 5 codes faux, 5 minutes d'attente, même avec le bon code. Même forme que le blocage du code PIN.`,
+    html: () => bar({ time: '10:47' }) + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1></div></div>
+      <p class="prose">Vérifiez les lettres sur votre papier : le clavier ne contient ni 0 ni O, ni 1 ni I.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Retour', lock: lockNow('Code de secours refusé', '10:52') }) },
+  /* recheck, S17's order: code accepted → new code shown → typed back → hash swapped in till.json → new PIN.
+     The old code stays valid until the type-back succeeds; nobody is logged in before the new PIN. */
+  { id: 'secours-nouveau', g: 'Code de secours', t: 'Code accepté : nouveau code de secours (imprimé)',
+    cap: `Code de secours accepté : la caisse en donne tout de suite un nouveau, affiché une seule fois et envoyé à l'imprimante (« envoyé », jamais « imprimé »). <b>L'ancien marche encore</b> : il ne sera remplacé qu'une fois le nouveau retapé. Une coupure de courant ou « Annuler » avant cela ne change rien, donc personne ne perd son accès. Personne n'est encore connecté. <em>Ordre proposé (S17).</em>`,
+    html: () => bar() + newCodeMain(`Code accepté. L'ancien code marche encore : celui-ci le remplacera quand vous l'aurez retapé.`)
+      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2><button class="btn">Annuler</button></div>
+      <div class="state">${icon('printer')}<span>Code envoyé à l'imprimante.<br>Rien n'est sorti ? Réimprimez.</span><button class="btn">Réimprimer</button></div>
+      <p class="say" style="margin-top:12px">${PAPER}</p>
+      <div class="spacer"></div><button class="go">J'ai recopié le code</button></section>` },
+  { id: 'secours-papier', g: 'Code de secours', t: 'Imprimante : plus de papier',
+    cap: `Plus de papier (seulement si l'imprimante sait le dire) : ambre dans la barre et dans la colonne. Le code reste affiché : on le recopie à la main. L'ancien code marche encore.`,
+    html: () => bar({ paper: 1 }) + newCodeMain(`Code accepté. L'ancien code marche encore : celui-ci le remplacera quand vous l'aurez retapé.`)
+      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2><button class="btn">Annuler</button></div>
+      <div class="state warn" role="status">${icon('alert')}<span><b>Impression impossible : plus de papier</b><br>Changez le rouleau, puis réimprimez. Ou recopiez le code à la main.</span><button class="btn">Réimprimer</button></div>
+      <div class="spacer"></div><button class="go">J'ai recopié le code</button></section>` },
+  { id: 'secours-retaper', g: 'Code de secours', t: 'Retaper le nouveau code',
+    cap: `Comme à l'installation : le nouveau code n'est plus affiché, Mounir le retape depuis son papier. C'est seulement quand il est retapé juste que la caisse remplace l'ancien, d'un seul coup (fichier temporaire, puis renommé). <em>Ordre proposé (S17).</em>`,
+    html: () => bar() + `<section class="main" aria-label="Vérification"><div class="m-head"><div><h1>Vérification</h1></div></div>
+      <p class="prose">Tapez le nouveau code de secours <b>depuis votre papier</b>. Ainsi, vous savez qu'il est bien recopié.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Revoir le code', typed: NEWCODE.slice(0, 5) }) },
+  { id: 'secours-pin', g: 'Code de secours', t: 'Nouveau code gardé : nouveau code PIN',
+    cap: `Le nouveau code de secours est gardé ; l'ancien ne marche plus. Mounir choisit son code PIN (deux fois), puis il est connecté. « Annuler » revient à la connexion sans rien perdre : le nouveau code de secours marche. Un blocage éventuel prend fin seulement quand le nouveau code PIN est enregistré ; avec « Annuler » ici, il reste jusqu'à son heure de fin (S1).`,
+    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1><p>Nouveau code de secours enregistré : l'ancien ne marche plus.</p></div></div>
+      <p class="prose">Choisissez maintenant un nouveau code PIN pour <b>Mounir</b>.</p></section>`
+      + pinTask({ title: 'Nouveau code PIN', cancel: 'Annuler', hint: 'Choisissez votre nouveau code.', dots: 4, info: RULE }) },
+
+  /* Installation */
+  { id: 'install', g: 'Installation', t: 'Étape 1 : le premier responsable',
+    cap: `Caisse neuve, aucun utilisateur : le seul écran possible crée le premier responsable. Aucune vente avant la fin. À côté, « Restaurer une sauvegarde » pour une caisse réinstallée (écran du Sprint 8).`,
+    html: () => bar() + `<section class="main" aria-label="Installation"><div class="m-head"><div><h1>Premier responsable</h1><p>Étape 1 sur 3. Ce compte a tous les droits ; vous pourrez ajouter des caissiers ensuite.</p></div></div>
+      <p class="g-l">Votre nom</p><div class="tfield" role="textbox" aria-label="Votre nom">Mounir<span class="caret"></span></div>
+      <p class="sub">Le nom affiché sur l'écran de connexion.</p>
+      <div class="m-foot"><p>Cette caisse a déjà servi et vous avez une sauvegarde ?</p><button class="btn">${icon('restore', 'ic-s')}Restaurer une sauvegarde</button></div></section>`
+      + pinTask({ title: 'Votre code PIN', hint: 'Vous le taperez à chaque connexion.', dots: 4, info: RULE }) },
+  { id: 'install-code', g: 'Installation', t: `Étape 2 : code de secours (pas d'imprimante)`,
+    cap: `Le code de secours, affiché une seule fois. À l'installation, l'imprimante n'est souvent pas réglée : on le recopie à la main. Rien n'est enregistré avant la fin de l'étape 3 : une coupure avant cela fait recommencer l'installation, avec un nouveau code. <em>Ce que le code permet dépend de l'ADR-012 §8, encore ouvert.</em>`,
+    html: () => bar() + `<section class="main" aria-label="Code de secours"><div class="m-head"><div><h1>Code de secours</h1><p>Étape 2 sur 3.</p></div></div>
+      <div class="code show" aria-label="Code de secours ${groups(NEWCODE)}">${cells(NEWCODE, 1)}</div>
+      <p class="prose">Si vous oubliez votre code PIN, ce code vous permet d'en choisir un nouveau. Il sert aussi à restaurer une sauvegarde si les données de la caisse sont abîmées.</p>
+      <p class="prose">Il ne s'affichera plus après l'installation. Gardez-le sur papier, <b>rangé ailleurs qu'à la caisse</b>.</p></section>`
+      + `<section class="task" aria-label="Garder le code"><div class="p-head"><h2>Garder le code</h2></div>
+      <div class="state">${icon('printer')}<span>Aucune imprimante n'est encore réglée.<br><b>Recopiez les 12 caractères sur papier.</b></span></div>
+      <div class="spacer"></div><button class="go">J'ai recopié le code</button></section>` },
+  { id: 'install-retaper', g: 'Installation', t: 'Étape 2 : retaper le code',
+    cap: `Le code n'est plus affiché : Mounir le retape depuis son papier. L'installation continue seulement si c'est le même code.`,
+    html: () => bar() + `<section class="main" aria-label="Vérification"><div class="m-head"><div><h1>Vérification</h1><p>Étape 2 sur 3.</p></div></div>
+      <p class="prose">Tapez le code de secours <b>depuis votre papier</b>. Ainsi, vous savez qu'il est bien recopié.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Revoir le code', typed: NEWCODE.slice(0, 9) }) },
+  { id: 'install-faux', g: 'Installation', t: 'Étape 2 : code retapé différent',
+    cap: `Pas le même code : on ne passe pas à l'étape 3. « Revoir le code » le réaffiche (permis tant que l'installation n'est pas finie). Ici le code reste à l'écran : il est déjà affiché à l'étape 2, et la personne doit voir quel caractère diffère.`,
+    html: () => bar() + `<section class="main" aria-label="Vérification"><div class="m-head"><div><h1>Vérification</h1><p>Étape 2 sur 3.</p></div></div>
+      <p class="prose">Tapez le code de secours <b>depuis votre papier</b>. Ainsi, vous savez qu'il est bien recopié.</p></section>`
+      + codeTask({ title: 'Code de secours', cancel: 'Revoir le code', typed: 'K7QM4TZ9H83W', bad: 1, err: 'Pas le même code. Vérifiez votre papier.' }) },
+  { id: 'install-magasin', g: 'Installation', t: 'Étape 3 : le magasin et le régime de TVA',
+    cap: `Étape 3, faite par Mounir déjà connecté (la fiche du magasin garde qui l'a créée). Le régime de TVA n'a pas de choix par défaut : l'installation ne se termine pas sans lui. Le nom, l'adresse et le matricule bloquent l'ouverture d'une session de vente, pas la fin de l'installation (ADR-013 §2a). Pas de champ pour le registre (RC ou RNE) : décision du 08/12/2026, le matricule fiscal identifie le magasin. La caisse n'enregistre son installation qu'à la fin de cette étape : une coupure ici fait tout recommencer, avec un nouveau code de secours. <em>Emplacement : les champs viennent de l'écran « Paramètres du magasin » (Sprint 3), pas encore dessiné.</em>`,
+    html: () => bar({ user: 'mounir' }) + `<section class="main" aria-label="Le magasin"><div class="m-head"><div><h1>Le magasin</h1><p>Étape 3 sur 3. Le nom, l'adresse et le matricule fiscal s'impriment en haut de chaque ticket. Sans eux, la caisse s'installe mais n'ouvre pas de session de vente.</p></div></div>
+      <div class="form">
+        <div class="f wide"><p class="g-l">Nom du magasin</p><div class="tfield s">Supérette El Amen</div></div>
+        <div class="f wide"><p class="g-l">Adresse</p><div class="tfield s">14, rue Ibn Khaldoun, 2036 Ariana</div></div>
+        <div class="f"><p class="g-l">Matricule fiscal</p><div class="tfield s on">${n('1234567A/A/M/000')}<span class="caret"></span></div></div>
+        <div class="f"><p class="g-l">Téléphone <span class="opt">(facultatif)</span></p><div class="tfield s">${n('71 234 567')}</div></div>
+        <div class="f"><p class="g-l">Code du magasin</p><div class="tfield s">${n('S01')}</div></div>
+        <div class="f"><p class="g-l">Code de la caisse</p><div class="tfield s">${n('T01')}</div></div>
+        <p class="sub wide">Ces deux codes font partie du numéro de chaque ticket.</p>
+      </div></section>`
+      + `<section class="task" aria-label="Régime de TVA"><div class="p-head"><h2>Régime de TVA</h2></div>
+      <div class="choices col" role="group" aria-label="Régime de TVA"><button class="choice" aria-pressed="false">Assujetti à la TVA</button><button class="choice" aria-pressed="false">Non assujetti à la TVA</button></div>
+      <p class="sub">Ce choix change ce que le ticket et le Z montrent de la TVA. Le calcul ne change pas. En cas de doute, demandez à votre comptable.</p>
+      <div class="spacer"></div><p class="slot">Choisissez le régime de TVA pour terminer.</p></section>` },
+
+  /* Utilisateurs */
+  { id: 'reauth', g: 'Utilisateurs', t: 'Ouvrir Utilisateurs : code redemandé',
+    cap: `Même connecté depuis le matin, le responsable retape son code pour ouvrir « Utilisateurs ». Un caissier ne voit pas cette entrée du menu.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + `<section class="main" aria-label="Utilisateurs"><div class="m-head"><div><h1>Utilisateurs</h1></div></div>
+      <p class="prose">Les comptes et les codes sont protégés : votre code est demandé à chaque ouverture, même si vous êtes déjà connecté.</p></section>`
+      + pinTask({ title: 'Code PIN de Mounir', cancel: 'Annuler', hint: 'Confirmez que c\'est bien vous.', dots: 0 }) },
+  { id: 'reauth-bloque', g: 'Utilisateurs', t: 'Code redemandé : blocage d\'un responsable',
+    cap: `5 codes faux en rouvrant « Utilisateurs » : 5 codes faux sur la session d'un responsable peuvent vouloir dire que quelqu'un d'autre s'en sert. Mounir n'est pas seul à la caisse, donc la caisse revient au changement d'utilisateur, ticket gardé : Sami ou Yassine peuvent continuer à vendre, Mounir attend l'heure de fin. Seul utilisateur actif, il resterait connecté pour vendre. <em>Décidé le 08/12/2026 (Q7, option c).</em>`,
+    html: () => bar() + loginMain({ h: `Changer d'utilisateur`, lock: 'mounir', kept: `<p class="kept">Ticket en cours gardé : <b>7 lignes · ${n('17,927')}${NB}DT</b>. Il sera encaissé au nom de la personne connectée au moment du paiement.</p>` })
+      + idle('Touchez votre nom, puis tapez votre code PIN.', msg({ err: `Code de Mounir refusé jusqu'à ${n('10:47')}. Par sécurité, la caisse revient au changement d'utilisateur.` })) },
+  { id: 'liste', g: 'Utilisateurs', t: 'Liste, Sami choisi',
+    cap: `La liste à gauche, la fiche à droite. Chaque action dit son effet en une ligne. Yassine n'a pas encore choisi son code.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'sami' }) + userTask({ id: 'sami' }) },
+  { id: 'role', g: 'Utilisateurs', t: 'Passer Sami responsable',
+    cap: `Changer le rôle : la ligne dit ce que Sami pourra faire, « Enregistrer » apparaît (seul vert).`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'sami' }) + userTask({ id: 'sami', role: 'Responsable' }) },
+  { id: 'retrograder', g: 'Utilisateurs', t: 'Passer Rania caissière',
+    cap: `Avec deux responsables, l'un peut repasser caissier : la ligne dit ce qu'il perd.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'rania', act: [['mounir', 'Vous'], ['rania', ''], ['sami', ''], ['yassine', 'Code provisoire']] }) + userTask({ id: 'rania', role: 'Caissier' }) },
+  { id: 'u-erreur', g: 'Utilisateurs', t: 'Erreur : modification non enregistrée',
+    cap: `Le journal n'a pas pu être écrit : rien ne change. Le message prend sa place fixe au-dessus d'« Enregistrer », qui reste là pour réessayer.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'sami' }) + userTask({ id: 'sami', role: 'Responsable', err: `Modification non enregistrée : le journal n'a pas pu être écrit. Rien n'a changé.` }) },
+  { id: 'moi', g: 'Utilisateurs', t: 'Le seul responsable',
+    cap: `Le dernier responsable actif ne peut être ni désactivé ni passé caissier : la fiche ne le propose pas et dit pourquoi. « Changer mon code PIN » est aussi ici, comme dans le menu.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'mounir' }) + `<section class="task" aria-label="Mounir">
+      <div class="p-head"><h2>Mounir</h2></div>
+      <div class="grp first"><p class="g-l">Rôle</p><p class="fixed-role">Responsable</p>
+        <p class="sub">Dernier compte responsable actif : il ne peut être ni désactivé ni passé caissier. Nommez d'abord un autre responsable.</p></div>
+      <div class="grp"><p class="g-l">Code PIN</p><button class="act">${icon('key')}Changer mon code PIN</button><p class="sub">Votre code actuel vous sera demandé.</p></div>
+    </section>` },
+  { id: 'ajout', g: 'Utilisateurs', t: 'Nouvel utilisateur : nom déjà pris',
+    cap: `Le nom est vérifié après une courte pause dans la frappe ou en quittant le champ (pas sur « Sam » en tapant « Samira »). « Suivant » n'apparaît qu'avec un nom libre et un rôle choisi.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({}) + `<section class="task" aria-label="Nouvel utilisateur">
+      <div class="p-head"><h2>Nouvel utilisateur</h2><button class="btn">Annuler</button></div>
+      <p class="g-l">Nom affiché à la connexion</p>
+      <div class="tfield bad" role="textbox" aria-label="Nom" aria-invalid="true">Sami<span class="caret"></span></div>
+      <div class="eff">${msg({ err: `${q('Sami')} est déjà le nom d'un utilisateur actif. Ajoutez une lettre, par exemple ${q('Sami B.')}.` })}</div>
+      <div class="grp first"><p class="g-l">Rôle</p>${roleChoices('')}</div>
+      <div class="spacer"></div><p class="slot">Choisissez un nom libre et un rôle.</p></section>` },
+  { id: 'ajout-ok', g: 'Utilisateurs', t: 'Nouvel utilisateur : prêt',
+    cap: `Nom libre, rôle choisi : la ligne sous le rôle dit ce qu'il permet. « Suivant » mène au code provisoire.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({}) + `<section class="task" aria-label="Nouvel utilisateur">
+      <div class="p-head"><h2>Nouvel utilisateur</h2><button class="btn">Annuler</button></div>
+      <p class="g-l">Nom affiché à la connexion</p>
+      <div class="tfield" role="textbox" aria-label="Nom">Hamza<span class="caret"></span></div>
+      <div class="eff"></div>
+      <div class="grp first"><p class="g-l">Rôle</p>${roleChoices('Caissier')}<p class="sub">${ROLE_TXT.Caissier}</p></div>
+      <div class="spacer"></div><button class="go">Suivant : code provisoire</button></section>` },
+  { id: 'ajout-pin', g: 'Utilisateurs', t: 'Code provisoire',
+    cap: `Le responsable tape un code provisoire (même règle, deux fois). La réinitialisation d'un code utilise le même écran ; elle lève aussi un blocage en cours (proposition Q3).`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({}) + pinTask({ title: 'Code provisoire de Hamza', cancel: 'Retour', hint: 'Hamza le remplacera par le sien à sa première connexion.', dots: 4, info: RULE }) },
+  { id: 'desactiver', g: 'Utilisateurs', t: 'Désactiver Yassine : confirmation',
+    cap: `Désactiver demande une confirmation, en place. Le bouton reste neutre : la protection vient de la confirmation, pas du rouge.`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'yassine' }) + userTask({ id: 'yassine', confirmOff: 1 }) },
+  { id: 'desactive', g: 'Utilisateurs', t: 'Yassine désactivé',
+    cap: `Yassine passe dans « Désactivés » : absent de la connexion, code refusé, ses tickets gardent son nom. Pas de suppression, pas de réactivation en v1 (proposition Q5).`,
+    html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'Yassine', act: [['mounir', 'Vous'], ['sami', '']],
+      off: [['Yassine', 'Caissier', `Désactivé le ${n('07/12/2026')}`], ['Karim', 'Caissier', `Désactivé le ${n('02/12/2026')}`]] }) + `<section class="task" aria-label="Yassine">
+      <div class="p-head"><h2>Yassine</h2></div>
+      <div class="grp first"><p class="g-l">Désactivé le ${n('07/12/2026')} par Mounir</p>
+        <p class="sub">N'apparaît plus à la connexion ; son code est refusé. Ses tickets et le journal gardent son nom.</p></div></section>` },
+
+  /* Autorisation (caisse): the tall sheet (Q8a, option a, recommended: two Managers at 1024 need it, audit);
+     auto-4-court = option (b), V2.3's sheet size with the short warning, which fits only the one-Manager prompt */
+  { id: 'auto-4', g: 'Autorisation', t: 'Un responsable : 4e code faux',
+    cap: `La demande d'autorisation couvre aussi la place d'« Encaisser », vide pendant toute tâche (règle de la caisse V2.3) : rien n'est caché. Au 4e code faux, le même avertissement qu'à la connexion. <em>Décidé le 08/12/2026 (Q8a, option a).</em>`,
+    html: () => coTall(approval({ tall: 1, bad: 1, err: `Code PIN incorrect. Il vous reste 1 essai avant un blocage de ${n('5')} minutes.` })) },
+  { id: 'auto-4-court', g: 'Autorisation', t: 'Comparaison : feuille de V2.3, texte court', check: 1,
+    cap: `Option (b), non retenue (Q8a décidée le 08/12/2026 : option a), gardée pour comparer : la feuille garde la taille de la caisse validée (V2.3) et l'avertissement tient en 2 lignes : « Code incorrect : encore 1 essai avant 5 min de blocage. » Cela marche avec un seul responsable ; avec deux responsables à 1024, la liste ne laisse plus la place au clavier. <em>Non retenu.</em>`,
+    html: () => coSide(approval({ bad: 1, err: LAST_SHORT })) },
+  { id: 'auto-5', g: 'Autorisation', t: 'Un responsable : blocage',
+    cap: `5e code faux : les codes de Mounir sont refusés jusqu'à 10:47, ici et à la connexion. La remise n'est pas appliquée ; « Annuler » revient au ticket.`,
+    html: () => coTall(approval({ tall: 1, lock: lockNow('Code de Mounir refusé', '10:47', `<p>La remise n'est pas appliquée. Touchez ${q('Annuler')} pour revenir au ticket.</p>`) })) },
+  { id: 'auto-liste', g: 'Autorisation', t: 'Deux responsables : choisir',
+    cap: `Deux responsables : la liste apparaît, chacun tape son propre code. Les noms longs passent sur deux lignes. C'est ce cas qui demande la feuille haute à 1024. Un code-barres scanné pendant la saisie est ignoré ; l'avis va dans la place des messages du ticket, pas sous le champ.`,
+    html: () => coTall(approval({ tall: 1, mgrs: ['mounir', 'abdel'], sel: 'abdel', dots: 4 })) },
+  { id: 'auto-bloque', g: 'Autorisation', t: 'Deux responsables : l\'un bloqué',
+    cap: `5 codes faux pour Abdelkarim Ben Salah : sa touche montre l'heure de fin. Mounir, le seul qui peut encore autoriser, est choisi d'office : on sait à qui est le code tapé (comme à la connexion avec un seul utilisateur). Message rouge, sans bord rouge : le champ vide n'est pas en cause.`,
+    html: () => coTall(approval({ tall: 1, mgrs: ['mounir', 'abdel'], sel: 'mounir', locked: 'abdel', err:`Trop d'essais pour Abdelkarim Ben Salah. Mounir peut autoriser.` })) }
+];
+const GROUPS = ['Connexion', 'Code PIN', 'Code de secours', 'Installation', 'Utilisateurs', 'Autorisation'];
+const CO = ['menu', 'auto-4', 'auto-4-court', 'auto-5', 'auto-liste', 'auto-bloque'];
+
+/* ---------- page ---------- */
+const till = document.getElementById('till'), pick = document.getElementById('pick');
+const params = new URLSearchParams(location.hash.slice(1));
+let cur = Math.max(0, S.findIndex(s => s.id === params.get('state')));
+let width = params.get('w') === '1024' ? '1024' : '1366';
+if (params.has('clean')) document.body.classList.add('clean');
+pick.innerHTML = GROUPS.map(g => `<optgroup label="${g}">${S.map((s, i) => s.g === g ? `<option value="${i}">${s.check ? '· ' : ''}${s.t}</option>` : '').join('')}</optgroup>`).join('');
+const render = s => { till.className = 'till' + (CO.includes(s.id) ? ' co' : ''); till.innerHTML = s.html(); };
+function show() {
+  const s = S[cur]; till.dataset.w = width; render(s); pick.value = cur;
+  document.getElementById('caption').innerHTML = s.cap;
+  document.querySelectorAll('button[data-w]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === width)));
+  const p = new URLSearchParams({ state: s.id, w: width }); if (params.has('clean')) p.set('clean', '');
+  history.replaceState(null, '', '#' + p.toString().replace(/=(&|$)/g, '$1'));
+  fit();
+}
+function fit() {
+  const sc = document.getElementById('scaler');
+  if (document.body.classList.contains('clean')) { sc.style.transform = ''; return; }
+  const w = +width, k = Math.min(1, (innerWidth - 24) / w, (innerHeight - document.getElementById('review').offsetHeight - 24) / 768);
+  sc.style.transform = k < 1 ? `scale(${k})` : ''; sc.style.width = w * k + 'px'; sc.style.height = 768 * k + 'px';
+}
+
+/* ---------- review only: audit of every state at both sizes (#audit) ---------- */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b, glare = 0) => { const [x, y] = [lum(a) + glare, lum(b) + glare].sort((p, q2) => q2 - p); return (x + 0.05) / (y + 0.05); };
+const rect = e => { const r = e.getBoundingClientRect(), t = till.getBoundingClientRect(); return [r.left - t.left, r.top - t.top, r.width, r.height].map(Math.round).join(','); };
+function check() {
+  const out = {};
+  const leaf = [...till.querySelectorAll('*')].filter(e => !(e instanceof SVGElement) && e.clientWidth > 0 && getComputedStyle(e).overflow !== 'auto');
+  out.over = leaf.filter(e => e.scrollWidth > e.clientWidth + 1 && !e.matches('.list, .ulist, .people')).map(e => e.className || e.tagName);
+  out.cut = [...till.querySelectorAll('.pr, .un, .l-name, .p-head h2, .m-head h1, .choice, .act')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 24))
+    .concat([...till.querySelectorAll('.pn')].filter(e => e.scrollHeight > e.clientHeight + 1).map(e => 'clamp: ' + e.textContent.trim()));
+  out.esc = [];
+  [...till.querySelectorAll('.task, .sheet, .main, .ticket, .bar, .person, .btn, .act, .choice, .eff, .uslot, .hs, .foot, .code, .field, .tfield, .lockbox, .state, .urow, .form')].forEach(b => { const br = b.getBoundingClientRect();
+    b.querySelectorAll('*').forEach(e => { if (e instanceof SVGElement || e.closest('.list')) return; const r = e.getBoundingClientRect(); if (!r.width) return;
+      if (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.left < br.left - 1 || r.top < br.top - 1) out.esc.push(b.className + ' > ' + (e.className || e.tagName)); }); });
+  const tr = till.getBoundingClientRect();
+  [...till.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.bottom > tr.bottom + 1 || r.right > tr.right + 1) out.esc.push('till > ' + c.className); });
+  out.small = [...till.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && Math.min(r.width, r.height) < 48; })
+    .map(e => (e.textContent.trim() || e.getAttribute('aria-label') || e.className) + ' ' + Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+  let minF = 99, minT = '';
+  const tw = document.createTreeWalker(till, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const t = tw.currentNode; if (!t.textContent.trim()) continue; const el = t.parentElement; if (!el.getClientRects().length) continue;
+    const f = parseFloat(getComputedStyle(el).fontSize); if (f < minF) { minF = f; minT = t.textContent.trim().slice(0, 20); } }
+  out.minF = minF + ' px (' + minT + ')';
+  const p = till.querySelector('.pad'); out.pad = p ? rect(p) : '';
+  const k = till.querySelector('.pad button'); out.key = k ? Math.round(k.getBoundingClientRect().width) + '×' + Math.round(k.getBoundingClientRect().height) : '';
+  /* lines used by the message in the slot (approval: must be <= 2 in V2.3's sheet) */
+  const m = till.querySelector('.eff .err-line span, .eff .info-line span');
+  out.msgLines = m ? Math.round(m.getBoundingClientRect().height / parseFloat(getComputedStyle(m).lineHeight)) : '';
+  return out;
+}
+/* S3: how many wide letters fit two lines on a login tile (clamp removed while measuring) */
+function wideNames() {
+  return ['1366', '1024'].map(w => { till.dataset.w = w; render(S.find(s => s.id === 'choix'));
+    const pn = till.querySelector('.pn'); pn.style.display = 'block'; pn.style.webkitLineClamp = 'unset';
+    const lh = parseFloat(getComputedStyle(pn).lineHeight);
+    const lines = t => { pn.textContent = t; return Math.round(pn.getBoundingClientRect().height / lh); };
+    const most = ch => { let k = 1; while (k < 60 && lines(ch.repeat(k + 1)) <= 2) k++; return k; };
+    return `${w} : ${most('M')} « M » ou ${most('W')} « W » sur 2 lignes · `
+      + ['Abdelkarim Ben Salah', 'Mahmoud Ben Mabrouka', 'Mohamed Wassim Mrabet', 'M'.repeat(20)].map(t => `${t} → ${lines(t)} l.`).join(' · '); }).join('<br>');
+}
+function audit() {
+  document.body.classList.add('clean');
+  const wide = wideNames();
+  const rows = [];
+  for (const w of ['1366', '1024']) for (const s of S) { till.dataset.w = w; render(s); rows.push({ id: s.id, w, ...check() }); }
+  const get = (id, w) => rows.find(r => r.id === id && r.w === w);
+  const same = (ids) => ['1366', '1024'].map(w => { const set = new Set(ids.map(i => get(i, w).pad)); return `${w} : ${set.size === 1 ? 'identique (' + [...set][0] + ')' : '<b class="bad">' + set.size + ' positions</b>'}`; }).join(' · ');
+  const PIN = ['pin', 'faux', 'faux4', 'seul', 'noms', 'scan', 'erreur', 'erreur-ticket', 'nouveau', 'simple', 'confirmer', 'different', 'mon-code', 'mon-code-2', 'secours-pin', 'install', 'reauth', 'ajout-pin'];
+  const ALPHA = ['secours', 'secours-faux', 'secours-retaper', 'install-retaper', 'install-faux'];
+  const AUTO = ['auto-4', 'auto-liste', 'auto-bloque'];
+  const P2 = [['Encre / fond de touche', '#161E24', '#F5F7F8'], ['Secondaire / fond de touche', '#404D57', '#F5F7F8'], ['Secondaire / colonne (bas)', '#404D57', '#F7F9FA'],
+    ['Secondaire / panneau gauche', '#404D57', '#F3F8FB'], ['Bord / fond le plus sombre', '#5F6B75', '#C1DDEA'], ['Bord / fond de touche', '#5F6B75', '#F5F7F8'],
+    ['Blanc / vert (haut)', '#FFFFFF', '#128357'], ['Blanc / vert (bas)', '#FFFFFF', '#0D6E4C'], ['Rouge / blanc', '#B42318', '#FFFFFF'], ['Ambre / blanc', '#8A5800', '#FFFFFF'],
+    ['Désactivé (Valider) / colonne', '#8A949B', '#FFFFFF'], ['Initiale (secondaire) / blanc', '#404D57', '#FFFFFF']];
+  document.getElementById('stage').innerHTML = `<div class="audit"><h1>Audit Login V1.3 (relevé dans la page, Rubik chargée)</h1>
+    <p>Clavier PIN, ${PIN.length} états : ${same(PIN)}<br>Clavier du code de secours, ${ALPHA.length} états : ${same(ALPHA)}<br>
+    Autorisation, feuille haute (touche · lignes du message) : ${AUTO.map(i => i + ' ' + get(i, '1366').key + ' / ' + get(i, '1024').key + ' · ' + (get(i, '1366').msgLines || 0) + ' / ' + (get(i, '1024').msgLines || 0) + ' l.').join(' · ')}<br>
+    Autorisation, feuille de V2.3 (comparaison) : auto-4-court ${get('auto-4-court', '1366').key} / ${get('auto-4-court', '1024').key} · ${get('auto-4-court', '1366').msgLines} / ${get('auto-4-court', '1024').msgLines} l.<br>
+    Connexion non enregistrée : message ${get('erreur', '1366').msgLines} / ${get('erreur', '1024').msgLines} l. · sur l'écran de changement : ${get('erreur-ticket', '1366').msgLines} / ${get('erreur-ticket', '1024').msgLines} l.</p>
+    <h2>Noms larges sur une touche (S3)</h2><p>${wide}</p>
+    <table><tr><th>État</th><th>Écran</th><th>Débord.</th><th>Hors cadre</th><th>Coupés</th><th>Cibles &lt; 48</th><th>Plus petit texte</th><th>Touche</th></tr>
+    ${rows.map(r => `<tr><td>${r.id}</td><td class="n">${r.w}</td><td class="${r.over.length ? 'bad' : ''}">${r.over.length ? r.over.join(', ') : 0}</td><td class="${r.esc.length ? 'bad' : ''}">${r.esc.length ? [...new Set(r.esc)].join(', ') : 0}</td><td class="${r.cut.length ? 'bad' : ''}">${r.cut.join(' · ') || 0}</td><td class="${r.small.length ? 'bad' : ''}">${r.small.join(', ') || 0}</td><td class="n">${r.minF}</td><td class="n">${r.key}</td></tr>`).join('')}</table>
+    <h2>Contrastes (WCAG 2) · reflet = +0,05 de luminance sur les deux couleurs</h2>
+    <table><tr><th>Paire</th><th>Couleurs</th><th>Contraste</th><th>Avec reflet</th></tr>${P2.map(p => `<tr><td>${p[0]}</td><td class="n">${p[1]} / ${p[2]}</td><td class="n">${ratio(p[1], p[2]).toFixed(2)}:1</td><td class="n">${ratio(p[1], p[2], 0.05).toFixed(2)}:1</td></tr>`).join('')}</table></div>`;
+}
+
+pick.addEventListener('change', () => { cur = +pick.value; show(); });
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + S.length) % S.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % S.length; show(); };
+document.querySelectorAll('button[data-w]').forEach(b => b.onclick = () => { width = b.dataset.w; show(); });
+addEventListener('keydown', e => { if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') document.getElementById('next').click(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); });
+addEventListener('resize', fit);
+if (params.has('audit')) Promise.all(['400', '500', '600'].map(w => document.fonts.load(`${w} 20px Rubik`))).then(audit); else show();
+</script>
+</body>
+</html>
