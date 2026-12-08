@@ -81,6 +81,15 @@ Names already set by the Business Rules, ADR-013, ADR-014 and the Data Model. Th
 
 ## Log
 - 2026-12-07: **Gate 1 passed**, "yes to all" (scope (a), structure (a), generated EF files excluded from the 400-line count, 2026-12-07 to 2026-12-20). Sprint 1 started. Dated notes after gate 1 sent to the architect and the product analyst; Sprint Plan rows 1–3 and Sprint 0's compromises updated by the lead.
+- 2026-12-08: **Task 6 structure validated by the product owner** ("OK to go as proposed"):
+  1. separate row classes in `Pos.Data`, suffix `Row` (`TicketRow` → table `Ticket`; Data Model table names unchanged). Why: the domain records have no keys and check their values in constructors; `Payment`, `Product`, `TicketVatLine` already exist in the Domain. Cost: task 7 maps `PricedSale` to rows;
+  2. folders `Shop/`, `Users/` (now, not Sprint 3: gate 1 put the `User` table in Sprint 1; ADR-007 note to add, architect), `Fiscal/`, `Register/`, `Sales/`, `Payments/`, `Products/` (holds `StockMovementRow` too);
+  3. new Domain enums with no 0 member: `TicketKind`, `StockMovementKind`, `StockAdjustmentReason`, `TaxRegime` (new Domain `Shop/`), `UserRole`;
+  4. converters registered once: `Money`, `VatRate` (read through its constructor), `VatCode` (`STD`…), other enums by member name. **No `Weight` converter** (no column holds only a weight: `Quantity` is units or grams);
+  5. columns that a CHECK or unique index needs go in the first migration; nullable columns whose writer comes later (`ScannedCode`, `WeightSource`, `Product.MinStock`/`QuickKeyOrder`/`ScaleItemCode`/`IsActive`, `StockMovement.GoodsReceiptLineId`) come later by `AddColumn`;
+  6. VAT seed `VatRateSeed.Apply(context, clock)` after `Migrate()`, never `HasData`;
+  7. two PRs: `feat/data-schema` (tables, CHECKs, converters, seed), then `feat/data-migration-rules` (CI walk, `ADR009_Append_only_tables_match_last_migration`, a CHECK holds after a rebuild, the spike's rebuild switched to `AddCheckConstraint`).
+  Branch `feat/data-schema` created; contract stubs written (build green); test-engineer writing the red tests.
 
 ## 4. Gate 2
 - **Every PR, before merge:** CI green; `/code-review` done, then your review; the PR's last commit is the one the lead announced.

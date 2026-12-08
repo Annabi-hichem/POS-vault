@@ -13,7 +13,7 @@ Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in
 - Tasks 2–3, `feat/data-spike`: 3 commits (41f3f77, 8be6105, ce2e5ed). The append-only triggers now commit inside the rebuild's own transaction, also on indexed tables; the reviewer found the indexed case and a probe confirmed it. 328 tests green. **Merged 2026-12-08** as PR #10 (squash, main at c15ade1). Its squash title came out as "Feat/data spike (#10)", not a Conventional Commit, so release-please will skip it. Lesson: set the PR title to a `feat: …` line before merging, since it becomes the squash commit message (done for #11–#13).
 - Task 4: 72 failing test methods (207 cases) written first.
 - Task 5: domain code, `/code-review high` (4 bugs fixed test-first), 541 tests green, split into 3 PRs, all merged 2026-12-08: #11 VAT rates (9a06329), #12 cash settlement (c100ca9), #13 cart and finalisation (5081169, after main was merged into it: 8622dbe).
-- Next: task 6 (schema). Its two blocking decisions were taken 2026-12-08 (no register field; VAT codes stored as `STD`/`R13`/`R7`/`EXEMPT`); it starts once the architect has applied them to the Data Model.
+- **Task 6 (schema) started 2026-12-08** on `feat/data-schema`: structure validated by the product owner (row classes `…Row`, folders, new Domain enums, converters, two PRs; [[Sprint 1]] Log). Contract stubs written by the lead; **test-engineer running** (red tests). Then the lead writes the mapping, the `InitialSchema` migration and the seed. Architect, next round: ADR-007 dated note (`Pos.Data/Users/` in Sprint 1).
 
 ## Waiting on the product owner
 Only you can do these. Oldest first.
