@@ -72,6 +72,7 @@ The product owner accepted the direction on 2026-12-03 (Team review, decisions 7
 - **Startup backup:** when the last backup is **older than 24 h**, the till backs up at startup, in addition to Z close.
   - Same online backup API and same 30-day retention.
   - The backup is also copied to the second location.
+  - *Pointer 2026-12-08 (no change to this accepted text):* [[ADR-009 Local database and backup]] §2 note (proposed) reads "the last backup" as any backup in `backups\`, a pre-migration backup included, so a start that migrated takes no startup backup; that pre-migration backup is then copied to the second location in its place.
 
 ## Options considered
 - **Persist the open cart in a non-fiscal `CartDraft` table** (Team review #1/#15): restores a cart after a power cut, but adds a write on every scan for a case not yet seen in practice. Rejected for v1. See the compromise below.

@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Receipt V1.4 (to validate) · Millime</title>
-<!-- V1.4 (2026-12-08): from V1.3 (validated 2026-12-07), one change: the « RC : » header row is gone (product owner,
-     2026-12-08, RC/RNE option (b): no trade-register field anywhere; Receipts & Printing v0.7 RCPT-010, mismatch M12).
-     The header is now name, address, « MF : … », then « Tél. : … » only when filled. Everything else is V1.3 unchanged.
+<!-- V1.4 (2026-12-08): from V1.3 (validated 2026-12-07), two changes: the « RC : » header row is gone (product owner,
+     2026-12-08, RC/RNE option (b): no trade-register field anywhere; Receipts & Printing v0.7 RCPT-010, mismatch M12),
+     so the header is name, address, « MF : … », then « Tél. : … » only when filled; and, ADR-014 being accepted
+     (2026-12-07), the « en attente ADR-014 » tags and the « not applied » switch are removed (`settle` always rounds).
+     Printed content otherwise identical to V1.3.
      V1.3 (2026-12-06): from V1.2 (validated), one change: the VAT block groups by rate (product owner decisions V.1 and
      V.2, 2026-12-06). One row per rate; « Exonéré » always its own row; a grouped row prints the SUM of the stored
      per-code rows, never a recomputation; no code tag ever prints on the receipt. Storage, computation and the Z stay
@@ -112,11 +114,6 @@ table.widths tr.max td { font-weight: 600; }
   <h1>Receipt</h1>
   <span class="meta">Mockup V1.4 · status: to validate · 2026-12-08</span>
   <div class="tools">
-    <div class="seg" role="group" aria-label="ADR-014 cash rounding">
-      ADR-014 (proposed)
-      <button type="button" data-adr="on" aria-pressed="true">drawn</button>
-      <button type="button" data-adr="off" aria-pressed="false">not applied</button>
-    </div>
     <div class="seg" role="group" aria-label="Zoom">
       Scale
       <button type="button" data-mm="3.8" aria-pressed="false">real size</button>
@@ -142,9 +139,9 @@ table.widths tr.max td { font-weight: 600; }
 <main>
   <div class="intro">
     <p>Plain-text renderings of the printed receipt, at the four column counts a printer profile can have (Hardware market options, design consequence 1). Paper is drawn at its real width; text is sized so the column count fills the print width, so 42 and 48 columns share the same 80&nbsp;mm roll with different character sizes. Synthetic shop and ticket data; every amount is computed from millimes by the script in this page (BR-003, BR-006 to BR-009, half away from zero), never typed.</p>
-    <p><strong>V1.4 changes one thing from V1.3: no « RC : » row in the header</strong> (product owner, 2026-12-08: no trade-register field anywhere; RCPT-010, spec v0.7). The header is the shop name, address, « MF : … », then « Tél. : … » only when filled.</p>
+    <p><strong>V1.4 changes two things from V1.3: no « RC : » row in the header</strong> (product owner, 2026-12-08: no trade-register field anywhere; RCPT-010, spec v0.7), so the header is the shop name, address, « MF : … », then « Tél. : … » only when filled; <strong>and no « en attente ADR-014 » tag or switch</strong>, since ADR-014 was accepted on 2026-12-07.</p>
     <p><strong>V1.3 changed one thing from V1.2: the VAT block groups by rate</strong> (product owner, decisions V.1 and V.2, 2026-12-06). A grouped row prints the sum of the stored per-code rows; no code tag prints. Only the « Two codes, one rate » ticket looks different.</p>
-    <p>Tags in the right margin mark a row whose <strong>status is not settled</strong>: a legal unknown (accountant question), an assumption, or a proposal. <strong>« en attente ADR-014 »</strong> marks the rows that exist or change only if ADR-014 (cash rounding, proposed, acceptance planned 2026-12-07) is accepted as written; the switch at the top shows the same receipts without it.</p>
+    <p>Tags in the right margin mark a row whose <strong>status is not settled</strong>: a legal unknown (accountant question), an assumption, or a proposal. ADR-014 (cash rounding) was accepted on 2026-12-07, so its rows (« Arrondi », the rounded change and cash handed back) carry no tag and the « not applied » switch is gone (V1.4).</p>
   </div>
   <dl class="legend" id="legend"></dl>
 
@@ -270,7 +267,6 @@ const WIDTHS = [
   { cols: 42, paper: 80, print: 72,   cap: '80 mm roll, 42-column mode' },
   { cols: 48, paper: 80, print: 72,   cap: '80 mm roll, font A' }
 ];
-const R14 = 'en attente ADR-014';
 const TAGS = {
   'A8':      ['', 'ADR-013 assumption A8: shop name, address and matricule fiscal are mandatory. Holds until accountant Q5 and Q29a (and Q1 if retail falls under NACEF).'],
   'A8 opt':  ['', 'Optional under A8 (phone): printed only when filled in the receipt details. No trade-register row (2026-12-08).'],
@@ -279,7 +275,6 @@ const TAGS = {
   'Q5a':     ['', 'Reprint marking « DUPLICATA » with the same number (decision 8, until the accountant answers Q5a).'],
   'Q5c':     ['', 'Exempt row wording « Exonéré » (the label of the EXEMPT code): accountant Q5c.'],
   'A3':      ['', 'VAT computed per VAT code on the ticket total, not per line: ADR-010 assumption A3, accountant Q15. Printed per rate, as the sum of the stored per-code rows (decision V.1).'],
-  [R14]:     ['', 'ADR-014 Cash rounding is proposed (acceptance planned 2026-12-07). Rows drawn as its §8 and §10 say: « Arrondi » first in the payments block, printed as money received − amount sold; change and cash handed back from the rounded cash. Totals and VAT don\'t change. The « not applied » switch at the top shows the receipts without it.'],
   'prop.':   ['prop', 'Our proposal, not settled: a digits-only payload (store no. + till no. + sequence, 12 digits) in Code 128 set C, so a refund starts with one scan (RCPT-090, decision 2, conditional on the Sprint 2 spike); about 30 mm wide; bars illustrative until the Sprint 3 kickoff fixes the payload.']
 };
 
@@ -334,14 +329,14 @@ function printedVatRows(stored) {
 }
 
 /* Payment rows as stored. tenders: [{ m: 'Cash', t }] and/or [{ m: 'Card' }] (card covers the rest).
-   ADR-014 on: a cash tender reaching the nearest payable amount keeps it, the rest is change, and the difference
+   ADR-014 (accepted 2026-12-07): a cash tender reaching the nearest payable amount keeps it, the rest is change, and the difference
    from the total is a CashRounding row (total − other payments). A refund's cash is the total rounded the same way. */
-function settle(kind, total, tenders, adr) {
+function settle(kind, total, tenders) {
   const rows = []; let due = total;
   for (const t of tenders) {
     if (t.m === 'Card') { rows.push({ m: 'Card', amount: due }); due = 0; continue; }
-    if (kind === 'refund') { const a = adr ? round10(due) : due; rows.push({ m: 'Cash', amount: a }); due -= a; continue; }
-    const target = adr ? round10(due) : due;
+    if (kind === 'refund') { const a = round10(due); rows.push({ m: 'Cash', amount: a }); due -= a; continue; }
+    const target = round10(due);
     if (t.t >= target) { rows.push({ m: 'Cash', amount: target, tendered: t.t, change: t.t - target }); due -= target; }
     else { rows.push({ m: 'Cash', amount: t.t, tendered: t.t, change: 0 }); due -= t.t; }
   }
@@ -350,40 +345,40 @@ function settle(kind, total, tenders, adr) {
 }
 
 /* ---------- tickets ---------- */
-function docs(adr) {
+function docs() {
   const refLines = build(REF_LINES, 500);
   const sale = { kind: 'sale', number: 'S01-T01-00000042', payload: '010100000042', date: '05/12/2026', time: '10:42',
                  cashier: 'Sami', lines: refLines, ticketDisc: 500 };
-  sale.payments = settle('sale', totalOf(sale.lines), [{ m: 'Cash', t: 20000 }], adr);
+  sale.payments = settle('sale', totalOf(sale.lines), [{ m: 'Cash', t: 20000 }]);
 
   const rl = [3, 5].map(i => negate(refLines[i]));
   const refund = { kind: 'refund', number: 'S01-T01-00000051', original: sale.number, date: '05/12/2026', time: '16:20',
                    cashier: 'Sami', lines: rl, ticketDisc: rl.reduce((s, l) => s + l.share, 0) };
-  refund.payments = settle('refund', totalOf(rl), [{ m: 'Cash' }], adr);
+  refund.payments = settle('refund', totalOf(rl), [{ m: 'Cash' }]);
 
   const dl = build(DISC_LINES, 0);
   const linedisc = { kind: 'sale', number: 'S01-T01-00000043', payload: '010100000043', date: '05/12/2026', time: '11:05',
                      cashier: 'Sami', lines: dl, ticketDisc: 0 };
-  linedisc.payments = settle('sale', totalOf(dl), [{ m: 'Card' }], adr);
+  linedisc.payments = settle('sale', totalOf(dl), [{ m: 'Card' }]);
 
   const lrl = [negate(dl[0])];
   const linerefund = { kind: 'refund', number: 'S01-T01-00000052', original: linedisc.number, date: '05/12/2026', time: '17:05',
                        cashier: 'Sami', lines: lrl, ticketDisc: 0 };
-  linerefund.payments = settle('refund', totalOf(lrl), [{ m: 'Card' }], adr);
+  linerefund.payments = settle('refund', totalOf(lrl), [{ m: 'Card' }]);
 
   const mixed = { ...sale, number: 'S01-T01-00000044', payload: '010100000044', time: '11:30',
                   cashier: 'Mohamed Amine Ben Salah', lines: build(REF_LINES, 500) };
-  mixed.payments = settle('sale', totalOf(mixed.lines), [{ m: 'Cash', t: 10000 }, { m: 'Card' }], adr);
+  mixed.payments = settle('sale', totalOf(mixed.lines), [{ m: 'Cash', t: 10000 }, { m: 'Card' }]);
 
   const tl = build(TWO_CODE_LINES, 0);
   const twocodes = { kind: 'sale', number: 'S01-T01-00004210', payload: '010100004210', date: '02/03/2027', time: '09:15',
                      cashier: 'Sami', lines: tl, ticketDisc: 0 };
-  twocodes.payments = settle('sale', totalOf(tl), [{ m: 'Card' }], adr);
+  twocodes.payments = settle('sale', totalOf(tl), [{ m: 'Card' }]);
 
   const bl = BIG_LINES.map(l => negate(build([l], 0)[0]));
   const bigrefund = { kind: 'refund', number: 'S01-T01-00000061', original: 'S01-T01-00000060', date: '05/12/2026', time: '18:10',
                       cashier: 'Sami', lines: bl, ticketDisc: 0 };
-  bigrefund.payments = settle('refund', totalOf(bl), [{ m: 'Cash' }], adr);
+  bigrefund.payments = settle('refund', totalOf(bl), [{ m: 'Cash' }]);
 
   return {
     sale, refund, linedisc, linerefund, mixed, twocodes, bigrefund,
@@ -470,12 +465,12 @@ function layout(doc, regime, W) {
 
   // payments: « Arrondi » first (ADR-014 §10), then the rows in stored order
   const rnd = doc.payments.find(p => p.m === 'CashRounding');
-  if (rnd) lr('Arrondi', (ARRONDI_SIGNED ? signed : money)(-rnd.amount), [R14]);   // −Amount, ADR-014 §8
+  if (rnd) lr('Arrondi', (ARRONDI_SIGNED ? signed : money)(-rnd.amount));   // −Amount, ADR-014 §8
   for (const p of doc.payments) {
-    if (p.m === 'Cash' && doc.kind === 'refund') lr('Espèces rendues', money(-p.amount), rnd ? [R14] : []);
+    if (p.m === 'Cash' && doc.kind === 'refund') lr('Espèces rendues', money(-p.amount));
     else if (p.m === 'Cash') {
       lr('Espèces', money(p.tendered));
-      if (p.change > 0) lr('Rendu', money(p.change), rnd ? [R14] : []);
+      if (p.change > 0) lr('Rendu', money(p.change));
     }
     else if (p.m === 'Card') lr(doc.kind === 'refund' ? 'Carte remboursée' : 'Carte', money(doc.kind === 'refund' ? -p.amount : p.amount));
   }
@@ -548,9 +543,8 @@ function barcodeSVG(digits) {
 }
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const params = new URLSearchParams(location.search);
-let adr = params.get('adr014') !== 'off';
 function render() {
-  const D = docs(adr);
+  const D = docs();
   const mm = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mm'));
   const checks = [];
   document.querySelectorAll('.row[data-doc]').forEach(row => {
@@ -592,24 +586,16 @@ function syncNav() {
   document.querySelectorAll('nav a').forEach(a => {
     const q = new URLSearchParams();
     if (a.dataset.only) q.set('only', a.dataset.only);
-    if (!adr) q.set('adr014', 'off');
     a.href = '?' + q.toString();
     if (a.dataset.only === only) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  document.querySelectorAll('.seg button[data-adr]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.adr === 'on') === adr)));
 }
 document.querySelectorAll('.seg button[data-mm]').forEach(b => b.addEventListener('click', () => {
   document.documentElement.style.setProperty('--mm', b.dataset.mm + 'px');
   document.querySelectorAll('.seg button[data-mm]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   render();
 }));
-document.querySelectorAll('.seg button[data-adr]').forEach(b => b.addEventListener('click', () => {
-  adr = b.dataset.adr === 'on';
-  if (adr) params.delete('adr014'); else params.set('adr014', 'off');
-  history.replaceState(null, '', '?' + params.toString());
-  syncNav(); render();
-}));
-// ?only=<section id> shows one variant (handy for links and screenshots); ?adr014=off hides ADR-014's rows
+// ?only=<section id> shows one variant (handy for links and screenshots)
 const only = params.get('only');
 if (only) document.querySelectorAll('main > section, .intro, .notes').forEach(el => { if (el.id !== only) el.hidden = true; });
 measureMono(); legend(); syncNav(); render();

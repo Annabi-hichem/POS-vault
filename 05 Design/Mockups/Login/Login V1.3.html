@@ -596,7 +596,7 @@ const S = [
     cap: `Au 4e code faux, la caisse prévient qu'il reste un essai. <em>Décidé le 08/12/2026 (Q1).</em>`,
     html: () => bar() + loginMain({ sel: 'sami' }) + pinTask({ title: 'Sami', hint: 'Tapez votre code PIN.', bad: 1, err: `Code PIN incorrect. Il vous reste 1 essai avant un blocage de ${n('5')} minutes.`, foot: forgot }) },
   { id: 'bloque', g: 'Connexion', t: 'Blocage : 5e code faux',
-    cap: `5 codes faux de suite : Sami est bloqué 5 minutes, même avec le bon code. Sa touche montre l'heure de fin ; les autres se connectent normalement. Pas de bouton pour lever le blocage. « Code PIN oublié ? » reste là : si un responsable réinitialise le code de Sami, le blocage tombe avec l'ancien code. <em>Proposition (Q3).</em>`,
+    cap: `5 codes faux de suite : Sami est bloqué 5 minutes, même avec le bon code. Sa touche montre l'heure de fin ; les autres se connectent normalement. Pas de bouton pour lever le blocage. « Code PIN oublié ? » reste là : si un responsable réinitialise le code de Sami, le blocage tombe avec l'ancien code. <em>Décidé le 08/12/2026 (Q3).</em>`,
     html: () => bar() + loginMain({ sel: 'sami', lock: 'sami' }) + pinTask({ title: 'Sami', hint: '', foot: forgot,
       lock: lockNow('Connexion bloquée', '10:47', `<p>Les autres utilisateurs peuvent se connecter : touchez votre nom.</p>`) }) },
   { id: 'bloque-tard', g: 'Connexion', t: 'Sami touché pendant le blocage',
@@ -804,13 +804,13 @@ const S = [
       <div class="grp first"><p class="g-l">Rôle</p>${roleChoices('Caissier')}<p class="sub">${ROLE_TXT.Caissier}</p></div>
       <div class="spacer"></div><button class="go">Suivant : code provisoire</button></section>` },
   { id: 'ajout-pin', g: 'Utilisateurs', t: 'Code provisoire',
-    cap: `Le responsable tape un code provisoire (même règle, deux fois). La réinitialisation d'un code utilise le même écran ; elle lève aussi un blocage en cours (proposition Q3).`,
+    cap: `Le responsable tape un code provisoire (même règle, deux fois). La réinitialisation d'un code utilise le même écran ; elle lève aussi un blocage en cours (décidé le 08/12/2026, Q3).`,
     html: () => bar({ user: 'mounir', back: 1 }) + usersMain({}) + pinTask({ title: 'Code provisoire de Hamza', cancel: 'Retour', hint: 'Hamza le remplacera par le sien à sa première connexion.', dots: 4, info: RULE }) },
   { id: 'desactiver', g: 'Utilisateurs', t: 'Désactiver Yassine : confirmation',
     cap: `Désactiver demande une confirmation, en place. Le bouton reste neutre : la protection vient de la confirmation, pas du rouge.`,
     html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'yassine' }) + userTask({ id: 'yassine', confirmOff: 1 }) },
   { id: 'desactive', g: 'Utilisateurs', t: 'Yassine désactivé',
-    cap: `Yassine passe dans « Désactivés » : absent de la connexion, code refusé, ses tickets gardent son nom. Pas de suppression, pas de réactivation en v1 (proposition Q5).`,
+    cap: `Yassine passe dans « Désactivés » : absent de la connexion, code refusé, ses tickets gardent son nom. Pas de suppression, pas de réactivation en v1 (décidé le 08/12/2026, Q5).`,
     html: () => bar({ user: 'mounir', back: 1 }) + usersMain({ sel: 'Yassine', act: [['mounir', 'Vous'], ['sami', '']],
       off: [['Yassine', 'Caissier', `Désactivé le ${n('07/12/2026')}`], ['Karim', 'Caissier', `Désactivé le ${n('02/12/2026')}`]] }) + `<section class="task" aria-label="Yassine">
       <div class="p-head"><h2>Yassine</h2></div>
