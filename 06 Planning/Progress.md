@@ -42,7 +42,7 @@ Only you can do these. Oldest first.
 
 ## Teams (daily standup)
 *Checkpoint 2026-12-07 (evening). The table below is from 2026-12-05 except where noted.*
-- **Code:** `main` at c15ade1 (data spike merged 2026-12-08, PR #10); open on GitHub: `feat/sale-vat-rates`, `feat/cash-settlement`, `feat/sale-cart`; both worktrees clean (`D:\Dev\POS` on `feat/sale-cart`, `D:\Dev\POS.data-spike`, now removable).
+- **Code:** `main` at c15ade1 (data spike merged 2026-12-08, PR #10); open on GitHub: `feat/sale-vat-rates`, `feat/cash-settlement`, `feat/sale-cart`; one worktree, `D:\Dev\POS` on `feat/sale-cart`, clean (`D:\Dev\POS.data-spike` and its branch removed 2026-12-08).
 - **Today's agent rounds (all reported, reviewed):**
   - product analyst: the 11 Products & Inventory decisions recorded (spec, MVP Scope, Feature Backlog, RCPT-002);
   - architect: three rounds on the ADR-009 notes (marker, restore, startup probe, migration rules), Data Model v5–v6, Sale finalisation failure cases, ADR-013 §4, ADR-007, ADR-008 §4, ADR-012 §5/§6, Architecture Overview startup sequence;
