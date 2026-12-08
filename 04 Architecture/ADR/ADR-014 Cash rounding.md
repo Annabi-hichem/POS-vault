@@ -282,6 +282,8 @@ All rows are `Payment` rows. Σ = the sum of the `Amount` column, which always e
 | Z: expected cash uses cash kept and signed cash movements; Σ methods + rounding = net sales | `BR014_Z_rounding_line_and_identity` |
 | CHECKs reject a cash amount not a multiple of 10 (unless tendered = amount, not null), and a rounding outside −9…9 (real SQLite file) | `BR014_Payment_checks_reject_bad_cash_rows` (`Pos.Data.Tests`) |
 
+*Note 2026-12-08 (product owner OK, factual):* since Sprint 1 task 6 (commit `796f80a`, branch `feat/data-schema`), `BR014_Payment_checks_reject_bad_cash_rows` covers the **four** Payment CHECKs of [[Data Model]] v8: `CK_Payment_CashMultipleOf10`, `CK_Payment_CashRounding`, `CK_Payment_TenderedCashOnly`, `CK_Payment_CashAddsUp`. The two added CHECKs enforce rules the Data Model already stated (tendered and change are cash only; kept + change = tendered, or both null). This ADR's decisions are unchanged.
+
 ## Open points
 1. **Midpoint (refines the agreed design, doesn't change it).** §4 rounds the **cash kept**, not the change. At exactly 5 the two differ: rounding the change half away from zero gives 80 back on 17,425 paid with 17,500; this ADR gives 70. Recommendation: this ADR's rule, so a banknote-paid sale and its full refund mirror exactly (reason in §4).
 2. **Point 1, exact typed amount** — **choix du product owner en attente.** Recommended: accept it (§2), because 1, 2 and 5-millime coins are legal tender and a till that can't record an exact payment would invent a rounding. Alternative: refuse it, and C2 grows back to "no exact cash below 10 millimes".
