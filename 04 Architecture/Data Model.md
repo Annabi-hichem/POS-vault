@@ -1,6 +1,6 @@
 ---
 status: draft
-version: 7
+version: 8
 updated: 2026-12-08
 ---
 # Data Model (second draft, MVP)
@@ -27,20 +27,30 @@ updated: 2026-12-08
 > *Change 2026-12-08 (v7), two product-owner decisions (after the overnight wait and the reviewer's second opinion), both before [[Sprint 1]] task 6's first migration:*
 > - **`StoreFiscalProfile`:** `TradeRegister` removed; no register field (RC/RNE option (b), [[ADR-013 Shop fiscal settings]] §2a note 2026-12-08). Four receipt fields remain.
 > - **`VatCode` storage decided:** one value converter stores `STD`, `R13`, `R7`, `EXEMPT` (Conventions, enums row; `VatRate` note); test `ADR013_VatCode_stored_as_documented_code` with task 6.
+> *Change 2026-12-08 (v8), [[Sprint 1]] task 6 (schema, branch `feat/data-schema`); decided by the product owner on 2026-12-08 ("OK to go as proposed", Sprint 1 Log, and "yes" to the CHECKs below), so the model matches the code:*
+> - **Row classes:** each table is mapped by a class in `Pos.Data` with a `Row` suffix (`TicketRow` → table `Ticket`); **table and column names are unchanged**. Folders and the new Domain enums: [[ADR-007 Solution structure]], note 2026-12-08.
+> - **Conventions:** value converters, strict for enums (Money, VAT rates, Times, Enums rows); new rows "Foreign keys" (all `ON DELETE RESTRICT`) and "Columns of the first migration".
+> - **`Payment`:** two more CHECKs, `CK_Payment_TenderedCashOnly` and `CK_Payment_CashAddsUp` (the rules were already in the text; now four CHECKs).
+> - **`StockMovement`:** CHECK `CK_StockMovement_TicketLine` (a ticket line on a sale or refund movement, and only there).
+> - **`VatRate`:** the seed CHECK uses `GLOB 'seed v*'`, not `LIKE 'seed v%'`; the seed runs through `VatRateSeed.Apply(context, clock)`.
+> - **Columns that come later**, by a nullable `AddColumn`: `TicketLine.ScannedCode`, `TicketLine.WeightSource`, `Product.MinStock`, `QuickKeyOrder`, `ScaleItemCode`, `IsActive`, `StockMovement.GoodsReceiptLineId`.
+> - **Declined in review (lead's call, not a product-owner decision):** no CHECK on `RateBp`'s range or on the `VatCode` list; a refund of a refund is refused in code (`VatRate` and `Ticket` notes).
 
 ## Conventions
 | Topic | Rule | Why |
 |---|---|---|
 | Ids | GUID v7 (`Guid.CreateVersion7()`), created where the record is created, stored as `TEXT`, `ValueGeneratedNever()` | BR-005; Team review #9 |
 | Ordering | **Never sort by Id.** GUID v7 is not strictly ordered inside one millisecond. Sort by `Seq` (tickets, Z, audit) or by time + Id for display | Team review #9 |
-| Money | `long` millimes (`INTEGER`), signed | BR-003; ADR-010 §1 |
-| Quantities | `long`: units for unit items, **grams** for weighed items | BR-006 |
-| VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…): exempt is its own legal category, and two codes can share a rate after a dated change (change line above) | ADR-010 §1; product owner, 2026-12-06 |
-| Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly` | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
-| Enums | Stored as text (`Sale`, `Refund`, `Cash`…): the member name. *2026-12-07, proposed:* **renaming a member of an enum stored in an append-only table is a schema change**, refused in review: old rows keep the old text and would no longer read. **Exception (m9; ~~proposed~~ decided 2026-12-08, product owner): `VatCode`** is stored as its documented code (`STD`, `R13`, `R7`, `EXEMPT`) by one value converter, not as its member name (`Std`…); see `VatRate` | Readable in a DB viewer; reordering an enum can't silently change history |
+| Money | `long` millimes (`INTEGER`), signed. *2026-12-08 (decided, product owner):* a row's `Money` property is stored as `INTEGER` millimes by one value converter registered for every `Money` property (`ConfigureConventions`) | BR-003; ADR-010 §1 |
+| Quantities | `long`: units for unit items, **grams** for weighed items. *2026-12-08 (decided):* **no `Weight` converter**: no column holds only a weight (`TicketLine.Quantity` and `StockMovement.Quantity` are units or grams by `SoldBy`), so they stay plain `long` | BR-006 |
+| VAT rates | `int` basis points (19 % = 1900). Every stored VAT figure (line, ticket VAT line, Z VAT line) also carries its **VAT code** (`STD`, `EXEMPT`…): exempt is its own legal category, and two codes can share a rate after a dated change (change line above). *2026-12-08 (decided):* `VatRate` is stored as `INTEGER` bp by one converter that **reads through the `VatRate` constructor**, so a stored value outside 0…10 000 fails to read instead of becoming a rate no ticket could have | ADR-010 §1; product owner, 2026-12-06 |
+| Times | UTC `DateTime` (`...AtUtc`); business date as `DateOnly`. *2026-12-08 (decided, code review):* one converter for every `DateTime`: **writing a value whose `Kind` is not `Utc` throws** (SQLite keeps no zone, so a local time would be stored as if it were UTC), and every value is **read back as `Utc`** (EF returns `Unspecified`, which some conversions treat as local) | The SQLite provider can't order `DateTimeOffset` (Team review #9) |
+| Enums | Stored as text (`Sale`, `Refund`, `Cash`…): the member name. *2026-12-07, proposed:* **renaming a member of an enum stored in an append-only table is a schema change**, refused in review: old rows keep the old text and would no longer read. **Exception (m9; ~~proposed~~ decided 2026-12-08, product owner): `VatCode`** is stored as its documented code (`STD`, `R13`, `R7`, `EXEMPT`) by one value converter, not as its member name (`Std`…); see `VatRate`. *2026-12-08 (decided, product owner; code review):* every other stored enum goes through **one strict converter**, registered per enum in `ConfigureConventions`: writing a value that is no member (e.g. `default` of an enum with no 0 member) throws, and reading anything but an exact, case-sensitive member name throws. EF's own enum-to-string converter writes `default` as `"0"`, reads `"0"` back as a number and ignores case. Stored enums have **no 0 member** (`TicketKind`, `StockMovementKind`, `StockAdjustmentReason`, `TaxRegime`, `UserRole`, and the existing `PaymentMethod`, `SoldBy`, `VatCode`), so an unset value can't pass for a real one. Test `DataModel_Every_enum_column_has_a_strict_converter` fails if any enum property of the model has neither the strict converter nor the `VatCode` converter (so a new enum left out of `ConfigureConventions`, which EF would store as a number, is caught) | Readable in a DB viewer; reordering an enum can't silently change history; append-only rows can't be corrected, so a wrong value must fail before it is stored |
 | **Refund sign** | A refund line **mirrors its original line, negated**: `Quantity` and every amount (`GrossAmount`, `LineDiscount`, `TicketDiscountShare`, `NetAmount`) flipped; `UnitPrice`, `VatCode` and `VatRateBp` unchanged. Refund tickets' totals, VAT lines and payments are negative, with `Kind = Refund`; **a `CashRounding` payment row takes either sign, on a sale or a refund** (added 2026-12-07, ADR-014 §7). **The Z report and the two perpetual totals hold refunds as positive numbers** | Product owner, 2026-12-03 (ADR-011 §4). `SUM` over a session's tickets gives the net, so a forgotten filter can't count a refund as a sale |
 | Kind and sign | SQLite **CHECK constraints** tie each kind to its sign (Ticket, CashMovement, StockMovement; see the entities). Created by EF Core (`HasCheckConstraint`) in the same migration as the table's append-only triggers. *2026-12-07, ~~proposed (product owner to accept)~~ accepted 2026-12-08 with the ADR-009 §3 note:* the triggers are recreated by **every** migration, not only the table's first ([[ADR-009 Local database and backup]] §3, note 2026-12-07) | D1 review m8; a bug can't store a refund with a positive total |
 | Migrations on append-only tables | *2026-12-07, ~~proposed~~ accepted 2026-12-08 with the ADR-009 §3 note:* no backfill `UPDATE` or `DELETE` in a migration, no `HasData` on an append-only entity. A new column is nullable, or NOT NULL with one constant default; past rows never get computed values. A correction is a new row. **No `DropTable`, no `DropColumn`, no `AlterColumn` that changes a type or makes a column NOT NULL** on an append-only table; CI test `ADR009_No_destructive_operation_on_append_only_tables` (Sprint 1 task 6) | [[ADR-009 Local database and backup]] §3 note 2026-12-07: the triggers reject an `UPDATE`, and EF turns a changed `HasData` value into one. A table rebuild copies rows with `INSERT … SELECT`, which no trigger sees: a NOT NULL change copies them through `IFNULL` (rewriting past rows), a type change converts them |
+| Columns of the first migration | *2026-12-08, decided (product owner):* the first migration ([[Sprint 1]] task 6) holds **every column that a CHECK or a unique index needs**. A **nullable column whose first writer comes later is not in it**; it arrives with its writer by a nullable `AddColumn`: `TicketLine.ScannedCode`, `TicketLine.WeightSource` (Sprints 3–4), `Product.MinStock`, `Product.QuickKeyOrder`, `Product.ScaleItemCode`, `Product.IsActive`, `StockMovement.GoodsReceiptLineId` (Sprint 7). **Named exception:** `GoodsReceiptLineId` comes with its foreign key, and EF's SQLite provider rebuilds a table to add a foreign key, so Sprint 7 rebuilds `StockMovement`. That rebuild is allowed (a nullable column, no type or NOT NULL change; row above) and its triggers are recreated by the ADR-009 §3 mechanism | Adding a CHECK later rebuilds the table, and on an append-only table that copies fiscal rows through `INSERT … SELECT`, which no trigger sees; adding a nullable column without a foreign key is a plain `ALTER TABLE ADD COLUMN` (no rebuild), which the row above allows. So CHECK columns now; columns nobody writes yet wait, rather than sit empty with no rule |
+| Foreign keys | *2026-12-08, decided (product owner):* every foreign key is **`ON DELETE RESTRICT`**, set once for the whole model (`PosDbContext.OnModelCreating`), not per relation | Nothing in the model is deleted: fiscal rows are append-only (triggers refuse `DELETE`), users and products are deactivated. A cascade or set-null could only act on a delete that is already a bug, and would hide it by removing or changing other rows |
 | Store and till | Every till-owned record carries `TillId`; the store follows from the till | ADR-002, Consequences ("Every record … carries its store/till") |
 | Users on records | Every fiscal record carries the **user who did it**; where a Manager override can apply, also **`ApprovedById`** (nullable). Child rows (lines, VAT lines, payments) inherit the user from their parent; a line has its own `ApprovedById` for line-level overrides | ADR-012 §7 |
 
@@ -117,6 +127,8 @@ erDiagram
     string Details "JSON"
   }
 ```
+
+*2026-12-08 (decided, product owner; Sprint 1 Log):* each table below is mapped in `Pos.Data` by a **row class** named after it with a `Row` suffix (`Ticket` → `TicketRow`, `StockMovement` → `StockMovementRow`); the Domain's records keep their own shape (no keys, values checked in constructors), and the finalisation maps them to rows. The table and column names in this note are the database's.
 
 ## Entities
 
@@ -247,6 +259,7 @@ Other Z content (voids, discounts and overrides per user, stamp) is decided in t
 | Total | long | TTC to pay; `GrossTotal − DiscountTotal`. Negative for a refund |
 
 CHECK on Ticket: `(Kind = 'Sale' AND OriginalTicketId IS NULL AND Total >= 0) OR (Kind = 'Refund' AND OriginalTicketId IS NOT NULL AND Total <= 0)`. Zero is allowed on both sides (a fully discounted sale, a refund of a zero line). The line signs can't be a CHECK (they depend on the parent's `Kind`); a domain test per kind covers them.
+*Note 2026-12-08 (task 6 code review; the lead's call, not a product-owner decision):* **a refund whose `OriginalTicketId` names another refund is not refused by the schema.** A CHECK can't read another row, and a trigger for it would be logic in the database that nothing else needs. The Sprint 2 refund branch refuses it in code (the original must be a `Sale`), with its test there.
 
 **TicketLine** (append-only)
 | Field | Type | Notes |
@@ -270,6 +283,8 @@ CHECK on Ticket: `(Kind = 'Sale' AND OriginalTicketId IS NULL AND Total >= 0) OR
 | NetAmount | long | Gross − LineDiscount − Share |
 | ApprovedById | guid? | Manager who approved a line discount or manual weight, copied from the stored `Authorization`; each approval also has its audit entry, written when it happened |
 
+*2026-12-08 (Conventions, "Columns of the first migration"):* `ScannedCode` and `WeightSource` are not in the first migration; they come by a nullable `AddColumn` with barcodes and the scale (Sprints 3–4).
+
 On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShare` and `NetAmount` are the original line's values negated (ADR-011 §4); the identity `NetAmount = Gross − LineDiscount − Share` still holds. `VatCode` and `VatRateBp` are copied from the original line, never re-resolved.
 
 **TicketVatLine** (append-only): Id, TicketId, VatCode, RateBp, Ttc, Vat, Ht. One row per VAT code on the ticket, computed once at finalisation (BR-007), and printed per rate as sums (note below). Stored rather than recomputed so a later fix to the VAT function can never change a printed ticket's figures.
@@ -289,10 +304,14 @@ On a refund line, `Quantity`, `GrossAmount`, `LineDiscount`, `TicketDiscountShar
 
 At most one `Cash` row and at most one `CashRounding` row per ticket; Σ `Amount` = `Ticket.Total`.
 
-CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created in the table's migration, with its triggers):
-- `Method <> 'Cash' OR (Amount % 10 = 0 AND COALESCE(Tendered, 0) % 10 = 0 AND COALESCE(Change, 0) % 10 = 0) OR (Tendered IS NOT NULL AND Tendered = Amount AND COALESCE(Change, 0) = 0)`. The second branch is the exact typed amount (ADR-014 §2). The `IS NOT NULL` matters: without it, a refund row with a null `Tendered` makes the last branch NULL, and SQLite passes a CHECK that is NULL.
-- `Method <> 'CashRounding' OR (Amount BETWEEN -9 AND 9 AND Amount <> 0 AND Tendered IS NULL AND Change IS NULL)`.
-- "At most one `CashRounding` row, only with a `Cash` row" spans rows, so it is not a CHECK: the `Finalise` settlement re-check (ADR-014 §5; [[Sale finalisation]], diagram, "validate" step) and `BR014_At_most_one_rounding_row_only_with_cash`. Test of the CHECKs on a real SQLite file: `BR014_Payment_checks_reject_bad_cash_rows`.
+CHECK constraints on Payment (~~two,~~ added 2026-12-07, ADR-014 Changes item 5; **four since 2026-12-08**; created in the table's migration, with its triggers):
+- `CK_Payment_CashMultipleOf10`: `Method <> 'Cash' OR (Amount % 10 = 0 AND COALESCE(Tendered, 0) % 10 = 0 AND COALESCE(Change, 0) % 10 = 0) OR (Tendered IS NOT NULL AND Tendered = Amount AND COALESCE(Change, 0) = 0)`. The second branch is the exact typed amount (ADR-014 §2). The `IS NOT NULL` matters: without it, a refund row with a null `Tendered` makes the last branch NULL, and SQLite passes a CHECK that is NULL.
+- `CK_Payment_CashRounding`: `Method <> 'CashRounding' OR (Amount BETWEEN -9 AND 9 AND Amount <> 0 AND Tendered IS NULL AND Change IS NULL)`.
+- *Added 2026-12-08, decided (product owner):* `CK_Payment_TenderedCashOnly`: `Method = 'Cash' OR (Tendered IS NULL AND Change IS NULL)`. The rule "cash only" was already in the table above; this makes the database hold it for `Card` (the rounding row already had it).
+- *Added 2026-12-08, decided (product owner):* `CK_Payment_CashAddsUp`: `Method <> 'Cash' OR (Tendered IS NULL AND Change IS NULL) OR (Tendered IS NOT NULL AND Amount + COALESCE(Change, 0) = Tendered)`. The rule `Amount + Change = Tendered` (both null on a refund) was already in the table above. A null `Change` counts as 0, so the exact typed amount (`Tendered = Amount`, no change) passes.
+  - **What it can't hold:** "both null on a refund, both set on a sale" depends on the parent ticket's `Kind`, which a CHECK can't read. A cash sale row with both null, or a refund row that adds up, passes the schema; the `Finalise` settlement and the Sprint 2 refund branch write the right shape, with their domain tests.
+- *Why the two new ones now (2026-12-08):* one line each before the first migration merges; after it, each would rebuild an append-only table (Conventions, "Columns of the first migration").
+- "At most one `CashRounding` row, only with a `Cash` row" spans rows, so it is not a CHECK: the `Finalise` settlement re-check (ADR-014 §5; [[Sale finalisation]], diagram, "validate" step) and `BR014_At_most_one_rounding_row_only_with_cash`. Test of the ~~two~~ **four** CHECKs on a real SQLite file: `BR014_Payment_checks_reject_bad_cash_rows` *(2026-12-08: it now covers the four)*.
 
 ### Catalogue (mutable, audited under `ProductEdit`)
 **Product**
@@ -307,6 +326,8 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 | MinStock | long? | low-stock alert threshold |
 | QuickKeyOrder | int? | position on the quick-key pad (MVP checkout). **Unique** (*2026-12-07, PROD-008*): deactivating a product clears it (PROD-012), so a plain unique index means "one active product per position"; SQLite allows several NULLs in a unique index. *v6:* **moving a key to a position another product holds is tested on a real SQLite file** (proposed name `PROD008_Quick_key_moves_to_a_taken_position_on_sqlite`). Why: SQLite checks a unique index row by row at each `UPDATE`, never at commit, so the move works only if the other product's key is cleared (or moved) first; whether EF orders the two updates that way, and what it does with a swap (a cycle), is what the test proves |
 | IsActive | bool | products are deactivated, never deleted (lines reference them) |
+
+*2026-12-08 (Conventions, "Columns of the first migration"):* the first migration has `Id`, `Name`, `SoldBy`, `Price`, `VatCode`, what a Sprint 1 sale reads. `ScaleItemCode`, `MinStock`, `QuickKeyOrder` and `IsActive` come by `AddColumn` with their first writer. `Product` is mutable and has no triggers, so their CHECK and unique indexes can be added then (a rebuild of `Product`) without touching fiscal rows; `IsActive` (`bool`) arrives NOT NULL with the default `1`, every earlier product being active.
 
 **`ScaleItemCode`** (2026-12-07, proposed):
 - **Stored as a number** (`INTEGER`), not text. PROD-006 compares codes as numbers (« 0042 » = « 42 »); storing the number makes the unique index enforce exactly that rule, and the Sprint 4 label lookup is an integer match on the label's parsed code part. Leading zeros are a display matter (padded to the format's code digits if the designer wants it).
@@ -331,10 +352,15 @@ CHECK constraints on Payment (added 2026-12-07, ADR-014 Changes item 5; created 
 | ValidFrom | date | the rate for a code at a date = the row with the latest `ValidFrom` ≤ that date (ties: highest `Seq`). A Manager entry must be after today's local date; only the seed has past dates (2023-01-01) |
 | LawReference | text | required, e.g. "LF 2027 art. x"; seed rows: "seed vX, unverified (Q11)" |
 | CreatedAtUtc | datetime | |
-| CreatedById | guid? | the Manager who entered it (`Settings`, audited in the same transaction); **null for seed rows**, which are inserted at startup, possibly before any user exists. CHECK `CreatedById IS NOT NULL OR LawReference LIKE 'seed v%'` (the seed's `LawReference` is "seed vX, unverified (Q11)"): only a seed row may have no user |
+| CreatedById | guid? | the Manager who entered it (`Settings`, audited in the same transaction); **null for seed rows**, which are inserted at startup, possibly before any user exists. CHECK ~~`CreatedById IS NOT NULL OR LawReference LIKE 'seed v%'`~~ `CK_VatRate_SeedOnlyWithoutUser`: `CreatedById IS NOT NULL OR LawReference GLOB 'seed v*'` (the seed's `LawReference` is "seed vX, unverified (Q11)"): only a seed row may have no user. *2026-12-08, decided (product owner):* `GLOB`, not `LIKE`, because SQLite's `LIKE` ignores case (ASCII), so a row with no user and the text « Seed v… » would pass; `GLOB` is case-sensitive |
 
 *2026-12-07 (ADR-013 follow-up 3):* `Seq`, `LawReference`, `CreatedAtUtc` and `CreatedById` added; the table moved from "insert-only by convention" to the trigger-protected list. The seed runs at startup after the migrations and inserts a code's first row only if that code has no row yet. **Seed rows have no audit entry** (no user, no `Settings` action). So `ADR013_VatRate_insert_audited` covers Manager entries only; the seed is tested by `ADR013_VatRate_seed_is_only_guardrail_exception`.
-*Note 2026-12-07 (Sprint 1 gate 1, question 2):* the domain class for this table is **`DatedVatRate`**; the table name stays `VatRate`. Reason: `Pos.Domain/Fiscal/VatRate` is already the basis-point value type, and renaming it would touch 300+ tests.
+*2026-12-08, decided (product owner; [[Sprint 1]] task 6):* **the seed is `VatRateSeed.Apply(context, clock)`, called after `Migrate()`**, never `HasData` (forbidden on an append-only table, Conventions). In one transaction of its own it reads the codes present and `MAX(Seq)`, then inserts the missing codes **in `VatCode` order** (`STD`, `R13`, `R7`, `EXEMPT`), so a fresh till gets `Seq` 1–4 in that order; `CreatedAtUtc` comes from the injected clock, `LawReference` is "seed v1, unverified (Q11)". Run twice, it inserts nothing the second time. **It refuses a context with an open transaction or pending changes**, because it commits its own transaction and would otherwise commit someone else's work with it.
+*Note 2026-12-08 (task 6 code review; the lead's call, not a product-owner decision):* **no CHECK on `RateBp`'s range or on the list of codes.**
+- Every application write goes through a validating converter: `VatRate` is built through its constructor (0…10 000 bp) and read back the same way, and the `VatCode` converter writes only the four codes and fails to read any other.
+- A CHECK on the code list would turn each new VAT code (a release, ADR-013 §4) into a rebuild of four append-only tables (`VatRate`, `TicketLine`, `TicketVatLine`, `ZReportVatLine`): the same reasoning as the `StockMovement.Reason` list (STOCK-023, below).
+- The business limits ("`EXEMPT` is always 0; a taxed code never gets 0") are checked at rate entry, Sprint 3.
+*Note 2026-12-07 (Sprint 1 gate 1, question 2):* the domain class for this table is **`DatedVatRate`**; the table name stays `VatRate`. Reason: `Pos.Domain/Fiscal/VatRate` is already the basis-point value type, and renaming it would touch 300+ tests. *2026-12-08 (row classes, Conventions):* the table's row class is `Pos.Data/Fiscal/VatRateRow`; `DatedVatRate` stays the Domain record.
 *Note 2026-12-07, v6 (reviewer m9; ~~proposed, product owner to decide **before [[Sprint 1]] task 6's first migration**~~ **decided 2026-12-08 by the product owner: the recommendation below**, after the overnight wait and the reviewer's second opinion; v7):* **how `VatCode` is stored.**
 - **The gap:** the code's enum is `Std`, `R13`, `R7`, `Exempt` (`src/Pos.Domain/Fiscal/VatCode.cs`); this note, [[ADR-013 Shop fiscal settings]] §4 (accepted, l.91) and [[ADR-010 Money VAT rounding and Z report]] say `STD`, `R13`, `R7`, `EXEMPT`; the enums convention stores the member name. Left as is, the database would hold `Std` and `Exempt`, which no document names.
 - **Decided (was the recommendation): one value converter** stores each member as its documented code (`Std` ↔ `STD`, `R13` ↔ `R13`, `R7` ↔ `R7`, `Exempt` ↔ `EXEMPT`), registered once for every `VatCode` property (`ConfigureConventions`); an unknown stored code fails to read. Why:
@@ -368,8 +394,8 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 | Id, TillId, ProductId | guid | |
 | Kind | text | `Sale`, `Refund`, `Receipt`, `Adjustment` (ADR-005, Decision, Stock row; transfer comes with multi-store) |
 | Quantity | long | signed: sale −, refund +, receipt +, adjustment ± **or 0**. For sale and refund it is **minus the ticket line's quantity**. CHECK `(Kind = 'Sale' AND Quantity < 0) OR (Kind IN ('Refund', 'Receipt') AND Quantity > 0) OR Kind = 'Adjustment'` *(2026-12-07, proposed: was `Kind = 'Adjustment' AND Quantity <> 0`; note below)* |
-| TicketLineId | guid? | sale and refund |
-| GoodsReceiptLineId | guid? | receipt |
+| TicketLineId | guid? | sale and refund, **and only there**. CHECK `CK_StockMovement_TicketLine`: `(Kind IN ('Sale', 'Refund')) = (TicketLineId IS NOT NULL)` *(added 2026-12-08, decided by the product owner; note below)* |
+| GoodsReceiptLineId | guid? | receipt. *2026-12-08:* not in the first migration; added in Sprint 7 with goods receipts (note below) |
 | Reason | text? | **adjustment only, required there**: one code of a closed list (below). CHECK `(Kind = 'Adjustment' AND Reason IS NOT NULL AND Reason <> '') OR (Kind <> 'Adjustment' AND Reason IS NULL)` *(2026-12-07, proposed: was free text "opening stock, count, damage"; v6: `Reason <> ''` added, so an empty string can't pass for a reason)* |
 | UserId | guid | No `ApprovedById`: adjustments and receipts are Manager only, and sale and refund movements follow their ticket |
 | AtUtc | datetime | |
@@ -388,6 +414,10 @@ A rate change = a new row with a new `ValidFrom`; products don't change. Tickets
 
   - **No CHECK on the list of codes**, only on its presence. The domain enum refuses an unknown code. Why: STOCK-023 makes a new reason a release, and a CHECK listing the codes would turn each new reason into a rebuild of this append-only table.
   - Codes outside the spec are not added here. Gaps are in "Open points" (7).
+
+*2026-12-08, decided (product owner; [[Sprint 1]] task 6):*
+- **`CK_StockMovement_TicketLine`** turns "sale and refund" in the `TicketLineId` row into a rule the database holds: a sale or refund movement always traces back to its ticket line, and a receipt or adjustment never names one. Both sides are never NULL (`Kind` is NOT NULL, `IS NOT NULL` is never NULL), so the CHECK can't pass by being NULL. Why now: one line before the first migration merges; after it, a rebuild of an append-only table. Tested by `STOCK021_STOCK023_StockMovement_checks_reject_bad_rows` and `STOCK021_STOCK023_StockMovement_checks_accept_valid_rows` (real SQLite file).
+- **`GoodsReceiptLineId` is not in the first migration** (Conventions, "Columns of the first migration"): nothing writes a `Receipt` movement before Sprint 7. Sprint 7 adds the column with its foreign key, which **rebuilds `StockMovement`** (EF's SQLite provider rebuilds a table to add a foreign key). That rebuild is allowed (a nullable column; no type or NOT NULL change) and its triggers are recreated by the ADR-009 §3 mechanism. Since the table is rebuilt then anyway, a matching CHECK `(Kind = 'Receipt') = (GoodsReceiptLineId IS NOT NULL)` costs nothing extra in that migration; it is decided with the goods-receipt spec.
 
 Current stock = `SUM(Quantity)` per product, computed on read. At MVP volume (≈ 500 lines a day, ≈ 180 000 movements a year) an indexed sum is fast in SQLite. ADR-005's "cached" is added only when a measurement on a real catalogue shows the need; a cache would be a mutable table that has to stay consistent. Recorded by a dated note on ADR-005.
 
