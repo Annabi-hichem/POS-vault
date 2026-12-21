@@ -48,6 +48,7 @@ end: 2027-01-17
 - **Rehearsal checklist (Windows Sandbox):** use a zip **downloaded** in the Sandbox's browser (the Actions artifact), not copied in, so the SmartScreen prompt shows; Sandbox is 64-bit, so it can't test 32-bit (*2026-12-21: it has no WebView2, so it does test « WebView2 manquant »*) (the visit checklist asks them by phone).
 - **Rehearsal checklist (Windows Sandbox):** the fatal-error box waits for a click. On the dev PC every message box closes itself as OK, so it couldn't be shown there (#32).
 - **Rehearsal checklist:** print the sheet once and scan one of its codes with a real reader (no reader on the dev PC, so the printed barcodes are untested).
+- **Rehearsal 2026-12-21, keypad:** in the till's window the page is about 729 px high (689 px maximized on a 768-high screen), not the 1366 × 768 the design was checked at; the keypad's last row hid under « Valider ». Fixed in #35 (the keypad sheet also covers the empty pay slot), measured at four sizes. **Backlog:** a window-size check in a browser-based smoke test (bUnit has no layout), at 729 and 689 px high.
 - **The « Comment tester » sheet:** say the log files go by **UTC** day, so an entry at 00:30 local time is in the previous day's file.
 
 ## 4. Working sessions
