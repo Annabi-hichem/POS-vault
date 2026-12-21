@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 # Progress
 
@@ -16,7 +16,7 @@ updated: 2026-12-20
 - Done 2026-12-20 (late): `D:\_` deleted; Windows Sandbox turned on (ready after the next restart; the rehearsal runs once the demo zip exists); Sprint 1 ≈ 9 h and Sprint 2 ≈ 3.6 h actual, **estimated** from session timestamps (no time recorded; method in [[Sprint 1]] §5). From Sprint 3 the lead logs each working session in the sprint note.
 - Older ADR notes rechecked 2026-12-20: **accepted** the ADR-009 §2 pragma note (in the code since Sprint 1) and the ADR-013 §4 PROD-022 note. Still proposed: the ADR-009 §2 startup-probe note (the architect updates it against #23 at the start of the beta's backup task); ADR-012 §6 + C6 and ADR-008 §4 wait for the login work, after the beta.
 - **Sprint 3 gate 1 passed 2026-12-20**, and the beta goal decided ([[Sprint 3]] §2–§3). The CLAUDE.md zip exception was merged as #30 (`325c5bc`).
-- **Sprint 3 started 2026-12-20** (product owner; was 2027-01-04), scope and end date unchanged. Crash log merged as #31; screen errors to the crash log merged as #32 (on a screen error: log, message, close, product owner 2026-12-21). Demo build: done on `feat/demo-build` (script, `Millime démo.cmd`, manual workflow; zip tested unzipped and started), waiting for the commit and PR. Lead next: the demo build, the « Comment tester » sheet (you validate its text), the rehearsal. The product analyst files the Sprint 2 backlog lines.
+- **Sprint 3 started 2026-12-20** (product owner; was 2027-01-04), scope and end date unchanged. Crash log merged as #31; screen errors to the crash log merged as #32 (on a screen error: log, message, close, product owner 2026-12-21). Demo build merged as #33 (`6b9d384`); its manual workflow has not run yet (you run it once). « Comment tester » sheet: text validated 2026-12-21, two wording changes approved the same day; laid out (one A4 page, in the zip), PR #34 open, waiting for green CI and your merge. Lead next: the rehearsal. The product analyst files the Sprint 2 backlog lines.
 
 ## Sprint 1 (2026-12-07 → 2026-12-20)
 Gate 1 passed 2026-12-07 (yes to all): the sale end to end, saved append-only in one transaction; 14 h; refund first in Sprint 2. Plan and tests by name: [[Sprint 1]].
