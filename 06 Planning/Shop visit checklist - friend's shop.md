@@ -9,7 +9,7 @@ visit: 2027-01-10
 *Lead, 2026-12-20, from the [[Interview guide]] (« Vérifications sur place », shop 01 questions). Purpose: install the demo on the PC the shop will use, and collect every fact the beta is planned from ([[Sprint 3]]). Questions to ask are in French, word for word; note answers as said. Copy the results into `08 Meetings/` as an interview note.*
 
 ## Before leaving
-- [ ] **By phone, a few days before:** « Sur le PC de la caisse : Paramètres → Système → Informations. Que disent « Édition » (Windows 10 ou 11) et « Type du système » (32 ou 64 bits) ? » *Why: the demo zip runs only on 64-bit Windows; a 32-bit PC must be known before the trip. On Windows 10 the WebView2 component may be missing: bring its installer on the key.*
+- [ ] **By phone, a few days before:** « Sur le PC de la caisse : Paramètres → Système → Informations. Que disent « Édition » (Windows 10 ou 11) et « Type du système » (32 ou 64 bits) ? Et dans Paramètres → Système → Écran : la « Résolution d'affichage » et la « Mise à l'échelle » (100 %, 125 %, 150 %) ? » *Why: the demo zip runs only on 64-bit Windows; a 32-bit PC must be known before the trip. On Windows 10 the WebView2 component may be missing: bring its installer on the key.*
 - [ ] The demo zip on a USB key, and the « Comment tester » sheet printed. *A zip copied from a USB key carries no "downloaded from the internet" mark, so SmartScreen stays quiet; a zip downloaded from a link does not, and the sheet covers that case.*
 - [ ] On the key too: the WebView2 Evergreen **x64 standalone** installer (Microsoft; not the small bootstrapper, which needs internet), in case the till says « WebView2 manquant ».
 - [ ] Phone charged (photos); a tape measure (paper width).
