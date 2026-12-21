@@ -42,6 +42,8 @@ end: 2027-01-17
 ## Notes from the #31 review (crash log)
 - **Before the demo zip:** errors thrown inside a screen component never reach the crash log; BlazorWebView handles them itself (checked 2026-12-21 on the Release till: no log, no error dialog, the till stays open). Fix in its own small PR: an `ErrorBoundary` in `Pos.Ui` that writes to `ICrashLog`; what the cashier sees after it is the product owner's call.
 - **Backlog, before the beta:** the day files are never pruned; keep about 90 days. The fatal-error box shows the exception's text, often technical English: give the beta a fixed French line plus "see the crash log" (review of #32). Rename the resource key `StartupFailed` to `FatalError` the next time `Strings.resx` changes, since it now also covers errors while the till runs.
+- **The « Comment tester » sheet must also cover (review of #33):** a zip downloaded from a link: right-click → Propriétés → « Débloquer » before extracting, or « Informations complémentaires → Exécuter quand même »; an antivirus that quarantines the unsigned till (what to do, whom to call); the WebView2 installer link for the « WebView2 manquant » message.
+- **Rehearsal checklist (Windows Sandbox):** use a zip **downloaded** in the Sandbox's browser (the Actions artifact), not copied in, so the SmartScreen prompt shows; Sandbox has WebView2 and is 64-bit, so it can't test those (the visit checklist asks them by phone).
 - **Rehearsal checklist (Windows Sandbox):** the fatal-error box waits for a click. On the dev PC every message box closes itself as OK, so it couldn't be shown there (#32).
 - **The « Comment tester » sheet:** say the log files go by **UTC** day, so an entry at 00:30 local time is in the previous day's file.
 
