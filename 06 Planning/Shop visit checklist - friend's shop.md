@@ -11,7 +11,7 @@ visit: 2027-01-10
 ## Before leaving
 - [ ] **By phone, a few days before:** « Sur le PC de la caisse : Paramètres → Système → Informations. Que disent « Édition » (Windows 10 ou 11) et « Type du système » (32 ou 64 bits) ? » *Why: the demo zip runs only on 64-bit Windows; a 32-bit PC must be known before the trip. On Windows 10 the WebView2 component may be missing: bring its installer on the key.*
 - [ ] The demo zip on a USB key, and the « Comment tester » sheet printed. *A zip copied from a USB key carries no "downloaded from the internet" mark, so SmartScreen stays quiet; a zip downloaded from a link does not, and the sheet covers that case.*
-- [ ] On the key too: the WebView2 Evergreen installer (Microsoft), in case the till says « WebView2 manquant ».
+- [ ] On the key too: the WebView2 Evergreen **x64 standalone** installer (Microsoft; not the small bootstrapper, which needs internet), in case the till says « WebView2 manquant ».
 - [ ] Phone charged (photos); a tape measure (paper width).
 
 ## 1. The shop (required)
@@ -47,6 +47,7 @@ visit: 2027-01-10
 
 ## 7. Till PC and power
 - [ ] Windows version and edition, keyboard layout, free USB ports, Ethernet port.
+- [ ] « Le PC de la caisse a-t-il Internet ? Comment : box, partage du téléphone ? » *Why: a future installer downloads WebView2 at setup, and updates need a source ([[Sprint 3]] B5, B6).*
 - [ ] « Les coupures d'électricité : à quelle fréquence ? Que faites-vous à la caisse ? » Is there a UPS?
 - [ ] **Install the demo** (sheet steps): unzip, SmartScreen « Exécuter quand même », start `Millime démo.cmd`. Do one sale: scan, pay in cash, check that the receipt shows in the « Imprimante simulée » window. Note anything that fails, and where the crash log is.
 
