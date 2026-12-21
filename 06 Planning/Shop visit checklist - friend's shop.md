@@ -47,6 +47,7 @@ visit: 2027-01-10
 
 ## 7. Till PC and power
 - [ ] Windows version and edition, keyboard layout, free USB ports, Ethernet port.
+- [ ] **Screen:** size, resolution and scale (Paramètres → Système → Écran), touch or not. *Why: the till's layout is checked at given window sizes (rehearsal 2026-12-21).*
 - [ ] « Le PC de la caisse a-t-il Internet ? Comment : box, partage du téléphone ? » *Why: a future installer downloads WebView2 at setup, and updates need a source ([[Sprint 3]] B5, B6).*
 - [ ] « Les coupures d'électricité : à quelle fréquence ? Que faites-vous à la caisse ? » Is there a UPS?
 - [ ] **Install the demo** (sheet steps): unzip, SmartScreen « Exécuter quand même », start `Millime démo.cmd`. Do one sale: scan, pay in cash, check that the receipt shows in the « Imprimante simulée » window. Note anything that fails, and where the crash log is.
