@@ -2,16 +2,16 @@
 type: mockup
 screen: Receipt
 version: V1.4
-status: draft
-validated: 
+status: validated
+validated: 2026-12-20
 ---
 # Mockup: Receipt
 
-> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html`, `Receipt V1.2.html` (validated 2026-12-06), `Receipt V1.3.html` (**validated 2026-12-07**), `Receipt V1.4.html` (current, **to validate**), kept side by side, **never overwritten**.
+> Files next to this note: `Receipt V1.html`, `Receipt V1.1.html`, `Receipt V1.2.html` (validated 2026-12-06), `Receipt V1.3.html` (**validated 2026-12-07**), `Receipt V1.4.html` (current, **validated 2026-12-20**; its page still reads "to validate", files are never overwritten), kept side by side, **never overwritten**.
 > **V1.4 (2026-12-08) = V1.3 minus the « RC : » header row, and minus the « en attente ADR-014 » tags and the ADR-014 switch**, nothing else. The row goes by product owner decision 2026-12-08, RC/RNE option (b), no register field anywhere ([[Receipts & Printing]] v0.7, RCPT-010, mismatch M12); the header is now the shop name, address, « MF : … », then « Tél. : … » only when filled. The tags and switch go because ADR-014 was accepted on 2026-12-07; the printed ADR-014 rows are the same as V1.3's. Until V1.4 is validated, V1.3 stays the validated reference for everything except the « RC : » row.
 > A receipt is paper, not a screen: the page renders the printed text at **32, 35, 42 and 48 columns** (Hardware market options, design consequence 1; Team review #50) instead of 1366×768. Built with the `impeccable` skill.
 > Open it in a browser. `?only=nonvat|vat|refund|dup|dupref|linedisc|linerefund|mixed|twocodes|bigrefund` shows one variant; in V1.3 and earlier, `?adr014=off` (or the « ADR-014 » switch) shows every receipt without ADR-014's rows (V1.4 has no switch); the scale buttons switch between real size, 1.2× and 1.5×.
-> A **validated** mockup is the source of truth for Sprint 2 (`ReceiptDocument` + ESC/POS renderer). **V1.3 is the validated reference (2026-12-07)**; it changes only the VAT block of V1.2 (grouped by rate, decisions V.1 and V.2 of 2026-12-06).
+> A **validated** mockup is the source of truth for Sprint 2 (`ReceiptDocument` + ESC/POS renderer). **V1.4 is the validated reference (2026-12-20, product owner at Sprint 2 gate 1)**; V1.3 (validated 2026-12-07) changes only the VAT block of V1.2 (grouped by rate, decisions V.1 and V.2 of 2026-12-06).
 > V1.2 and V1.3 follow [[Receipts & Printing]] v0.5 and the product owner's decisions of 2026-12-06 (1–10, K–N, V.1–V.2). They draw [[ADR-014 Cash rounding]], which was proposed when they were made: every row it adds or changes carries the margin tag « en attente ADR-014 ».
 > **2026-12-07: ADR-014 and ADR-013 accepted by the product owner** (all pending choices as written, including decision N, « Arrondi » signed). The rows tagged « en attente ADR-014 » in V1.2 and V1.3 are **final**: « Arrondi +0,003 » / « +0,004 » / « +0,003 » (ticket 61), « Rendu 2,570 », « Espèces rendues 8,110 » and « 114,370 ». The tag in the validated HTML files is history; the files are not edited (never overwritten), and the next version drops the tag and the « ADR-014 » switch. The « not applied » view no longer describes any receipt the till prints.
 
